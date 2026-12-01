@@ -3,14 +3,14 @@ game "gta5"
 lua54 "yes"
 
 name "framezero_bridge"
-author "piercer"
+author "PIERCER / FrameZero"
 version "1.6.1"
 description "FrameZero Bridge (ESX, QBCore, Qbox, vRP, vRPex, Creative)"
 
 ui_page "web/index.html"
 
 shared_scripts {
-    "config.lua",
+    "config/shared.lua",
     "locales/*.lua",
     "shared/init.lua",
 }
@@ -48,11 +48,19 @@ files {
     "web/app.js",
 }
 
+dependencies {
+    "/onesync"
+}
+
 escrow_ignore {
     "*.lua",
+    "config/*.lua",
     "client/**/*.lua",
     "custom/*.lua",
     "locales/*.lua",
     "server/**/*.lua",
     "shared/*.lua",
+    "README.md",
+    "README.pt-BR.md",
+    "LICENSE.md",
 }
