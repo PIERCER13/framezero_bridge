@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # 🌉 FrameZero Bridge
 
@@ -22,7 +22,7 @@ detecta automaticamente o framework, inventário, garagem, sistema de notificaç
 
 Cada script da FrameZero conversa com o seu servidor através de **uma** API, em vez de cada um reinventar suporte
 a cada framework, inventário e sistema de notificação. Você instala a bridge uma vez; os scripts usam apenas a
-global `framezero`. Na maioria dos servidores não há **nada para configurar** — tudo no `config.lua` fica como `"auto"`.
+global `framezero`. Na maioria dos servidores não há **nada para configurar** — tudo no `config/shared.lua` fica como `"auto"`.
 
 > Autor: **piercer** · Versão atual: **1.6.1**
 
@@ -34,7 +34,7 @@ global `framezero`. Na maioria dos servidores não há **nada para configurar** 
    ensure framezero_bridge
    ensure seu_script_framezero
    ```
-3. Na maioria dos servidores **nada mais é necessário** — tudo no `config.lua` já vem em `"auto"`. Só mexa para
+3. Na maioria dos servidores **nada mais é necessário** — tudo no `config/shared.lua` já vem em `"auto"`. Só mexa para
    forçar alguma opção específica ou caso utilize uma base fortemente modificada.
 
 ## 🧩 Usando nos seus scripts
@@ -211,7 +211,7 @@ Funciona com **ox_target**, **qb-target**, target **próprio** (ver custom) ou f
 
 ---
 
-## ⚙️ Configuração (`config.lua`)
+## ⚙️ Configuração (`config/shared.lua`)
 
 Tudo em `"auto"` por padrão. Principais opções:
 
