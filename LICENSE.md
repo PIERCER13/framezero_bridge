@@ -1,4 +1,4 @@
-# FrameZero License Agreement / Licença de Uso
+﻿# FrameZero License Agreement / Licença de Uso
 
 **Product / Produto:** FrameZero Bridge
 **Author / Autor:** FrameZero (PIERCER)
@@ -11,7 +11,7 @@
 By downloading or using this resource you agree to the following terms.
 
 1. **Grant.** You receive a non-exclusive, non-transferable license to use this resource on **one (1) game server** (and its development/test copy).
-2. **You may** edit the open files (`config.lua`, locales and other files left open by the escrow settings) for your own server.
+2. **You may** edit the open files (`config/shared.lua`, locales and other files left open by the escrow settings) for your own server.
 3. **You may not** resell, sublicense, redistribute, leak, share or publish this resource, in whole or in part, modified or not, nor include it in a pack that is sold or given away.
 4. **You may not** remove copyright notices or claim the resource as your own work.
 5. **Third-party components.** Open-source libraries bundled with this resource remain under their own licenses.
@@ -25,7 +25,7 @@ By downloading or using this resource you agree to the following terms.
 Ao baixar ou usar este resource, você concorda com os termos abaixo.
 
 1. **Concessão.** Você recebe uma licença não exclusiva e intransferível para usar este resource em **um (1) servidor** (e na cópia de desenvolvimento/teste dele).
-2. **Você pode** editar os arquivos abertos (`config.lua`, locales e outros deixados abertos pelo escrow) para o seu servidor.
+2. **Você pode** editar os arquivos abertos (`config/shared.lua`, locales e outros deixados abertos pelo escrow) para o seu servidor.
 3. **Você não pode** revender, sublicenciar, redistribuir, vazar, compartilhar ou publicar este resource, no todo ou em parte, modificado ou não, nem incluí-lo em pacote vendido ou distribuído.
 4. **Você não pode** remover avisos de direitos autorais nem apresentar o resource como obra sua.
 5. **Componentes de terceiros.** Bibliotecas de código aberto incluídas continuam sob as próprias licenças.
