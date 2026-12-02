@@ -4,7 +4,7 @@ lua54 "yes"
 
 name "framezero_bridge"
 author "PIERCER / FrameZero"
-version "1.6.1"
+version "1.6.2"
 description "FrameZero Bridge (ESX, QBCore, Qbox, vRP, vRPex, Creative)"
 
 ui_page "web/index.html"
