@@ -24,7 +24,6 @@ local function limited(src)
     return entry.count > Config.CallbackRateLimit
 end
 
-
 -- Cliente → servidor
 function framezero.Callback.Register(name, handler)
     handlers[name] = handler
@@ -47,7 +46,6 @@ RegisterNetEvent(EVT .. "request", function(requestId, name, ...)
     end
     TriggerClientEvent(EVT .. "response", src, requestId, a, b, c, d, e)
 end)
-
 
 -- Servidor → cliente
 function framezero.Callback.AwaitClient(src, name, timeoutMs, ...)
