@@ -47,7 +47,6 @@ framezero.RegisterAdapter("vehicles", "qbx_vehicles", {
     end,
 })
 
-
 -- qs-advancedgarages (Quasar Store)
 -- https://docs.quasar-store.com
 framezero.RegisterAdapter("vehicles", "qs-advancedgarages", {
@@ -78,7 +77,6 @@ framezero.RegisterAdapter("vehicles", "qs-advancedgarages", {
         return framezero.DB.Scalar("SELECT 1 FROM player_vehicles WHERE plate = ? LIMIT 1", { trimmed }) ~= nil
     end,
 })
-
 
 -- nn_garages (NANO Scripts)
 -- https://nanoscripts.gitbook.io/docs
