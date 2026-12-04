@@ -16,7 +16,6 @@ local function strings()
     }
 end
 
-
 -- Prompt (caixa de texto)
 local promptRespond
 
@@ -38,7 +37,6 @@ end
 
 RegisterNUICallback("prompt:submit", function(data, cb) closePrompt(data and data.value) cb({}) end)
 RegisterNUICallback("prompt:cancel", function(_, cb) closePrompt(nil) cb({}) end)
-
 
 -- Request (Sim/Não com teclas)
 local requestRespond
@@ -68,7 +66,6 @@ RegisterCommand("+fz_decline_" .. suffix, function() closeRequest(false) end, fa
 RegisterKeyMapping("+fz_accept_" .. suffix, framezero.L("keymap_accept"), "keyboard", Config.Keys.Accept)
 RegisterKeyMapping("+fz_decline_" .. suffix, framezero.L("keymap_decline"), "keyboard", Config.Keys.Decline)
 
-
 -- Progresso
 local progressActive = false
 
@@ -96,7 +93,6 @@ function framezero.UI.Progress(label, duration, opts)
     progressActive = false
     return not cancelled
 end
-
 
 -- Texto de ajuda e notificação
 function framezero.UI.ShowText(text)
