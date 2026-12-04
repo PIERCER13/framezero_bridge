@@ -192,6 +192,16 @@ Funciona com **ox_target**, **qb-target**, target **próprio** (ver custom) ou f
 
 ---
 
+## 🧱 Slots, metadados e target extra (1.7.0)
+
+**Servidor:** `SupportsMetadata()` · `GetSlots(src)` → `{ slot, name, amount, metadata, durability }` · `AddItemToSlot(src, item, amount, metadata, slot, durability)` · `RemoveItemFromSlot(src, item, amount, slot)` · `SetSlotMetadata(src, slot, metadata)` · `OpenStash(src, id, pesoKg, slots, webhook)` · `VaryNeeds(src, fome, sede)` (positivo = mais fome) · `GetItemList()` · `GetInventoryName()`
+
+**Cliente:** `SetInventoryBusy(bool)` · `AddTargetZone(id, coords, raio, options, distancia)` · `RemoveTargetZone(id)` · `AddTargetPlayer(id, option)` · `RemoveTargetPlayer(id)` · `AddTargetEntity(entity, options)` · `RemoveTargetEntity(entity)` · `GetTargetName()`
+
+As funções de slot funcionam com `style_inventory`, `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inventory`, `codem-inventory`, `core_inventory`, `ak47_inventory`, `tnet_inventory`, `tgiann-inventory` e `jaksam_inventory`. Os inventários padrão do ESX, do vRP e standalone e o `snt-inventory` não têm suporte a metadados por item aqui. Esses adaptadores ainda não foram testados no jogo.
+
+---
+
 ## 🧰 Sistemas suportados (detecção automática)
 
 | Tipo | Opções |
