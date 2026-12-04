@@ -4,7 +4,7 @@ lua54 "yes"
 
 name "framezero_bridge"
 author "PIERCER / FrameZero"
-version "1.6.2"
+version "1.7.0"
 description "FrameZero Bridge (ESX, QBCore, Qbox, vRP, vRPex, Creative)"
 
 ui_page "web/index.html"
@@ -25,6 +25,7 @@ server_scripts {
     "server/doorlock/*.lua",
     "server/anticheat/*.lua",
     "server/api.lua",
+    "server/slots.lua",
     "custom/server.lua",
 }
 
@@ -38,6 +39,7 @@ client_scripts {
     "client/streaming/*.lua",
     "client/anticheat/*.lua",
     "client/api.lua",
+    "client/extra.lua",
     "custom/client.lua",
 }
 
