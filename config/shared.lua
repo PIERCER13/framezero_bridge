@@ -15,10 +15,10 @@ Config.UpdateUrl   = ""
 -- "auto" escolhe pelo que está rodando no servidor; informe o nome para forçar um adaptador.
 -- "auto" picks what is running on the server; specify a name to force an adapter.
 Config.Framework = "auto"       -- auto · esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · standalone
-Config.Inventory = "auto"       -- auto · framework · ox_inventory · snt-inventory · qs-inventory · tnet_inventory · codem-inventory · core_inventory · ak47_inventory
+Config.Inventory = "auto"       -- auto · framework · style_inventory · tgiann-inventory · jaksam_inventory · ox_inventory · snt-inventory · qs-inventory · tnet_inventory · codem-inventory · core_inventory · ak47_inventory
 Config.Vehicles  = "auto"       -- auto · framework · nation-garages · qs-advancedgarages · nn_garages · qbx_vehicles
 Config.Notify    = "auto"       -- auto · framework · ox_lib · okokNotify · mythic_notify
-Config.Target    = "auto"       -- auto · ox_target · qb-target · custom (em custom/client.lua) · none
+Config.Target    = "auto"       -- auto · style_target (só nas funções AddTargetZone/Player/Entity) · ox_target · qb-target · custom (em custom/client.lua) · none
 Config.Progress  = "auto"       -- auto · ox_lib · framezero
 Config.Dispatch  = "auto"       -- auto · cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · framework · none
 Config.Doorlock  = "auto"       -- auto · ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator · none
