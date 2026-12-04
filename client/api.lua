@@ -10,7 +10,6 @@ local function useOxLib(setting)
     return setting == "ox_lib" or (setting == "auto" and framezero.IsStarted("ox_lib"))
 end
 
-
 -- Interface
 function API.Notify(kind, message, duration)
     framezero.Client.Notify(kind, message, duration)
@@ -40,7 +39,6 @@ function API.HideText()
     if useOxLib(Config.Progress) then return exports.ox_lib:hideTextUI() end
     framezero.UI.HideText()
 end
-
 
 -- Target
 -- options: lista de { label, icon?, distance?, onSelect = function(entity) end, canInteract? = function(entity) end }
@@ -184,7 +182,6 @@ CreateThread(function()
     end
 end)
 
-
 -- Callbacks e jogador
 -- Chama um callback registrado no servidor com framezero.RegisterCallback
 function API.TriggerCallback(name, timeoutMs, ...)
@@ -261,7 +258,6 @@ API.Anticheat = framezero.Anticheat
 API.GiveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Give(plate) end
 API.RemoveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(plate) end
 API.HasVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Has(plate) end
-
 
 -- Publicação
 local Public = {}
