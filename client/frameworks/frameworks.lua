@@ -10,7 +10,6 @@ function framezero.Client.Info()
     return framezero.Client.info
 end
 
-
 -- Notificação
 local VRP_STYLES = {
     vrpex     = { success = "sucesso", error = "negado", warning = "aviso", info = "importante" },
@@ -45,7 +44,6 @@ function framezero.Client.Notify(kind, message, duration)
         framezero.UI.Notify(kind, message, duration)
     end
 end
-
 
 -- Jogador carregado
 local function playerLoaded()
