@@ -192,6 +192,16 @@ Works with **ox_target**, **qb-target**, your **own** target (see custom) or fal
 
 ---
 
+## 🧱 Slots, metadata and extra target (1.7.0)
+
+**Server:** `SupportsMetadata()` · `GetSlots(src)` → `{ slot, name, amount, metadata, durability }` · `AddItemToSlot(src, item, amount, metadata, slot, durability)` · `RemoveItemFromSlot(src, item, amount, slot)` · `SetSlotMetadata(src, slot, metadata)` · `OpenStash(src, id, weightKg, slots, webhook)` · `VaryNeeds(src, hunger, thirst)` (positive = hungrier) · `GetItemList()` · `GetInventoryName()`
+
+**Client:** `SetInventoryBusy(bool)` · `AddTargetZone(id, coords, radius, options, distance)` · `RemoveTargetZone(id)` · `AddTargetPlayer(id, option)` · `RemoveTargetPlayer(id)` · `AddTargetEntity(entity, options)` · `RemoveTargetEntity(entity)` · `GetTargetName()`
+
+Slot functions work with `style_inventory`, `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inventory`, `codem-inventory`, `core_inventory`, `ak47_inventory`, `tnet_inventory`, `tgiann-inventory` and `jaksam_inventory`. The default ESX, vRP and standalone inventories and `snt-inventory` have no per-item metadata support here. These adapters are not yet tested in game.
+
+---
+
 ## 🧰 Supported systems (auto-detected)
 
 | Type | Options |
