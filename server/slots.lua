@@ -47,9 +47,12 @@ end
 
 local style = function() return exports["style_inventory"] end
 
+local lastIds = {}
+
 local function styleId(src)
     local id = framezero.API.GetPlayerId(src)
-    return tonumber(id) or id
+    if id then lastIds[src] = tonumber(id) or id end
+    return lastIds[src]
 end
 
 local styleList
