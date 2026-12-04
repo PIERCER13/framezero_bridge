@@ -198,7 +198,7 @@ Funciona com **ox_target**, **qb-target**, target **próprio** (ver custom) ou f
 
 **Cliente:** `SetInventoryBusy(bool)` · `AddTargetZone(id, coords, raio, options, distancia)` · `RemoveTargetZone(id)` · `AddTargetPlayer(id, option)` · `RemoveTargetPlayer(id)` · `AddTargetEntity(entity, options)` · `RemoveTargetEntity(entity)` · `GetTargetName()`
 
-As funções de slot funcionam com `style_inventory`, `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inventory`, `codem-inventory`, `core_inventory`, `ak47_inventory`, `tnet_inventory`, `tgiann-inventory` e `jaksam_inventory`. Os inventários padrão do ESX, do vRP e standalone e o `snt-inventory` não têm suporte a metadados por item aqui. Esses adaptadores ainda não foram testados no jogo.
+As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inventory`, `codem-inventory`, `core_inventory`, `ak47_inventory`, `tnet_inventory`, `tgiann-inventory` e `jaksam_inventory`. Os inventários padrão do ESX, do vRP e standalone e o `snt-inventory` não têm suporte a metadados por item aqui. Esses adaptadores ainda não foram testados no jogo.
 
 ---
 
