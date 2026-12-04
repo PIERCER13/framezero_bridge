@@ -164,6 +164,8 @@ local players = {}
 publish("AddTargetPlayer", function(id, option)
     local target = targetName()
     if not target then return false end
+    -- o style_target não filtra por canInteract nos jogadores: a opção apareceria para todo mundo
+    if target == "style_target" and option.canInteract then return false end
     players[id] = { target = target, option = option }
     if target == "style_target" then
         exports["style_target"]:AddGlobalPedOptions(id, {
