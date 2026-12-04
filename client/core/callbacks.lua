@@ -7,7 +7,6 @@ local handlers = {}
 local pending = {}
 local counter = 0
 
-
 -- Cliente → servidor
 function framezero.Callback.Await(name, timeoutMs, ...)
     counter = counter + 1
@@ -33,7 +32,6 @@ RegisterNetEvent(EVT .. "response", function(requestId, ...)
     pending[requestId] = nil
     p:resolve(...)
 end)
-
 
 -- Servidor → cliente
 -- O handler pode responder na hora (return) ou depois, com respond(...).
