@@ -159,7 +159,6 @@ function API.IsPlayerDead(src)
     return false
 end
 
-
 -- Dinheiro
 function API.GetMoney(src, account)
     if not isOnline(src) then return 0 end
@@ -367,7 +366,6 @@ function API.GetVehicleOwner(plate)
     return res and tostring(res) or nil
 end
 
-
 -- Interface
 function API.Notify(src, kind, message, duration)
     if not isOnline(src) then return end
@@ -402,7 +400,6 @@ function API.Revive(src, health)
     if not isOnline(src) then return end
     framezero.Call("framework", "revive", tonumber(src), health)
 end
-
 
 -- Celular
 -- Integra com o celular detectado (lb-phone, qb-phone, ...). Se nenhum for
@@ -511,7 +508,6 @@ framezero.API = Public
 
 exports("GetFramezero", function() return Public end)
 exports("IsReady", function() return framezero.Ready end)
-
 
 -- Inicialização
 local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "tnet_core", Config.Vrp.Resource }
