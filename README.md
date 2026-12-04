@@ -198,7 +198,7 @@ Works with **ox_target**, **qb-target**, your **own** target (see custom) or fal
 
 **Client:** `SetInventoryBusy(bool)` · `AddTargetZone(id, coords, radius, options, distance)` · `RemoveTargetZone(id)` · `AddTargetPlayer(id, option)` · `RemoveTargetPlayer(id)` · `AddTargetEntity(entity, options)` · `RemoveTargetEntity(entity)` · `GetTargetName()`
 
-Slot functions work with `style_inventory`, `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inventory`, `codem-inventory`, `core_inventory`, `ak47_inventory`, `tnet_inventory`, `tgiann-inventory` and `jaksam_inventory`. The default ESX, vRP and standalone inventories and `snt-inventory` have no per-item metadata support here. These adapters are not yet tested in game.
+Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inventory`, `codem-inventory`, `core_inventory`, `ak47_inventory`, `tnet_inventory`, `tgiann-inventory` and `jaksam_inventory`. The default ESX, vRP and standalone inventories and `snt-inventory` have no per-item metadata support here. These adapters are not yet tested in game.
 
 ---
 
