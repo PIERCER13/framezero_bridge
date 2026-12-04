@@ -13,7 +13,6 @@
 -- Para chamar a implementação original dentro da sua, use framezero.API
 -- (ela consulta framezero.Custom, então cuidado com recursão) ou framezero.Call.
 
-
 -- Exemplo: entregar veículo numa garagem própria
 --
 -- framezero.Custom.GiveVehicle = function(target, model, opts)
@@ -23,7 +22,6 @@
 --     return plate
 -- end
 
-
 -- Exemplo: dinheiro sujo como item com outro nome
 --
 -- framezero.Custom.GetMoney = function(src, account)
@@ -31,15 +29,13 @@
 --     return framezero.Call("framework", "getMoney", src, account or "cash")
 -- end
 
-
 -- Exemplo: notificação própria
 --
 -- framezero.Custom.Notify = function(src, kind, message, duration)
 --     TriggerClientEvent("minha_notify:show", src, kind, message, duration)
 -- end
 
-
--- ===== Integração opcional: smartphone + bank (jesters-lab) =====
+-- Integração opcional: smartphone + bank (jesters-lab)
 -- Helpers que só ativam se as resources "smartphone"/"bank" estiverem rodando.
 -- Em servidor que não as tenha, cada função apenas retorna nil/false (pcall +
 -- checagem), então é seguro deixar aqui. Use nos scripts como framezero.X(...).
