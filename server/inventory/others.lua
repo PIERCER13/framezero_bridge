@@ -17,7 +17,6 @@ local function normalize(items, amountKey)
     return list
 end
 
-
 -- codem-inventory
 local codem = function() return exports["codem-inventory"] end
 
@@ -41,7 +40,6 @@ framezero.RegisterAdapter("inventory", "codem-inventory", {
     end,
 })
 
-
 -- core_inventory
 local core = function() return exports.core_inventory end
 local function coreInv(src) return "content-" .. tostring(src) end
@@ -57,7 +55,6 @@ framezero.RegisterAdapter("inventory", "core_inventory", {
     removeItem = function(src, item, amount) return safe(function() return core():removeItem(coreInv(src), item, amount) end, false) ~= false end,
     getInventory = function(src) return normalize(safe(function() return core():getInventory(coreInv(src)) end, {}), "count") end,
 })
-
 
 -- ak47_inventory
 local ak = function() return exports["ak47_inventory"] end
