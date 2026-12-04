@@ -2,7 +2,6 @@
 -- Funções: Notify · Progress · ShowText · HideText · AddSphere
 -- AddModel · RemoveTarget · TriggerCallback · OnPlayerLoaded
 
-
 -- Target próprio
 -- Usa o seu sistema de interação em todos os scripts FrameZero.
 -- Com isto definido, Config.Target "auto" já escolhe o seu.
@@ -27,13 +26,11 @@
 --     end,
 -- }
 
-
 -- Notificação própria
 --
 -- framezero.Custom.Notify = function(kind, message, duration)
 --     exports["minha_notify"]:Show(kind, message, duration)
 -- end
-
 
 -- Barra de progresso própria
 -- Precisa retornar true quando completar e false quando cancelar.
