@@ -21,6 +21,17 @@ local function esxShared(name)
     return Citizen.Await(p) or nil
 end
 
+local BANKS = { "Renewed-Banking", "qb-banking", "qb-management", "esx_addonaccount" }
+
+-- A tabela society_money só vale quando não há sistema bancário: com um iniciado, a recusa
+-- dele é a resposta. A tabela é conferida antes porque consultar uma inexistente pode travar.
+local function useTable()
+    for _, bank in ipairs(BANKS) do
+        if framezero.IsStarted(bank) then return false end
+    end
+    return framezero.DB.TableExists("society_money")
+end
+
 function framezero.Society.GetMoney(society)
     local job = cleanJob(society)
     if job == "" then return 0 end
@@ -50,8 +61,10 @@ function framezero.Society.GetMoney(society)
     end
 
     -- 5. vRP / Creative (consulta banco ou srv_data)
-    local balance = framezero.DB.Scalar("SELECT money FROM society_money WHERE society = ? LIMIT 1", { job })
-    if balance then return tonumber(balance) or 0 end
+    if useTable() then
+        local balance = framezero.DB.Scalar("SELECT money FROM society_money WHERE society = ? LIMIT 1", { job })
+        return tonumber(balance) or 0
+    end
 
     return 0
 end
@@ -89,12 +102,13 @@ function framezero.Society.AddMoney(society, amount, reason)
         end
     end
 
-    -- 5. Fallback vRP / banco
-    framezero.DB.Execute([[
+    -- 5. Fallback vRP / banco (true somente se alguma linha mudou)
+    if not useTable() then return false end
+    local rows = framezero.DB.Update([[
         INSERT INTO society_money (society, money) VALUES (?, ?)
         ON DUPLICATE KEY UPDATE money = money + VALUES(money)
     ]], { job, amount })
-    return true
+    return (tonumber(rows) or 0) > 0
 end
 
 function framezero.Society.RemoveMoney(society, amount, reason)
@@ -134,7 +148,8 @@ function framezero.Society.RemoveMoney(society, amount, reason)
         end
     end
 
-    -- 5. Fallback vRP / banco
-    framezero.DB.Execute("UPDATE society_money SET money = money - ? WHERE society = ? AND money >= ?", { amount, job, amount })
-    return true
+    -- 5. Fallback vRP / banco (true somente se alguma linha mudou)
+    if not useTable() then return false end
+    local rows = framezero.DB.Update("UPDATE society_money SET money = money - ? WHERE society = ? AND money >= ?", { amount, job, amount })
+    return (tonumber(rows) or 0) > 0
 end
