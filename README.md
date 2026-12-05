@@ -91,6 +91,7 @@ end)
 * `GetSocietyMoney(societyName)` — Retrieves society account balance (`Renewed-Banking`, `qb-banking`, `qb-management`, `esx_addonaccount`, `vRP`).
 * `AddSocietyMoney(societyName, amount)` — Deposits funds into society account.
 * `RemoveSocietyMoney(societyName, amount)` — Withdraws funds from society account.
+* `Add`/`Remove` return `true` only when the balance actually changed. If a banking resource is running and refuses, the result is `false`. Without one (vRP/Creative), the `society_money` table (`society` as unique key, `money`) is used and must already exist.
 
 ### Items & Stashes — uses the detected inventory (ox, qs, snt, etc.) or the framework's
 * `GetItemCount(src, item, metadata)` · `HasItem(src, item, amount, metadata)` · `CanCarry(src, item, amount, metadata)` · `AddItem(src, item, amount, metadata)` · `RemoveItem(src, item, amount, metadata)` · `GetInventory(src)` · `GetItemLabel(item)` · `GetItemWeight(item)`
