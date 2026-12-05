@@ -91,6 +91,7 @@ end)
 * `GetSocietyMoney(societyName)` — Consulta saldo da conta de sociedade/empresa (`Renewed-Banking`, `qb-banking`, `qb-management`, `esx_addonaccount`, `vRP`).
 * `AddSocietyMoney(societyName, amount)` — Adiciona fundos à conta da sociedade.
 * `RemoveSocietyMoney(societyName, amount)` — Remove fundos da conta da sociedade.
+* `Add`/`Remove` só retornam `true` quando o saldo mudou de fato. Se um sistema bancário estiver iniciado e recusar, o retorno é `false`. Sem nenhum (vRP/Creative), é usada a tabela `society_money` (`society` como chave única, `money`), que precisa existir.
 
 ### Itens & Stashes — usa o inventário detectado (ox, qs, snt, etc.) ou o do framework
 * `GetItemCount(src, item, metadata)` · `HasItem(src, item, amount, metadata)` · `CanCarry(src, item, amount, metadata)` · `AddItem(src, item, amount, metadata)` · `RemoveItem(src, item, amount, metadata)` · `GetInventory(src)` · `GetItemLabel(item)` · `GetItemWeight(item)`
