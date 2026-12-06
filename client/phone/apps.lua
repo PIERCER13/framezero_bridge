@@ -2,6 +2,9 @@
 --
 -- Celulares já configurados: lb-phone · lb-tablet · sd-phone · sd-tablet · smartphone (Jester)
 --                            yseries · gksphone · qs-smartphone / qs-smartphone-pro
+--                            gfx-phone · suty-phone · sky_phone · oph3z-phone (portados da documentação, não testados)
+-- Sem API de app custom no lado do cliente (então fora): sd-computers, Pulse (resource phone), aw_phone (registram
+-- só no servidor), piotreq_phone, JPR, CodeM mPhone, Apex, OXLYN (sem documentação pública) → use RegisterPhoneAdapter.
 -- Qualquer outro celular entra por framezero.RegisterPhoneAdapter (ver custom/client.lua).
 --
 -- Uso via import.lua:
@@ -321,6 +324,97 @@ local function unregisterSdPhone(targetRes, appId)
     end)
 end
 
+-- Celulares portados pela documentação oficial (não testados em servidor: ver README da bridge).
+local function registerGfx(targetRes, appResource, spec)
+    local ok, added, err = pcall(function()
+        return exports[targetRes]:AddCustomApp({
+            id          = spec.id,
+            label       = spec.name,
+            description = spec.description or spec.name,
+            developer   = spec.developer or "FrameZero Development",
+            ui          = resolveNuiUrl(appResource, spec),
+            icon        = resolveIconUrl(appResource, spec),
+            defaultApp  = spec.defaultApp ~= false,
+            category    = spec.game and "game" or "utility",
+            onOpen      = spec.onOpen,
+            onClose     = spec.onClose,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, (ok and err or added)
+end
+
+local function registerSuty(targetRes, appResource, spec)
+    local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
+    local ok, added, err = pcall(function()
+        return exports[targetRes]:AddCustomApp({
+            identifier  = spec.id,
+            name        = spec.name,
+            description = spec.description or spec.name,
+            developer   = spec.developer or "FrameZero Development",
+            ui          = ("%s/%s"):format(appResource, uiPath),
+            icon        = resolveIconUrl(appResource, spec),
+            size        = spec.size or 4200,
+            preinstalled = spec.defaultApp ~= false,
+            onOpen      = spec.onOpen,
+            onClose     = spec.onClose,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, (ok and err or added)
+end
+
+-- sky_phone: a doc diz que "ui"/"icon" locais (web/...) são do resource que chama; aqui vai a URL completa.
+local function registerSky(targetRes, appResource, spec)
+    local ok, added, err = pcall(function()
+        return exports[targetRes]:AddCustomApp({
+            id               = tostring(spec.id):lower(),
+            name             = spec.name,
+            description      = spec.description or spec.name,
+            developer        = spec.developer or "FrameZero Development",
+            ui               = resolveNuiUrl(appResource, spec),
+            icon             = resolveIconUrl(appResource, spec),
+            defaultInstalled = spec.defaultApp ~= false,
+            category         = spec.game and "games" or "utilities",
+            permissions      = { "notifications" },
+            onOpen           = spec.onOpen,
+            onClose          = spec.onClose,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, (ok and err or added)
+end
+
+local function registerOph3z(targetRes, appResource, spec)
+    local ok, res = pcall(function()
+        return exports[targetRes]:RegisterApp({
+            id          = spec.id,
+            label       = spec.name,
+            developer   = spec.developer or "FrameZero Development",
+            description = spec.description or spec.name,
+            place       = "grid",
+            share       = false,
+            icon        = ("nui://%s/%s"):format(appResource, trimLeadingSlash(spec.iconPath or "ui/icon.svg")),
+            ui          = ("nui://%s/%s"):format(appResource, trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")),
+        })
+    end)
+    if ok and res ~= false then return true end
+    return false, res
+end
+
+local function removeById(fnName)
+    return function(targetRes, appId)
+        pcall(function() exports[targetRes][fnName](exports[targetRes], appId) end)
+    end
+end
+
+-- payload { action = "x", data = ... } vira (action, data); qualquer outro vira ("message", payload)
+local function gfxSendMessage(targetRes, appId, payload)
+    local action, data = "message", payload
+    if type(payload) == "table" and payload.action then action, data = payload.action, payload.data end
+    exports[targetRes]:SendCustomAppMessage(appId, action, data)
+end
+
 -- Adaptadores
 -- Definição de um celular (usada pelos já configurados abaixo e por RegisterPhoneAdapter):
 --   resources   = { "resource1", "resource2" }   nomes possíveis do celular (padrão: o próprio nome)
@@ -339,6 +433,10 @@ local function sdSendMessage(targetRes, appId, payload)
     exports[targetRes]:sendCustomAppMessage(appId, payload)
 end
 
+local function sdNotify(targetRes, appId, title, text)
+    exports[targetRes]:showNotification({ title = title, body = text, appId = appId })
+end
+
 -- Banner de notificação do app no celular (opcional por celular).
 local function lbNotify(targetRes, appId, title, text)
     exports[targetRes]:SendNotification({ app = appId, title = title, content = text })
@@ -347,7 +445,7 @@ end
 local BUILTIN_ADAPTERS = {
     { name = "lb-phone",  resources = { "lb-phone" },  register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
     { name = "lb-tablet", resources = { "lb-tablet" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
-    { name = "sd-phone",  resources = { "sd-phone" },  register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
+    { name = "sd-phone",  resources = { "sd-phone" },  register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage, notify = sdNotify },
     { name = "sd-tablet", resources = { "sd-tablet" }, register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
     {
         name       = "smartphone", -- Jester
@@ -362,6 +460,28 @@ local BUILTIN_ADAPTERS = {
     { name = "yseries",       resources = { "yseries", "yflip-phone" },           register = registerYSeries,   unregister = unregisterYSeries },
     { name = "gksphone",      resources = { "gksphone" },                         register = registerGksPhone,  unregister = unregisterGksPhone },
     { name = "qs-smartphone", resources = { "qs-smartphone-pro", "qs-smartphone" }, register = registerQuasar, unregister = unregisterQuasar },
+    {
+        name = "gfx-phone", resources = { "gfx-phone" }, register = registerGfx, unregister = removeById("RemoveCustomApp"),
+        sendMessage = gfxSendMessage,
+        notify = function(targetRes, appId, title, text)
+            exports[targetRes]:SendCustomAppNotification(appId, { title = title, body = text })
+        end,
+    },
+    {
+        name = "suty-phone", resources = { "suty-phone" }, register = registerSuty, unregister = removeById("RemoveCustomApp"),
+        sendMessage = function(targetRes, appId, payload) exports[targetRes]:SendCustomAppMessage(appId, payload) end,
+        notify = function(targetRes, appId, title, text)
+            exports[targetRes]:SendCustomAppNotification(appId, { title = title, content = text })
+        end,
+    },
+    {
+        name = "sky-phone", resources = { "sky_phone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
+        sendMessage = function(targetRes, appId, payload) exports[targetRes]:SendCustomAppMessage(tostring(appId):lower(), payload) end,
+        notify = function(targetRes, appId, title, text)
+            exports[targetRes]:SendCustomAppNotification(tostring(appId):lower(), { title = title, text = text })
+        end,
+    },
+    { name = "oph3z-phone", resources = { "oph3z-phone" }, register = registerOph3z, unregister = function() end },
 }
 
 -- Spec do app + ajustes específicos de um celular (spec.overrides["lb-phone"] = { size = 6000 }).
