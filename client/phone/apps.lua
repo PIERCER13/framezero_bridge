@@ -1,0 +1,564 @@
+-- Registro centralizado de apps customizados nos celulares/tablets do FiveM.
+--
+-- Celulares já configurados: lb-phone · lb-tablet · sd-phone · sd-tablet · smartphone (Jester)
+--                            yseries · gksphone · qs-smartphone / qs-smartphone-pro
+-- Qualquer outro celular entra por framezero.RegisterPhoneAdapter (ver custom/client.lua).
+--
+-- Uso via import.lua:
+--   framezero.RegisterPhoneApp("auto", spec)        registra o app em todos os celulares em uso
+--   framezero.RegisterPhoneApp(adapterName, spec)   registra só em um celular
+--   framezero.UnregisterPhoneApp(adapterName, appId)
+--   framezero.SendPhoneAppMessage(appId, payload)
+--   framezero.IsPhoneStarted(adapterName)           "auto" = qualquer celular iniciado
+--   framezero.GetStartedPhones()                    lista dos celulares iniciados
+--   framezero.RegisterPhoneAdapter(name, def)       ensina um celular novo ao bridge
+
+framezero.PhoneApps = framezero.PhoneApps or {}
+
+local PhoneApps = framezero.PhoneApps
+local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+local iconCache = {}
+
+local ADAPTERS = {}              -- nome -> definição do celular
+local ADAPTER_ORDER = {}         -- ordem em que os celulares foram cadastrados
+local registeredByResource = {}  -- resource do app -> { [celular] = { id, spec, targetRes } }
+local autoApps = {}              -- resource do app -> spec registrado com "auto"
+local keepAliveStarted = {}
+
+local function resolveStartedResource(adapterName)
+    local def = ADAPTERS[adapterName]
+    local candidates = def and def.resources or { adapterName }
+    for _, res in ipairs(candidates) do
+        if GetResourceState(res) == "started" then
+            return res
+        end
+    end
+    return nil
+end
+
+local function base64Encode(data)
+    local out = {}
+    local len = #data
+    for i = 1, len, 3 do
+        local a = data:byte(i)
+        local b = i + 1 <= len and data:byte(i + 1) or 0
+        local c = i + 2 <= len and data:byte(i + 2) or 0
+        local n = a * 65536 + b * 256 + c
+
+        local c1 = math.floor(n / 262144) % 64 + 1
+        local c2 = math.floor(n / 4096) % 64 + 1
+        local c3 = math.floor(n / 64) % 64 + 1
+        local c4 = n % 64 + 1
+
+        out[#out + 1] = B64:sub(c1, c1)
+        out[#out + 1] = B64:sub(c2, c2)
+        out[#out + 1] = (i + 1 <= len) and B64:sub(c3, c3) or "="
+        out[#out + 1] = (i + 2 <= len) and B64:sub(c4, c4) or "="
+    end
+    return table.concat(out)
+end
+
+local function embeddedIcon(appResource, iconPath)
+    if not appResource or not iconPath or iconPath == "" then return nil end
+    local cacheKey = appResource .. "::" .. iconPath
+    if iconCache[cacheKey] then return iconCache[cacheKey] end
+
+    local raw = LoadResourceFile(appResource, iconPath)
+    if not raw or raw == "" then return nil end
+
+    local ext = (iconPath:match("%.([^%.]+)$") or ""):lower()
+    local uri
+    if ext == "svg" then
+        local svg = raw:gsub("%s+", " ")
+        uri = "data:image/svg+xml;charset=utf-8," .. svg:gsub("[^%w%-%._~ ]", function(c)
+            return ("%%%02X"):format(c:byte())
+        end):gsub(" ", "%%20")
+    elseif ext == "png" then
+        uri = "data:image/png;base64," .. base64Encode(raw)
+    elseif ext == "webp" then
+        uri = "data:image/webp;base64," .. base64Encode(raw)
+    else
+        uri = "data:image/jpeg;base64," .. base64Encode(raw)
+    end
+
+    iconCache[cacheKey] = uri
+    return uri
+end
+
+local function trimLeadingSlash(path)
+    return tostring(path or ""):gsub("^/+", "")
+end
+
+local function resolveNuiUrl(appResource, spec)
+    if spec.nuiUrl and spec.nuiUrl ~= "" then return spec.nuiUrl end
+    local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
+    return ("https://cfx-nui-%s/%s"):format(appResource, uiPath)
+end
+
+local function resolveIconUrl(appResource, spec)
+    if spec.iconUrl and spec.iconUrl ~= "" then return spec.iconUrl end
+    local iconPath = trimLeadingSlash(spec.iconPath or "ui/icon.svg")
+    return ("https://cfx-nui-%s/%s"):format(appResource, iconPath)
+end
+
+local function registerLbFamily(targetRes, appResource, spec)
+    local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
+    local uiVal = targetRes == "lb-tablet"
+        and resolveNuiUrl(appResource, spec)
+        or ("%s/%s"):format(appResource, uiPath)
+
+    local payload = {
+        identifier  = spec.id,
+        name        = spec.name,
+        description = spec.description or spec.name,
+        developer   = spec.developer or "FrameZero Development",
+        defaultApp  = spec.defaultApp ~= false,
+        game        = spec.game == true,
+        landscape   = spec.landscape == true,
+        size        = spec.size or 4200,
+        price       = spec.price or 0,
+        fixBlur     = spec.fixBlur ~= false,
+        keepOpen    = spec.keepOpen == true,
+        ui          = uiVal,
+        icon        = resolveIconUrl(appResource, spec),
+        images      = spec.images,
+        onOpen      = spec.onOpen,
+        onClose     = spec.onClose,
+    }
+
+    local ok, added, err = pcall(function()
+        return exports[targetRes]:AddCustomApp(payload)
+    end)
+
+    if ok and (added or err == "App already exists") then
+        return true
+    end
+    return false, (ok and err or added)
+end
+
+local function unregisterLbFamily(targetRes, appId)
+    pcall(function()
+        exports[targetRes]:RemoveCustomApp(appId)
+    end)
+end
+
+local function registerSmartphone(appResource, spec)
+    local icon = (spec.iconUrl and spec.iconUrl ~= "" and spec.iconUrl)
+        or embeddedIcon(appResource, trimLeadingSlash(spec.iconPath or "ui/icon.svg"))
+    TriggerEvent("smartphone:pusher", "CREATE_APP", {
+        id   = spec.id,
+        name = spec.name,
+        icon = icon,
+        url  = resolveNuiUrl(appResource, spec),
+    })
+    return true
+end
+
+local function unregisterSmartphone(appId)
+    TriggerEvent("smartphone:pusher", "DELETE_APP", appId)
+end
+
+local function registerYSeries(targetRes, appResource, spec)
+    local iconUrl = resolveIconUrl(appResource, spec)
+    local payload = {
+        key         = spec.id,
+        name        = spec.name,
+        description = spec.description or spec.name,
+        defaultApp  = spec.defaultApp ~= false,
+        ui          = resolveNuiUrl(appResource, spec),
+        icon        = {
+            yos      = iconUrl,
+            humanoid = iconUrl,
+        },
+        allowedJobs  = spec.allowedJobs,
+        disabledJobs = spec.disabledJobs,
+    }
+
+    local ok, res, err = pcall(function()
+        return exports[targetRes]:AddCustomApp(payload)
+    end)
+    if ok and res ~= false then return true end
+    return false, (ok and err or res)
+end
+
+local function unregisterYSeries(targetRes, appId)
+    pcall(function()
+        exports[targetRes]:RemoveCustomApp(appId)
+    end)
+end
+
+local function registerGksPhone(targetRes, appResource, spec)
+    local nuiUrl = resolveNuiUrl(appResource, spec)
+    local iconUrl = resolveIconUrl(appResource, spec)
+    local sizeKb = tonumber(spec.size) or 4200
+    local isDefault = spec.defaultApp ~= false
+
+    local payload = {
+        name        = spec.id,
+        labelLangs  = { en = spec.name, pt = spec.name },
+        appurl      = nuiUrl,
+        link        = nuiUrl,
+        icons       = iconUrl,
+        icon        = iconUrl,
+        description = spec.description or spec.name,
+        developer   = spec.developer or "FrameZero Development",
+        category    = spec.category or (spec.game and "Games" or "General"),
+        size        = ("%dKB"):format(sizeKb),
+        price       = spec.price or 0,
+        show        = true,
+        defaultApp  = isDefault,
+        startapp    = isDefault,
+        onOpen      = spec.onOpen,
+        onClose     = spec.onClose,
+    }
+
+    local ok, res, err = pcall(function()
+        return exports[targetRes]:AddCustomApp(payload)
+    end)
+    if ok and res ~= false then return true end
+    return false, (ok and err or res)
+end
+
+local function unregisterGksPhone(targetRes, appId)
+    pcall(function()
+        if exports[targetRes].RemoveCustomApp then
+            exports[targetRes]:RemoveCustomApp(appId)
+        end
+    end)
+end
+
+local function registerQuasar(targetRes, appResource, spec)
+    local nuiUrl = resolveNuiUrl(appResource, spec)
+    local iconUrl = resolveIconUrl(appResource, spec)
+    local sizeKb = tonumber(spec.size) or 4200
+    local isDefault = spec.defaultApp ~= false
+
+    local payload = {
+        id           = spec.id,
+        label        = spec.name,
+        name         = spec.name,
+        icon         = iconUrl,
+        category     = spec.category or (spec.game and "Games" or "Utilities"),
+        creator      = spec.developer or "FrameZero Development",
+        description  = spec.description or spec.name,
+        appStoreOnly = not isDefault,
+        price        = spec.price or 0,
+        sizeMb       = math.max(1, math.ceil(sizeKb / 1024)),
+        ui           = nuiUrl,
+        iframe       = { url = nuiUrl },
+        custom       = {
+            enabled = true,
+            bridge  = {
+                enabled        = true,
+                allowedOrigins = { ("https://cfx-nui-%s"):format(appResource) },
+            },
+        },
+    }
+
+    local ok, added, err = pcall(function()
+        if exports[targetRes].addCustomApp then
+            return exports[targetRes]:addCustomApp(payload)
+        end
+        return exports[targetRes]:AddCustomApp(payload)
+    end)
+
+    if ok and (added ~= false or err == "App already exists") then
+        return true
+    end
+    return false, (ok and err or added)
+end
+
+local function unregisterQuasar(targetRes, appId)
+    pcall(function()
+        if exports[targetRes].removeCustomApp then
+            exports[targetRes]:removeCustomApp(appId)
+        elseif exports[targetRes].RemoveCustomApp then
+            exports[targetRes]:RemoveCustomApp(appId)
+        end
+    end)
+end
+
+local function registerSdPhone(targetRes, appResource, spec)
+    local payload = {
+        identifier  = spec.id,
+        name        = spec.name,
+        description = spec.description or spec.name,
+        developer   = spec.developer or "FrameZero Development",
+        defaultApp  = spec.defaultApp ~= false,
+        game        = spec.game == true,
+        landscape   = spec.landscape == true,
+        size        = spec.size or 4200,
+        price       = spec.price or 0,
+        fixBlur     = spec.fixBlur ~= false,
+        keepOpen    = spec.keepOpen == true,
+        ui          = resolveNuiUrl(appResource, spec),
+        icon        = resolveIconUrl(appResource, spec),
+        images      = spec.images,
+        onOpen      = spec.onOpen,
+        onClose     = spec.onClose,
+    }
+
+    local ok, added, err = pcall(function()
+        return exports[targetRes]:addCustomApp(payload)
+    end)
+
+    if ok and added then
+        return true
+    end
+    if ok and type(err) == "string" and err:find("already registered", 1, true) then
+        return true
+    end
+    return false, (ok and err or added)
+end
+
+local function unregisterSdPhone(targetRes, appId)
+    pcall(function()
+        exports[targetRes]:removeCustomApp(appId)
+    end)
+end
+
+-- Adaptadores
+-- Definição de um celular (usada pelos já configurados abaixo e por RegisterPhoneAdapter):
+--   resources   = { "resource1", "resource2" }   nomes possíveis do celular (padrão: o próprio nome)
+--   register    = function(targetRes, appResource, spec) return true | false, erro end
+--   unregister  = function(targetRes, appId) end
+--   sendMessage = function(targetRes, appId, payload) end   (opcional) mensagem do app para a NUI
+--   keepAlive   = 120000                                    (opcional) reenvia o registro a cada X ms,
+--                                                           para celulares que perdem apps custom
+
+local function lbSendMessage(targetRes, appId, payload)
+    exports[targetRes]:SendCustomAppMessage(appId, payload)
+end
+
+local function sdSendMessage(targetRes, appId, payload)
+    exports[targetRes]:sendCustomAppMessage(appId, payload)
+end
+
+local BUILTIN_ADAPTERS = {
+    { name = "lb-phone",  resources = { "lb-phone" },  register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage },
+    { name = "lb-tablet", resources = { "lb-tablet" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage },
+    { name = "sd-phone",  resources = { "sd-phone" },  register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
+    { name = "sd-tablet", resources = { "sd-tablet" }, register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
+    {
+        name       = "smartphone", -- Jester
+        resources  = { "smartphone" },
+        register   = function(_, appResource, spec) return registerSmartphone(appResource, spec) end,
+        unregister = function(_, appId) return unregisterSmartphone(appId) end,
+        keepAlive  = 120000, -- a home do Jester perde os apps custom quando a NUI reinicia
+    },
+    { name = "yseries",       resources = { "yseries", "yflip-phone" },           register = registerYSeries,   unregister = unregisterYSeries },
+    { name = "gksphone",      resources = { "gksphone" },                         register = registerGksPhone,  unregister = unregisterGksPhone },
+    { name = "qs-smartphone", resources = { "qs-smartphone-pro", "qs-smartphone" }, register = registerQuasar, unregister = unregisterQuasar },
+}
+
+-- Spec do app + ajustes específicos de um celular (spec.overrides["lb-phone"] = { size = 6000 }).
+local function specFor(adapterName, spec)
+    local override = spec.overrides and spec.overrides[adapterName]
+    if not override then return spec end
+    local merged = {}
+    for k, v in pairs(spec) do merged[k] = v end
+    for k, v in pairs(override) do merged[k] = v end
+    return merged
+end
+
+local registerOn
+
+-- Reenvia os registros de um celular: apps registrados só nele e apps registrados com "auto".
+local function refreshAdapter(adapterName)
+    for appResource, adapters in pairs(registeredByResource) do
+        local entry = adapters[adapterName]
+        if entry and not autoApps[appResource] and GetResourceState(appResource) == "started" then
+            registerOn(adapterName, appResource, entry.spec)
+        end
+    end
+    for appResource, spec in pairs(autoApps) do
+        if GetResourceState(appResource) == "started" then
+            registerOn(adapterName, appResource, spec)
+        end
+    end
+end
+
+local function ensureKeepAlive(adapterName)
+    if keepAliveStarted[adapterName] then return end
+    keepAliveStarted[adapterName] = true
+    CreateThread(function()
+        while true do
+            local def = ADAPTERS[adapterName]
+            Wait((def and def.keepAlive) or 120000)
+            if resolveStartedResource(adapterName) then
+                refreshAdapter(adapterName)
+            end
+        end
+    end)
+end
+
+registerOn = function(adapterName, appResource, spec)
+    local def = ADAPTERS[adapterName]
+    if not def then
+        return false, "unknown adapter: " .. tostring(adapterName)
+    end
+
+    local targetRes = resolveStartedResource(adapterName)
+    if not targetRes then
+        return false, adapterName .. " not started"
+    end
+
+    local finalSpec = specFor(adapterName, spec)
+    registeredByResource[appResource] = registeredByResource[appResource] or {}
+    registeredByResource[appResource][adapterName] = {
+        id        = finalSpec.id,
+        spec      = finalSpec,
+        targetRes = targetRes,
+    }
+
+    if def.keepAlive then
+        ensureKeepAlive(adapterName)
+    end
+
+    local ok, registered, err = pcall(def.register, targetRes, appResource, finalSpec)
+    if not ok then
+        return false, registered
+    end
+    return registered, err
+end
+
+function PhoneApps.RegisterAdapter(name, def)
+    if type(name) ~= "string" or name == "" or name == "auto" then
+        return false, "invalid adapter name"
+    end
+    if type(def) ~= "table" or type(def.register) ~= "function" then
+        return false, "adapter needs a register function"
+    end
+
+    local copy = {}
+    for k, v in pairs(def) do copy[k] = v end
+    copy.resources = (type(def.resources) == "table" and #def.resources > 0) and def.resources or { name }
+
+    if not ADAPTERS[name] then
+        ADAPTER_ORDER[#ADAPTER_ORDER + 1] = name
+    end
+    ADAPTERS[name] = copy
+
+    -- Apps registrados com "auto" antes do celular ser cadastrado entram agora.
+    if resolveStartedResource(name) then
+        refreshAdapter(name)
+    end
+    return true
+end
+
+for _, def in ipairs(BUILTIN_ADAPTERS) do
+    PhoneApps.RegisterAdapter(def.name, def)
+end
+
+function PhoneApps.IsStarted(adapterName)
+    if adapterName == nil or adapterName == "auto" then
+        return #PhoneApps.GetStarted() > 0
+    end
+    return resolveStartedResource(adapterName) ~= nil
+end
+
+function PhoneApps.GetStarted()
+    local list = {}
+    for _, name in ipairs(ADAPTER_ORDER) do
+        if resolveStartedResource(name) then
+            list[#list + 1] = name
+        end
+    end
+    return list
+end
+
+function PhoneApps.Register(adapterName, spec)
+    if type(spec) ~= "table" or not spec.id or not spec.name then
+        return false, "invalid spec"
+    end
+
+    local appResource = spec.resource or GetInvokingResource() or GetCurrentResourceName()
+
+    if adapterName == nil or adapterName == "auto" then
+        autoApps[appResource] = spec
+
+        local registered = {}
+        for _, name in ipairs(ADAPTER_ORDER) do
+            if resolveStartedResource(name) then
+                local ok, err = registerOn(name, appResource, spec)
+                if ok then
+                    registered[#registered + 1] = name
+                else
+                    print(("^1[framezero_bridge] %s recusou o app %s: %s^0"):format(name, tostring(spec.id), tostring(err)))
+                end
+            end
+        end
+        -- Sem celular iniciado ainda não é erro: o app entra quando o celular iniciar.
+        return true, registered
+    end
+
+    return registerOn(adapterName, appResource, spec)
+end
+
+function PhoneApps.Unregister(adapterName, appId, appResource)
+    appResource = appResource or GetInvokingResource() or GetCurrentResourceName()
+    local entries = registeredByResource[appResource]
+
+    if adapterName == "all" or adapterName == "auto" or not adapterName then
+        autoApps[appResource] = nil
+        if entries then
+            for name, entry in pairs(entries) do
+                local targetRes = resolveStartedResource(name) or entry.targetRes
+                local def = ADAPTERS[name]
+                if targetRes and def and def.unregister then
+                    pcall(def.unregister, targetRes, appId or entry.id)
+                end
+            end
+            registeredByResource[appResource] = nil
+        end
+        return true
+    end
+
+    local entry = entries and entries[adapterName]
+    local targetRes = resolveStartedResource(adapterName) or (entry and entry.targetRes)
+    local id = appId or (entry and entry.id)
+    local def = ADAPTERS[adapterName]
+
+    if targetRes and id and def and def.unregister then
+        pcall(def.unregister, targetRes, id)
+    end
+    if entries then
+        entries[adapterName] = nil
+    end
+    return true
+end
+
+function PhoneApps.SendMessage(appId, payload)
+    if not appId then return false end
+    local sent = false
+    for _, name in ipairs(ADAPTER_ORDER) do
+        local def = ADAPTERS[name]
+        local targetRes = def and def.sendMessage and resolveStartedResource(name)
+        if targetRes and pcall(def.sendMessage, targetRes, appId, payload) then
+            sent = true
+        end
+    end
+    return sent
+end
+
+-- Celular iniciado (ou reiniciado) depois do app: registra de novo.
+AddEventHandler("onClientResourceStart", function(startedRes)
+    for _, adapterName in ipairs(ADAPTER_ORDER) do
+        for _, candidate in ipairs(ADAPTERS[adapterName].resources) do
+            if startedRes == candidate then
+                SetTimeout(1200, function()
+                    if GetResourceState(startedRes) == "started" then
+                        refreshAdapter(adapterName)
+                    end
+                end)
+                break
+            end
+        end
+    end
+end)
+
+AddEventHandler("onClientResourceStop", function(stoppedRes)
+    if registeredByResource[stoppedRes] or autoApps[stoppedRes] then
+        PhoneApps.Unregister("all", nil, stoppedRes)
+    end
+end)
