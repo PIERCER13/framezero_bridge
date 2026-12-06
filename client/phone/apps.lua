@@ -398,18 +398,20 @@ registerOn = function(adapterName, appResource, spec)
         return false, "unknown adapter: " .. tostring(adapterName)
     end
 
-    local targetRes = resolveStartedResource(adapterName)
-    if not targetRes then
-        return false, adapterName .. " not started"
-    end
-
     local finalSpec = specFor(adapterName, spec)
+    local targetRes = resolveStartedResource(adapterName)
+
+    -- Fica guardado mesmo com o celular parado: quando ele iniciar, o registro é refeito.
     registeredByResource[appResource] = registeredByResource[appResource] or {}
     registeredByResource[appResource][adapterName] = {
         id        = finalSpec.id,
         spec      = finalSpec,
         targetRes = targetRes,
     }
+
+    if not targetRes then
+        return false, adapterName .. " not started"
+    end
 
     if def.keepAlive then
         ensureKeepAlive(adapterName)
@@ -420,6 +422,34 @@ registerOn = function(adapterName, appResource, spec)
         return false, registered
     end
     return registered, err
+end
+
+-- Alguns celulares só aceitam apps alguns instantes depois de iniciar. Se recusar de primeira,
+-- tenta de novo uma vez e só então avisa no console.
+local RETRY_DELAY = 3000
+
+local function stillWanted(appResource, adapterName, spec)
+    if autoApps[appResource] == spec then return true end
+    local entry = registeredByResource[appResource] and registeredByResource[appResource][adapterName]
+    return entry ~= nil and entry.id == spec.id
+end
+
+local function registerWithRetry(adapterName, appResource, spec)
+    local ok, err = registerOn(adapterName, appResource, spec)
+    if ok or not resolveStartedResource(adapterName) then
+        return ok, err
+    end
+
+    SetTimeout(RETRY_DELAY, function()
+        if GetResourceState(appResource) ~= "started" or not stillWanted(appResource, adapterName, spec) then
+            return
+        end
+        local retryOk, retryErr = registerOn(adapterName, appResource, spec)
+        if not retryOk then
+            print(("^1[framezero_bridge] %s recusou o app %s: %s^0"):format(adapterName, tostring(spec.id), tostring(retryErr or err)))
+        end
+    end)
+    return ok, err
 end
 
 function PhoneApps.RegisterAdapter(name, def)
@@ -480,11 +510,9 @@ function PhoneApps.Register(adapterName, spec)
         local registered = {}
         for _, name in ipairs(ADAPTER_ORDER) do
             if resolveStartedResource(name) then
-                local ok, err = registerOn(name, appResource, spec)
+                local ok = registerWithRetry(name, appResource, spec)
                 if ok then
                     registered[#registered + 1] = name
-                else
-                    print(("^1[framezero_bridge] %s recusou o app %s: %s^0"):format(name, tostring(spec.id), tostring(err)))
                 end
             end
         end
@@ -492,7 +520,7 @@ function PhoneApps.Register(adapterName, spec)
         return true, registered
     end
 
-    return registerOn(adapterName, appResource, spec)
+    return registerWithRetry(adapterName, appResource, spec)
 end
 
 function PhoneApps.Unregister(adapterName, appId, appResource)
