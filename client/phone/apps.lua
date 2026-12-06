@@ -487,11 +487,50 @@ local BUILTIN_ADAPTERS = {
 -- Spec do app + ajustes específicos de um celular (spec.overrides["lb-phone"] = { size = 6000 }).
 local function specFor(adapterName, spec)
     local override = spec.overrides and spec.overrides[adapterName]
-    if not override then return spec end
     local merged = {}
     for k, v in pairs(spec) do merged[k] = v end
-    for k, v in pairs(override) do merged[k] = v end
+    if override then
+        for k, v in pairs(override) do merged[k] = v end
+    end
     return merged
+end
+
+local activeAppsByAdapter = {}
+
+local function sendLifecycleToAdapter(adapterName, appId, action)
+    local def = ADAPTERS[adapterName]
+    local targetRes = def and def.sendMessage and resolveStartedResource(adapterName)
+    if targetRes and appId then
+        pcall(def.sendMessage, targetRes, appId, {
+            __framezeroLifecycle = true,
+            action = action,
+        })
+    end
+end
+
+local function attachLifecycleHooks(adapterName, spec)
+    local appId = spec.id
+    local origOpen = spec.onOpen
+    local origClose = spec.onClose
+
+    spec.onOpen = function(...)
+        activeAppsByAdapter[adapterName] = appId
+        sendLifecycleToAdapter(adapterName, appId, "open")
+        if origOpen then
+            return origOpen(...)
+        end
+    end
+
+    spec.onClose = function(...)
+        if activeAppsByAdapter[adapterName] == appId then
+            activeAppsByAdapter[adapterName] = nil
+        end
+        sendLifecycleToAdapter(adapterName, appId, "close")
+        if origClose then
+            return origClose(...)
+        end
+    end
+    return spec
 end
 
 local registerOn
@@ -531,7 +570,7 @@ registerOn = function(adapterName, appResource, spec)
         return false, "unknown adapter: " .. tostring(adapterName)
     end
 
-    local finalSpec = specFor(adapterName, spec)
+    local finalSpec = attachLifecycleHooks(adapterName, specFor(adapterName, spec))
     local targetRes = resolveStartedResource(adapterName)
 
     -- Fica guardado mesmo com o celular parado: quando ele iniciar, o registro é refeito.
@@ -742,3 +781,18 @@ AddEventHandler("onClientResourceStop", function(stoppedRes)
         PhoneApps.Unregister("all", nil, stoppedRes)
     end
 end)
+
+-- Quando o celular/tablet fecha ou reabre com um app aberto na tela, pausa/retoma o app (ex.: áudio em segundo plano).
+for _, entry in ipairs({
+    { event = "lb-phone:phoneToggled",   adapter = "lb-phone" },
+    { event = "lb-tablet:tabletToggled", adapter = "lb-tablet" },
+    { event = "sd-phone:phoneToggled",   adapter = "sd-phone" },
+    { event = "sd-tablet:tabletToggled", adapter = "sd-tablet" },
+}) do
+    AddEventHandler(entry.event, function(isOpen)
+        local appId = activeAppsByAdapter[entry.adapter]
+        if appId then
+            sendLifecycleToAdapter(entry.adapter, appId, isOpen and "open" or "close")
+        end
+    end)
+end
