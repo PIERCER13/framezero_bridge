@@ -122,6 +122,21 @@ end)
 `SendMessage(target, message, sender)` (SMS) · `PhoneNotify(src, { app, title, content })`
 > `target` = source **ou** número. Suporta `lb-phone`, `qb-phone`, `smartphone`, `qs-smartphone`, `gksphone`, `npwd`, `yseries`, `roadphone`, `okokPhone`, `high-phone`.
 
+### Apps de Celular (client) 📲
+Registre o seu app em todos os celulares do servidor com uma chamada:
+```lua
+framezero.RegisterPhoneApp("auto", {
+    id = "meu_app", name = "Meu App", description = "O que ele faz",
+    uiPath = "web/index.html", iconPath = "web/icon.svg",
+    defaultApp = true, game = false, size = 1200, landscape = false,
+})
+```
+* `RegisterPhoneApp(celular, spec)` — `"auto"` registra em todos os celulares iniciados; um nome (ex.: `"lb-phone"`) registra só nele. Se o celular iniciar ou reiniciar depois, o app é registrado de novo sozinho. `spec.overrides = { ["lb-phone"] = { size = 6000 } }` muda o spec só para um celular.
+* `UnregisterPhoneApp(celular, appId)` · `SendPhoneAppMessage(appId, payload)` · `IsPhoneStarted(celular)` · `GetStartedPhones()`
+* `RegisterPhoneAdapter(nome, def)` — ensina ao bridge um celular que ele não conhece. Exemplo em `custom/client.lua` (nunca é substituído pelas atualizações); todo app que usa `"auto"` passa a aparecer nele, sem mexer em nada.
+> Já vêm prontos: `lb-phone` · `lb-tablet` · `sd-phone` · `sd-tablet` · `smartphone` (Jester) · `yseries` / `yflip-phone` · `gksphone` · `qs-smartphone` / `qs-smartphone-pro`.
+
+
 ### Alerta Policial (Dispatch) & Trancas (Doorlock) 🚨
 * `Dispatch(data)` — Emite chamada policial unificada (`code`, `title`, `message`, `coords`, `jobs`, `blipText`, `time`).
 * `SetDoorState(doorId, locked, options)` — Tranca/destranca portas no servidor (`ox_doorlock`, `qb-doorlock`, `nui-doorlock`, `cd_doorlock`, `doors_creator`).
@@ -215,7 +230,7 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 | **Target** | ox_target · qb-target · custom · none |
 | **Progresso** | ox_lib · framezero |
 | **Anticheat** | FeloxAC · FiveGuard (com Safe Events, VerifyToken e bypass temporário) · none |
-| **Celular** | lb-phone · qb-phone · smartphone (jesters-lab) · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone |
+| **Celular** | lb-phone · lb-tablet · sd-phone · sd-tablet · qb-phone · smartphone (jesters-lab) · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone |
 | **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · framework fallback |
 | **Doorlock** | ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator |
 | **Minigames** | ps-ui · bl_ui (9 jogos) · rm_minigames (12 jogos) · glitch-minigames (8 jogos) · ox-skillcheck · memorygame · sn-hacking · ran · howdy |
