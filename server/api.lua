@@ -450,6 +450,28 @@ function API.PhoneNotify(src, data)
     return phoneCall("notify", tonumber(src), { app = data.app, title = data.title, content = data.content }) == true
 end
 
+-- Registro de Apps no sd-computers (Server)
+function API.IsComputerStarted()
+    return framezero.ComputerApps and framezero.ComputerApps.IsStarted() or false
+end
+
+function API.RegisterComputerApp(spec)
+    if not framezero.ComputerApps then return false, "ComputerApps unavailable" end
+    if type(spec) == "table" and not spec.resource then
+        spec.resource = GetInvokingResource() or GetCurrentResourceName()
+    end
+    return framezero.ComputerApps.Register(spec)
+end
+
+function API.UnregisterComputerApp(appId)
+    if not framezero.ComputerApps then return false end
+    return framezero.ComputerApps.Unregister(appId, GetInvokingResource() or GetCurrentResourceName())
+end
+
+function API.SendComputerAppMessage(target, appId, action, data)
+    return framezero.ComputerApps and framezero.ComputerApps.SendMessage(target, appId, action, data) or false
+end
+
 API.RegisterCallback = framezero.Callback.Register
 API.AwaitClient = framezero.Callback.AwaitClient
 API.DB = framezero.DB
