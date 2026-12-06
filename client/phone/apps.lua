@@ -11,6 +11,7 @@
 --   framezero.SendPhoneAppMessage(appId, payload)
 --   framezero.IsPhoneStarted(adapterName)           "auto" = qualquer celular iniciado
 --   framezero.GetStartedPhones()                    lista dos celulares iniciados
+--   framezero.PhoneAppNotify(appId, title, text)    banner de notificação do app no celular
 --   framezero.RegisterPhoneAdapter(name, def)       ensina um celular novo ao bridge
 --
 -- spec.onRegistered(phone, phoneResource) é chamado a cada registro bem-sucedido, inclusive
@@ -326,6 +327,7 @@ end
 --   register    = function(targetRes, appResource, spec) return true | false, erro end
 --   unregister  = function(targetRes, appId) end
 --   sendMessage = function(targetRes, appId, payload) end   (opcional) mensagem do app para a NUI
+--   notify      = function(targetRes, appId, title, text) end (opcional) banner de notificação do app
 --   keepAlive   = 120000                                    (opcional) reenvia o registro a cada X ms,
 --                                                           para celulares que perdem apps custom
 
@@ -337,9 +339,14 @@ local function sdSendMessage(targetRes, appId, payload)
     exports[targetRes]:sendCustomAppMessage(appId, payload)
 end
 
+-- Banner de notificação do app no celular (opcional por celular).
+local function lbNotify(targetRes, appId, title, text)
+    exports[targetRes]:SendNotification({ app = appId, title = title, content = text })
+end
+
 local BUILTIN_ADAPTERS = {
-    { name = "lb-phone",  resources = { "lb-phone" },  register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage },
-    { name = "lb-tablet", resources = { "lb-tablet" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage },
+    { name = "lb-phone",  resources = { "lb-phone" },  register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
+    { name = "lb-tablet", resources = { "lb-tablet" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
     { name = "sd-phone",  resources = { "sd-phone" },  register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
     { name = "sd-tablet", resources = { "sd-tablet" }, register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
     {
@@ -347,6 +354,9 @@ local BUILTIN_ADAPTERS = {
         resources  = { "smartphone" },
         register   = function(_, appResource, spec) return registerSmartphone(appResource, spec) end,
         unregister = function(_, appId) return unregisterSmartphone(appId) end,
+        notify     = function(_, appId, title, text)
+            TriggerEvent("smartphone:pusher", "CUSTOM_NOTIFY", { app = appId, title = title, subtitle = text })
+        end,
         keepAlive  = 120000, -- a home do Jester perde os apps custom quando a NUI reinicia
     },
     { name = "yseries",       resources = { "yseries", "yflip-phone" },           register = registerYSeries,   unregister = unregisterYSeries },
@@ -575,6 +585,20 @@ function PhoneApps.SendMessage(appId, payload)
         end
     end
     return sent
+end
+
+-- Notificação do app pelo próprio celular. Retorna true se algum celular mostrou o banner.
+function PhoneApps.Notify(appId, title, text)
+    if not appId then return false end
+    local shown = false
+    for _, name in ipairs(ADAPTER_ORDER) do
+        local def = ADAPTERS[name]
+        local targetRes = def and def.notify and resolveStartedResource(name)
+        if targetRes and pcall(def.notify, targetRes, appId, title, text) then
+            shown = true
+        end
+    end
+    return shown
 end
 
 -- Celular iniciado (ou reiniciado) depois do app: registra de novo.
