@@ -281,6 +281,10 @@ function API.SendPhoneAppMessage(appId, payload)
     return framezero.PhoneApps and framezero.PhoneApps.SendMessage(appId, payload) or false
 end
 
+function API.PhoneAppNotify(appId, title, text)
+    return framezero.PhoneApps and framezero.PhoneApps.Notify(appId, title, text) or false
+end
+
 function API.GetStartedPhones()
     return framezero.PhoneApps and framezero.PhoneApps.GetStarted() or {}
 end
