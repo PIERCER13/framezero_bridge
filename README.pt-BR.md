@@ -131,7 +131,7 @@ framezero.RegisterPhoneApp("auto", {
     defaultApp = true, game = false, size = 1200, landscape = false,
 })
 ```
-* `RegisterPhoneApp(celular, spec)` — `"auto"` registra em todos os celulares iniciados; um nome (ex.: `"lb-phone"`) registra só nele. Se o celular iniciar ou reiniciar depois, o app é registrado de novo sozinho. `spec.overrides = { ["lb-phone"] = { size = 6000 } }` muda o spec só para um celular.
+* `RegisterPhoneApp(celular, spec)` — `"auto"` registra em todos os celulares iniciados; um nome (ex.: `"lb-phone"`) registra só nele. Se o celular iniciar ou reiniciar depois, o app é registrado de novo sozinho. `spec.overrides = { ["lb-phone"] = { size = 6000 } }` muda o spec só para um celular. `spec.onRegistered(celular, resourceDoCelular)` roda a cada registro bem-sucedido (também quando o celular reinicia).
 * `UnregisterPhoneApp(celular, appId)` · `SendPhoneAppMessage(appId, payload)` · `IsPhoneStarted(celular)` · `GetStartedPhones()`
 * `RegisterPhoneAdapter(nome, def)` — ensina ao bridge um celular que ele não conhece. Exemplo em `custom/client.lua` (nunca é substituído pelas atualizações); todo app que usa `"auto"` passa a aparecer nele, sem mexer em nada.
 > Já vêm prontos: `lb-phone` · `lb-tablet` · `sd-phone` · `sd-tablet` · `smartphone` (Jester) · `yseries` / `yflip-phone` · `gksphone` · `qs-smartphone` / `qs-smartphone-pro`.
