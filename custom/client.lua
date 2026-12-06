@@ -38,3 +38,40 @@
 -- framezero.Custom.Progress = function(label, duration, opts)
 --     return exports["meu_progress"]:Start(label, duration)
 -- end
+
+-- Celular próprio
+-- Ensina ao bridge um celular que ele ainda não conhece. Todos os apps FrameZero que usam
+-- framezero.RegisterPhoneApp("auto", ...) passam a aparecer nele, sem mexer em nenhum app.
+-- Já vêm configurados: lb-phone, lb-tablet, sd-phone, sd-tablet, smartphone (Jester),
+-- yseries, gksphone e qs-smartphone (também qs-smartphone-pro).
+--
+-- resources   = nomes possíveis da resource do celular (padrão: o próprio nome)
+-- register    = recebe a resource do celular, a resource do app e o spec do app. Retorne true se registrou.
+--     spec.id · spec.name · spec.description · spec.developer · spec.defaultApp · spec.game
+--     spec.size (KB) · spec.landscape · spec.fixBlur · spec.keepOpen · spec.images
+--     spec.onOpen · spec.onClose · spec.allowedJobs · spec.disabledJobs
+-- unregister  = recebe a resource do celular e o id do app (opcional)
+-- sendMessage = envia uma mensagem do app para a interface dele (opcional)
+-- keepAlive   = em milissegundos; reenvia o registro de tempos em tempos, para celulares
+--               que esquecem os apps ao reiniciar a interface (opcional)
+--
+-- framezero.PhoneApps.RegisterAdapter("meu-celular", {
+--     resources = { "meu-celular", "meu-celular-pro" },
+--
+--     register = function(phoneRes, appResource, spec)
+--         return exports[phoneRes]:AddApp({
+--             id   = spec.id,
+--             name = spec.name,
+--             url  = ("https://cfx-nui-%s/%s"):format(appResource, spec.uiPath or "ui/index.html"),
+--             icon = ("https://cfx-nui-%s/%s"):format(appResource, spec.iconPath or "ui/icon.svg"),
+--         })
+--     end,
+--
+--     unregister = function(phoneRes, appId)
+--         exports[phoneRes]:RemoveApp(appId)
+--     end,
+--
+--     sendMessage = function(phoneRes, appId, payload)
+--         exports[phoneRes]:SendAppMessage(appId, payload)
+--     end,
+-- })
