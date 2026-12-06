@@ -259,6 +259,37 @@ API.GiveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero
 API.RemoveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(plate) end
 API.HasVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Has(plate) end
 
+-- Registro de Apps em Celulares/Tablets (Client)
+function API.IsPhoneStarted(adapterName)
+    return framezero.PhoneApps and framezero.PhoneApps.IsStarted(adapterName) or false
+end
+
+function API.RegisterPhoneApp(adapterName, spec)
+    if not framezero.PhoneApps then return false, "PhoneApps unavailable" end
+    if type(spec) == "table" and not spec.resource then
+        spec.resource = GetInvokingResource() or GetCurrentResourceName()
+    end
+    return framezero.PhoneApps.Register(adapterName, spec)
+end
+
+function API.UnregisterPhoneApp(adapterName, appId)
+    if not framezero.PhoneApps then return false end
+    return framezero.PhoneApps.Unregister(adapterName, appId, GetInvokingResource() or GetCurrentResourceName())
+end
+
+function API.SendPhoneAppMessage(appId, payload)
+    return framezero.PhoneApps and framezero.PhoneApps.SendMessage(appId, payload) or false
+end
+
+function API.GetStartedPhones()
+    return framezero.PhoneApps and framezero.PhoneApps.GetStarted() or {}
+end
+
+function API.RegisterPhoneAdapter(name, def)
+    if not framezero.PhoneApps then return false, "PhoneApps unavailable" end
+    return framezero.PhoneApps.RegisterAdapter(name, def)
+end
+
 -- Publicação
 local Public = {}
 for name, fn in pairs(API) do
