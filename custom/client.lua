@@ -49,7 +49,7 @@
 -- register    = recebe a resource do celular, a resource do app e o spec do app. Retorne true se registrou.
 --     spec.id · spec.name · spec.description · spec.developer · spec.defaultApp · spec.game
 --     spec.size (KB) · spec.landscape · spec.fixBlur · spec.keepOpen · spec.images
---     spec.onOpen · spec.onClose · spec.allowedJobs · spec.disabledJobs
+--     spec.onOpen · spec.onClose · spec.onRegistered · spec.allowedJobs · spec.disabledJobs
 -- unregister  = recebe a resource do celular e o id do app (opcional)
 -- sendMessage = envia uma mensagem do app para a interface dele (opcional)
 -- keepAlive   = em milissegundos; reenvia o registro de tempos em tempos, para celulares
