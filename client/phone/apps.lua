@@ -12,6 +12,9 @@
 --   framezero.IsPhoneStarted(adapterName)           "auto" = qualquer celular iniciado
 --   framezero.GetStartedPhones()                    lista dos celulares iniciados
 --   framezero.RegisterPhoneAdapter(name, def)       ensina um celular novo ao bridge
+--
+-- spec.onRegistered(phone, phoneResource) é chamado a cada registro bem-sucedido, inclusive
+-- quando o celular reinicia (útil para reenviar a configuração ao app).
 
 framezero.PhoneApps = framezero.PhoneApps or {}
 
@@ -420,6 +423,11 @@ registerOn = function(adapterName, appResource, spec)
     local ok, registered, err = pcall(def.register, targetRes, appResource, finalSpec)
     if not ok then
         return false, registered
+    end
+
+    -- Aviso opcional ao app: roda a cada registro bem-sucedido (inclusive quando o celular reinicia).
+    if registered and type(finalSpec.onRegistered) == "function" then
+        pcall(finalSpec.onRegistered, adapterName, targetRes)
     end
     return registered, err
 end
