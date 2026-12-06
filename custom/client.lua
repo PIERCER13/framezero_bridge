@@ -52,6 +52,7 @@
 --     spec.onOpen · spec.onClose · spec.onRegistered · spec.allowedJobs · spec.disabledJobs
 -- unregister  = recebe a resource do celular e o id do app (opcional)
 -- sendMessage = envia uma mensagem do app para a interface dele (opcional)
+-- notify      = mostra um banner de notificação do app: function(phoneRes, appId, title, text) (opcional)
 -- keepAlive   = em milissegundos; reenvia o registro de tempos em tempos, para celulares
 --               que esquecem os apps ao reiniciar a interface (opcional)
 --
