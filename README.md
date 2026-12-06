@@ -135,6 +135,7 @@ framezero.RegisterPhoneApp("auto", {
 * `UnregisterPhoneApp(phone, appId)` · `SendPhoneAppMessage(appId, payload)` · `PhoneAppNotify(appId, title, text)` (notification banner, returns `true` if a phone showed it) · `IsPhoneStarted(phone)` · `GetStartedPhones()`
 * `RegisterPhoneAdapter(name, def)` — teaches the bridge a phone it does not know. Example in `custom/client.lua` (never overwritten by updates); every app using `"auto"` shows up on it with no change.
 > Ready out of the box: `lb-phone` · `lb-tablet` · `sd-phone` · `sd-tablet` · `smartphone` (Jester) · `yseries` / `yflip-phone` · `gksphone` · `qs-smartphone` / `qs-smartphone-pro`.
+> Ported from official docs, **not tested on a server**: `gfx-phone` · `suty-phone` · `sky_phone` · `oph3z-phone` (the last has no message/notify channel). Not supported by client registration: sd-computers, Pulse, aw_phone (server-only registration), piotreq_phone, JPResources, CodeM mPhone, Apex, OXLYN (no public docs) — add them with `RegisterPhoneAdapter` in `custom/client.lua`.
 
 
 ### Police Dispatch & Doorlock 🚨
