@@ -32,6 +32,7 @@ server_scripts {
 client_scripts {
     "client/core/*.lua",
     "client/frameworks/*.lua",
+    "client/phone/*.lua",
     "client/vehicles/*.lua",
     "client/dispatch/*.lua",
     "client/doorlock/*.lua",
