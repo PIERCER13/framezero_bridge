@@ -230,7 +230,7 @@ Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inve
 | **Target** | ox_target · qb-target · custom · none |
 | **Progress** | ox_lib · framezero |
 | **Anticheat** | FeloxAC · FiveGuard (Safe Events, VerifyToken & temporary bypasses) · none |
-| **Phone** | lb-phone · qb-phone · smartphone · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone |
+| **Phone** | lb-phone · lb-tablet · sd-phone · sd-tablet · qb-phone · smartphone · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone |
 | **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · framework fallback |
 | **Doorlock** | ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator |
 | **Minigames** | ps-ui · bl_ui (9 games) · rm_minigames (12 games) · glitch-minigames (8 games) · ox-skillcheck · memorygame · sn-hacking · ran · howdy |
