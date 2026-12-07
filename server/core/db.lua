@@ -52,11 +52,45 @@ local function execute(kind, sql, params)
 end
 
 function framezero.DB.Prepare(name, sql) framezero.DB.prepared[name] = sql return true end
-function framezero.DB.Query(sql, params)  return execute("query", sql, params) end
-function framezero.DB.Single(sql, params) return execute("single", sql, params) end
-function framezero.DB.Scalar(sql, params) return execute("scalar", sql, params) end
-function framezero.DB.Insert(sql, params) return execute("insert", sql, params) end
-function framezero.DB.Update(sql, params) return execute("update", sql, params) end
+function framezero.DB.Query(sql, params)   return execute("query", sql, params) end
+function framezero.DB.Single(sql, params)  return execute("single", sql, params) end
+function framezero.DB.Scalar(sql, params)  return execute("scalar", sql, params) end
+function framezero.DB.Insert(sql, params)  return execute("insert", sql, params) end
+function framezero.DB.Update(sql, params)  return execute("update", sql, params) end
+function framezero.DB.Execute(sql, params) return execute("update", sql, params) end
+
+function framezero.DB.WaitReady(timeoutMs)
+    local deadline = GetGameTimer() + (timeoutMs or 15000)
+    driver = driver or detectDriver()
+    while not driver and GetGameTimer() < deadline do
+        Wait(100)
+        driver = detectDriver()
+    end
+    if not driver then return false end
+    if driver == "oxmysql" and exports.oxmysql and exports.oxmysql.isReady then
+        while GetGameTimer() < deadline do
+            local ok, ready = pcall(function() return exports.oxmysql:isReady() end)
+            if ok and ready == true then return true end
+            Wait(50)
+        end
+        return false
+    end
+    return true
+end
+
+function framezero.DB.Ready(cb)
+    local isFn = type(cb) == "function" or (type(cb) == "table" and cb.__cfx_functionReference ~= nil)
+    if not isFn then return false end
+    CreateThread(function()
+        local deadline = GetGameTimer() + 15000
+        while not framezero.Ready and GetGameTimer() < deadline do
+            Wait(50)
+        end
+        framezero.DB.WaitReady(15000)
+        cb()
+    end)
+    return true
+end
 
 -- Colunas de uma tabela (cache), usado para gravar em tabelas que variam entre bases.
 local columnsCache = {}
