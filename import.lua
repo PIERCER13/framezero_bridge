@@ -11,9 +11,36 @@ local function load()
     return api
 end
 
+local dbProxy
+local function wrapDb()
+    if dbProxy then return dbProxy end
+    dbProxy = setmetatable({
+        -- Roda o callback localmente na thread do próprio resource para evitar yield cross-resource
+        Ready = function(cb)
+            if type(cb) ~= "function" then return false end
+            CreateThread(function()
+                framezero.WaitReady()
+                local rawDb = load().DB
+                if rawDb and rawDb.WaitReady then rawDb.WaitReady() end
+                cb()
+            end)
+            return true
+        end,
+    }, {
+        __index = function(_, key)
+            local rawDb = load().DB
+            return rawDb and rawDb[key]
+        end,
+    })
+    return dbProxy
+end
+
 -- Carrega a API na primeira vez que alguma função é usada
 framezero = setmetatable({}, {
     __index = function(_, key)
+        if key == "DB" and IsDuplicityVersion() then
+            return wrapDb()
+        end
         return load()[key]
     end,
 })
