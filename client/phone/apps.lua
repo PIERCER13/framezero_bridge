@@ -760,6 +760,22 @@ function PhoneApps.Notify(appId, title, text)
     return shown
 end
 
+function PhoneApps.SetOpen(isOpen)
+    local open = isOpen == true
+    local handled = false
+    for _, name in ipairs(ADAPTER_ORDER) do
+        local targetRes = resolveStartedResource(name)
+        if targetRes then
+            if name == "lb-phone" or name == "lb-tablet" or name == "yseries" then
+                if pcall(function() exports[targetRes]:ToggleOpen(open, false) end) then handled = true end
+            elseif name == "sd-phone" or name == "sd-tablet" then
+                if pcall(function() exports[targetRes]:toggleOpen(open) end) then handled = true end
+            end
+        end
+    end
+    return handled
+end
+
 -- Celular iniciado (ou reiniciado) depois do app: registra de novo.
 AddEventHandler("onClientResourceStart", function(startedRes)
     for _, adapterName in ipairs(ADAPTER_ORDER) do
