@@ -18,6 +18,10 @@ framezero.RegisterAdapter("phone", "lb-phone", {
         return safe(function() return lb():GetEquippedPhoneNumber(src) end, nil)
     end,
 
+    isInCall = function(src)
+        return safe(function() return lb():IsInCall(src) == true end, false)
+    end,
+
     -- E-mail no app Mail. data = { subject, message, sender }
     sendMail = function(number, data)
         return safe(function()
