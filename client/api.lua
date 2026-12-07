@@ -285,6 +285,10 @@ function API.PhoneAppNotify(appId, title, text)
     return framezero.PhoneApps and framezero.PhoneApps.Notify(appId, title, text) or false
 end
 
+function API.SetPhoneOpen(isOpen)
+    return framezero.PhoneApps and framezero.PhoneApps.SetOpen(isOpen == true) or false
+end
+
 function API.GetStartedPhones()
     return framezero.PhoneApps and framezero.PhoneApps.GetStarted() or {}
 end
