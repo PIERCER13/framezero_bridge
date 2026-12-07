@@ -417,6 +417,11 @@ function API.GetPhoneNumber(src)
     return n and tostring(n) or nil
 end
 
+function API.IsInCall(src)
+    if not isOnline(src) then return false end
+    return phoneCall("isInCall", tonumber(src)) == true
+end
+
 local function toPhoneNumber(target)
     if isOnline(target) then return API.GetPhoneNumber(target) end
     local n = target ~= nil and tostring(target) or ""
@@ -593,6 +598,10 @@ CreateThread(function()
         if GetResourceState(res) == "stopped" then
             framezero.Log("warn", framezero.L("start_order"), res)
         end
+    end
+
+    if framezero.DB and framezero.DB.WaitReady and (framezero.IsStarted("oxmysql") or framezero.IsStarted("mysql-async") or framezero.IsStarted("ghmattimysql")) then
+        framezero.DB.WaitReady(15000)
     end
 
     framezero.Ready = true
