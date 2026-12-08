@@ -1,11 +1,7 @@
 -- sd-phone & sd-tablet (Samuels Development)
+-- Documentação e compatibilidade mantidas para servidores utilizando o ecossistema SD (sd-phone / sd-tablet).
 
-local function safe(fn, fb)
-    local ok, res = pcall(fn)
-    if ok and res ~= nil then return res end
-    return fb
-end
-
+local safe = framezero.SafeCall
 local sd = function() return exports["sd-phone"] end
 
 framezero.RegisterAdapter("phone", "sd-phone", {
@@ -15,6 +11,15 @@ framezero.RegisterAdapter("phone", "sd-phone", {
 
     getNumber = function(src)
         return safe(function() return sd():getPhoneNumber(src) end, nil)
+    end,
+
+    getSourceByNumber = function(number)
+        return safe(function()
+            local e = sd()
+            if e.getSourceByNumber then return e:getSourceByNumber(tostring(number or "")) end
+            local cid = e.getIdentifierByNumber and e:getIdentifierByNumber(tostring(number or ""))
+            return cid and framezero.API.GetSource(cid) or nil
+        end, nil)
     end,
 
     isInCall = function(src)
@@ -53,14 +58,45 @@ framezero.RegisterAdapter("phone", "sd-phone", {
         end, false)
     end,
 
+    sendLocation = function(number, x, y, opts, src)
+        return safe(function()
+            local e = sd()
+            if not e.sendLocation then return false end
+            local targetNum = number
+            if (not targetNum or targetNum == "") and src then
+                targetNum = e:getPhoneNumber(src)
+            end
+            if not targetNum or targetNum == "" then return false end
+            local senderNum = (type(opts) == "table" and opts.senderNumber) or "0800"
+            local senderName = (type(opts) == "table" and opts.sender) or Config.PhoneSender or "FrameZero"
+            return e:sendLocation(tostring(senderNum), tostring(senderName), tostring(targetNum), tonumber(x), tonumber(y), type(opts) == "table" and opts or nil) == true
+        end, false)
+    end,
+
     notify = function(src, data)
         return safe(function()
-            local title = data.title and data.title ~= "" and data.title or (data.app or "FrameZero")
+            local app = data.appId or data.app or "FrameZero"
+            local title = data.title and data.title ~= "" and data.title or app
+            local body = data.content or data.message or data.body or ""
             return sd():notify(src, {
-                app = data.app or "FrameZero",
+                app = data.app or app,
+                appId = data.appId,
                 title = title,
-                body = data.content or "",
+                body = body,
+                image = data.image or data.thumbnail,
             }) == true
+        end, false)
+    end,
+
+    emergencyAlert = function(src, data)
+        return safe(function()
+            local e = sd()
+            local title = data.title and data.title ~= "" and data.title or "Alerta"
+            local body = data.content or data.message or data.body or ""
+            if e.emergencyAlert then
+                return e:emergencyAlert(src, { app = data.app, title = title, body = body, image = data.image or data.thumbnail }) == true
+            end
+            return e:notify(src, { app = data.app or "FrameZero", title = title, body = body, image = data.image or data.thumbnail }) == true
         end, false)
     end,
 })
@@ -72,13 +108,27 @@ local function registerSdTablet()
         detect = function() return framezero.IsStarted("sd-tablet") end,
         notify = function(src, data)
             return safe(function()
-                exports["sd-tablet"]:showNotification(src, {
-                    appId = data.app or "settings",
-                    title = data.title or "FrameZero",
-                    body = data.message or "",
-                })
-                return true
+                local e = exports["sd-tablet"]
+                local text = tostring(data.message or data.content or data.body or "")
+                local title = tostring(data.title or "FrameZero")
+                local appId = data.app or data.appId or "settings"
+                if e.showNotification then
+                    e:showNotification(src, { appId = appId, title = title, body = text })
+                    return true
+                elseif e.SendNotification then
+                    e:SendNotification(src, { app = appId, title = title, content = text, body = text })
+                    return true
+                end
+                return false
             end, false)
+        end,
+        dispatch = function(data)
+            return safe(function()
+                local e = exports["sd-tablet"]
+                if e.AddDispatch then return e:AddDispatch(data) end
+                if e.addDispatch then return e:addDispatch(data) end
+                return nil
+            end, nil)
         end,
     })
     return true
