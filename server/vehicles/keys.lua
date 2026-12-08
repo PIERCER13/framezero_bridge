@@ -1,4 +1,5 @@
--- Suporta qb-vehiclekeys, qbx_vehiclekeys, qs-vehiclekeys, wasabi_carlock e bases vRP/Creative.
+-- Suporta ai-vehiclekeys, qbx_vehiclekeys, qb-vehiclekeys, qs-vehiclekeys, Renewed-Vehiclekeys,
+-- dusa_vehiclekeys, wasabi_carlock, mk_vehiclekeys, vehicles_keys, nation-garages, framezero_garage e vRP.
 
 framezero = framezero or {}
 framezero.VehicleKeys = framezero.VehicleKeys or {}
@@ -28,6 +29,13 @@ function framezero.VehicleKeys.Give(src, plate)
     if not src or not plate or plate == "" then return false end
     plate = cleanPlate(plate)
 
+    -- 0. ai-core / ai-vehiclekeys
+    if framezero.IsStarted("ai-core") and exports["ai-core"].GiveVehicleKeys then
+        if safe(function() return exports["ai-core"]:GiveVehicleKeys(src, plate) ~= false end) then
+            return true
+        end
+    end
+
     -- 1. qbx_vehiclekeys
     if framezero.IsStarted("qbx_vehiclekeys") then
         local veh = findVehicleByPlate(plate)
@@ -52,18 +60,31 @@ function framezero.VehicleKeys.Give(src, plate)
 
     -- 3. qs-vehiclekeys
     if framezero.IsStarted("qs-vehiclekeys") then
-        safe(function()
-            exports["qs-vehiclekeys"]:GiveKeys(plate, src)
-        end)
+        safe(function() exports["qs-vehiclekeys"]:GiveKeys(plate, src) end)
         TriggerClientEvent("qs-vehiclekeys:client:AddKeys", src, plate)
         return true
     end
 
-    -- 4. wasabi_carlock
+    -- 4. Renewed-Vehiclekeys / dusa_vehiclekeys / wasabi_carlock / mk_vehiclekeys / vehicles_keys
+    if framezero.IsStarted("Renewed-Vehiclekeys") then
+        safe(function() exports["Renewed-Vehiclekeys"]:addKey(src, plate) end)
+        TriggerClientEvent("framezero_bridge:client:giveVehicleKeys", src, plate)
+        return true
+    end
+
+    if framezero.IsStarted("dusa_vehiclekeys") then
+        safe(function() exports["dusa_vehiclekeys"]:AddKey(src, plate) end)
+        TriggerClientEvent("framezero_bridge:client:giveVehicleKeys", src, plate)
+        return true
+    end
+
     if framezero.IsStarted("wasabi_carlock") then
-        safe(function()
-            exports.wasabi_carlock:GiveKey(src, plate)
-        end)
+        safe(function() exports.wasabi_carlock:GiveKey(src, plate) end)
+        return true
+    end
+
+    if framezero.IsStarted("mk_vehiclekeys") or framezero.IsStarted("vehicles_keys") then
+        TriggerClientEvent("framezero_bridge:client:giveVehicleKeys", src, plate)
         return true
     end
 
@@ -77,7 +98,9 @@ function framezero.VehicleKeys.Remove(src, plate)
     if not src or not plate or plate == "" then return false end
     plate = cleanPlate(plate)
 
-    if framezero.IsStarted("qb-vehiclekeys") then
+    if framezero.IsStarted("ai-core") and exports["ai-core"].RemoveVehicleKeys then
+        safe(function() exports["ai-core"]:RemoveVehicleKeys(src, plate) end)
+    elseif framezero.IsStarted("qb-vehiclekeys") then
         safe(function()
             if exports["qb-vehiclekeys"] and exports["qb-vehiclekeys"].RemoveKeys then
                 exports["qb-vehiclekeys"]:RemoveKeys(src, plate)
@@ -90,6 +113,8 @@ function framezero.VehicleKeys.Remove(src, plate)
             exports["qs-vehiclekeys"]:RemoveKeys(plate, src)
         end)
         return true
+    elseif framezero.IsStarted("Renewed-Vehiclekeys") then
+        safe(function() exports["Renewed-Vehiclekeys"]:removeKey(src, plate) end)
     end
 
     TriggerClientEvent("framezero_bridge:client:removeVehicleKeys", src, plate)
