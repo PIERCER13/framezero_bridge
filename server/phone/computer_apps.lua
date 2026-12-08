@@ -28,11 +28,20 @@ local function isSupportedComputerResource(res)
 end
 
 local function activeComputerResource()
+    local setting = Config.Computer
+    if setting == "none" then return nil end
+    if setting and setting ~= "auto" then
+        return GetResourceState(setting) == "started" and setting or nil
+    end
     if GetResourceState("framezero_computer") == "started" then return "framezero_computer" end
     for _, extra in ipairs(extraBackends) do
         if GetResourceState(extra) == "started" then return extra end
     end
     return nil
+end
+
+function ComputerApps.ActiveResource()
+    return activeComputerResource()
 end
 local RESERVED_IDS = { hack = true, mines = true, solitaire = true, snake = true, system = true, any = true }
 
@@ -139,6 +148,119 @@ function ComputerApps.SendMessage(target, appId, action, data)
         return exports[targetRes]:SendAppMessage(target or -1, id, action, data)
     end)
     return ok and sent == true
+end
+
+function ComputerApps.Notify(target, appId, data)
+    local targetRes = activeComputerResource()
+    if not targetRes then return false end
+    local id = sanitizeId(appId)
+    if not id or type(data) ~= "table" then return false end
+    local e = exports[targetRes]
+    if not e.NotifyApp then return false end
+    local title = tostring(data.title or data.app or "FrameZero")
+    local body = data.body or data.message or data.content
+    local ok, sent = pcall(function()
+        return e:NotifyApp(target or -1, id, {
+            title = title,
+            body  = type(body) == "string" and body or nil,
+            data  = data.data,
+        })
+    end)
+    return ok and sent == true
+end
+
+function ComputerApps.SetBadge(target, appId, count)
+    local targetRes = activeComputerResource()
+    if not targetRes then return false end
+    local id = sanitizeId(appId)
+    if not id then return false end
+    local e = exports[targetRes]
+    if not e.SetAppBadge then return false end
+    local ok, res = pcall(function()
+        return e:SetAppBadge(target or -1, id, tonumber(count) or 0)
+    end)
+    return ok and res ~= false
+end
+
+function ComputerApps.OpenApp(src, appId, props)
+    local targetRes = activeComputerResource()
+    if not targetRes or not src then return false end
+    local id = sanitizeId(appId)
+    if not id then return false end
+    local e = exports[targetRes]
+    if not e.OpenApp then return false end
+    local ok, res = pcall(function()
+        return e:OpenApp(tonumber(src) or src, id, props)
+    end)
+    return ok and res == true
+end
+
+function ComputerApps.CloseApp(src, appId)
+    local targetRes = activeComputerResource()
+    if not targetRes or not src then return false end
+    local id = sanitizeId(appId)
+    if not id then return false end
+    local e = exports[targetRes]
+    if not e.CloseApp then return false end
+    local ok, res = pcall(function()
+        return e:CloseApp(tonumber(src) or src, id)
+    end)
+    return ok and res == true
+end
+
+function ComputerApps.OpenComputer(src, computerId, opts)
+    local targetRes = activeComputerResource()
+    if not targetRes or not src then return false end
+    local e = exports[targetRes]
+    if not e.OpenComputer then return false end
+    local ok, res = pcall(function()
+        return e:OpenComputer(tonumber(src) or src, computerId, opts)
+    end)
+    return ok and res ~= false
+end
+
+function ComputerApps.CloseComputer(target, message)
+    local targetRes = activeComputerResource()
+    if not targetRes then return false end
+    local e = exports[targetRes]
+    if not e.CloseComputer then return false end
+    local ok, res = pcall(function()
+        return e:CloseComputer(target or -1, message)
+    end)
+    return ok and res ~= false
+end
+
+function ComputerApps.GetSession(src)
+    local targetRes = activeComputerResource()
+    if not targetRes or not src then return nil end
+    local e = exports[targetRes]
+    if not e.GetComputerSession then return nil end
+    local ok, sess = pcall(function()
+        return e:GetComputerSession(tonumber(src) or src)
+    end)
+    return ok and sess or nil
+end
+
+function ComputerApps.GetComputers()
+    local targetRes = activeComputerResource()
+    if not targetRes then return {} end
+    local e = exports[targetRes]
+    if not e.GetComputers then return {} end
+    local ok, list = pcall(function()
+        return e:GetComputers()
+    end)
+    return (ok and type(list) == "table") and list or {}
+end
+
+function ComputerApps.SendMail(mailData)
+    local targetRes = activeComputerResource()
+    if not targetRes or type(mailData) ~= "table" then return false end
+    local e = exports[targetRes]
+    if not e.SendMail then return false end
+    local ok, res = pcall(function()
+        return e:SendMail(mailData)
+    end)
+    return ok and res ~= false
 end
 
 AddEventHandler("onResourceStart", function(startedRes)
