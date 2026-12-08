@@ -34,6 +34,8 @@ function framezero.VehicleKeys.Give(plate, veh)
         TriggerServerEvent("vehicles_keys:selfGiveVehicleKeys", plate)
     elseif framezero.IsStarted("mk_vehiclekeys") and veh and DoesEntityExist(veh) then
         pcall(function() exports["mk_vehiclekeys"]:AddKey(veh) end)
+    elseif framezero.IsStarted("mono_carkeys") then
+        TriggerServerEvent("mono_carkeys:CreateKey", plate)
     end
     return true
 end
@@ -45,6 +47,8 @@ function framezero.VehicleKeys.Remove(plate)
 
     if framezero.IsStarted("qb-vehiclekeys") then
         TriggerEvent("qb-vehiclekeys:client:RemoveKeys", plate)
+    elseif framezero.IsStarted("mono_carkeys") then
+        TriggerServerEvent("mono_carkeys:RemoveKey", plate)
     end
     return true
 end
