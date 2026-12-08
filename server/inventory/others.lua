@@ -70,3 +70,73 @@ framezero.RegisterAdapter("inventory", "ak47_inventory", {
     removeItem = function(src, item, amount) return safe(function() return ak():RemoveItem(src, item, amount) end, false) ~= false end,
     getInventory = function(src) return normalize(safe(function() return ak():GetInventoryItems(src) end, {}), "count") end,
 })
+
+-- ak47_qb_inventory
+local akqb = function() return exports["ak47_qb_inventory"] end
+
+framezero.RegisterAdapter("inventory", "ak47_qb_inventory", {
+    priority = 21,
+    detect = function() return framezero.IsStarted("ak47_qb_inventory") end,
+    init = function() return true end,
+
+    getItemCount = function(src, item) return tonumber(safe(function() return akqb():GetAmount(src, item) end, 0)) or 0 end,
+    canCarry = function(src, item, amount) return safe(function() return akqb():CanCarryItem(src, item, amount) end, true) == true end,
+    addItem = function(src, item, amount, metadata) return safe(function() return akqb():AddItem(src, item, amount, nil, metadata) end, false) ~= false end,
+    removeItem = function(src, item, amount) return safe(function() return akqb():RemoveItem(src, item, amount) end, false) ~= false end,
+    getInventory = function(src) return normalize(safe(function() return akqb():GetInventoryItems(src) end, {}), "amount") end,
+})
+
+-- mInventory / bs-inventory
+local function registerQbInvAdapter(name)
+    local res = function() return exports[name] end
+    framezero.RegisterAdapter("inventory", name, {
+        priority = 20,
+        detect = function() return framezero.IsStarted(name) end,
+        init = function() return true end,
+
+        getItemCount = function(src, item)
+            local c = safe(function()
+                if res().GetItemTotalAmount then return res():GetItemTotalAmount(src, item) end
+                if res().GetItemCount then return res():GetItemCount(src, item) end
+                return nil
+            end, nil)
+            if type(c) == "number" then return c end
+            return framezero.Call("framework", "getItemCount", src, item) or 0
+        end,
+        canCarry = function(src, item, amount)
+            local ok = safe(function()
+                if res().CanAddItem then return res():CanAddItem(src, item, amount) end
+                return nil
+            end, nil)
+            if ok ~= nil then return ok == true end
+            return true
+        end,
+        addItem = function(src, item, amount, metadata)
+            local ok = safe(function()
+                if res().AddItem then return res():AddItem(src, item, amount, nil, metadata) ~= false end
+                return nil
+            end, nil)
+            if ok ~= nil then return ok end
+            return framezero.Call("framework", "addItem", src, item, amount, metadata) == true
+        end,
+        removeItem = function(src, item, amount)
+            local ok = safe(function()
+                if res().RemoveItem then return res():RemoveItem(src, item, amount) ~= false end
+                return nil
+            end, nil)
+            if ok ~= nil then return ok end
+            return framezero.Call("framework", "removeItem", src, item, amount) == true
+        end,
+        getInventory = function(src)
+            local items = safe(function()
+                if res().GetInventory then return res():GetInventory(src) end
+                return nil
+            end, nil)
+            if type(items) == "table" then return normalize(items, "amount") end
+            return framezero.Call("framework", "getInventory", src) or {}
+        end,
+    })
+end
+
+registerQbInvAdapter("mInventory")
+registerQbInvAdapter("bs-inventory")
