@@ -45,5 +45,20 @@ RegisterNetEvent("framezero_bridge:server:dispatch", function(data)
 end)
 
 function framezero.Dispatch.Send(data)
+    if type(data) ~= "table" then return false end
+    if framezero.IsStarted("lb-tablet") and exports["lb-tablet"].AddDispatch then
+        pcall(function()
+            exports["lb-tablet"]:AddDispatch({
+                priority = data.priority or "medium",
+                code = data.code or "10-90",
+                title = data.title or "Ocorrencia",
+                description = data.message or "",
+                location = { label = data.street or "", coords = data.coords },
+                time = math.floor((data.time or 30000) / 1000),
+                job = (type(data.jobs) == "table" and data.jobs[1]) or "police",
+            })
+        end)
+    end
     notifyPolice(data)
+    return true
 end
