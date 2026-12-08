@@ -8,7 +8,13 @@
 framezero.ComputerApps = framezero.ComputerApps or {}
 
 local ComputerApps = framezero.ComputerApps
-local RESOURCE_SD = "sd-computers"
+local COMPUTER_RESOURCES = { "framezero_computer", "sd-computers" }
+local function activeComputerResource()
+    for _, res in ipairs(COMPUTER_RESOURCES) do
+        if GetResourceState(res) == "started" then return res end
+    end
+    return nil
+end
 local registeredByResource = {}
 local RESERVED_IDS = { hack = true, mines = true, solitaire = true, snake = true, system = true, any = true }
 
@@ -65,19 +71,20 @@ local function buildDef(appResource, spec)
 end
 
 function ComputerApps.IsStarted()
-    return GetResourceState(RESOURCE_SD) == "started"
+    return activeComputerResource() ~= nil
 end
 
 function ComputerApps.Register(spec)
     if type(spec) ~= "table" then return false, "invalid spec" end
-    if not ComputerApps.IsStarted() then return false, "sd-computers not started" end
+    local targetRes = activeComputerResource()
+    if not targetRes then return false, "framezero_computer / sd-computers not started" end
 
     local appResource = spec.resource or GetInvokingResource() or GetCurrentResourceName()
     local def, buildErr = buildDef(appResource, spec)
     if not def then return false, buildErr end
 
     local ok, added, err = pcall(function()
-        return exports[RESOURCE_SD]:AddCustomApp(def)
+        return exports[targetRes]:AddCustomApp(def)
     end)
 
     if ok and added then
@@ -95,9 +102,10 @@ function ComputerApps.Unregister(appId, appResource)
     local entry = registeredByResource[appResource]
     local id = sanitizeId(appId) or (entry and entry.id)
 
-    if ComputerApps.IsStarted() and id then
+    local targetRes = activeComputerResource()
+    if targetRes and id then
         pcall(function()
-            exports[RESOURCE_SD]:RemoveCustomApp(id)
+            exports[targetRes]:RemoveCustomApp(id)
         end)
     end
     registeredByResource[appResource] = nil
@@ -105,25 +113,27 @@ function ComputerApps.Unregister(appId, appResource)
 end
 
 function ComputerApps.SendMessage(target, appId, action, data)
-    if not ComputerApps.IsStarted() then return false end
+    local targetRes = activeComputerResource()
+    if not targetRes then return false end
     local id = sanitizeId(appId)
     if not id or type(action) ~= "string" or action == "" then return false end
     local ok, sent = pcall(function()
-        return exports[RESOURCE_SD]:SendAppMessage(target or -1, id, action, data)
+        return exports[targetRes]:SendAppMessage(target or -1, id, action, data)
     end)
     return ok and sent == true
 end
 
 AddEventHandler("onResourceStart", function(startedRes)
-    if startedRes ~= RESOURCE_SD then return end
+    if startedRes ~= "framezero_computer" and startedRes ~= "sd-computers" then return end
     SetTimeout(1200, function()
-        if not ComputerApps.IsStarted() then return end
+        local targetRes = activeComputerResource()
+        if not targetRes then return end
         for appResource, entry in pairs(registeredByResource) do
             if GetResourceState(appResource) == "started" then
                 local def = buildDef(appResource, entry.spec)
                 if def then
                     pcall(function()
-                        exports[RESOURCE_SD]:AddCustomApp(def)
+                        exports[targetRes]:AddCustomApp(def)
                     end)
                 end
             end
