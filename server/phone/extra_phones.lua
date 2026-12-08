@@ -1,4 +1,4 @@
--- Adaptadores adicionais de celulares e tablets (apex_phone, 17mov_Phone, gfx-phone, sky_phone, oph3z-phone, framezero_tablet, lb-tablet).
+-- Adaptadores adicionais de celulares, tablets e relógios (apex_phone, ak47_phone, 17mov_Phone, gfx-phone, sky_phone, af_phone, oph3z-phone, framezero_tablet, lb-tablet, framezero_smartwatch).
 
 local function safe(fn, fb)
     local ok, res = pcall(fn)
@@ -74,6 +74,7 @@ local function registerGenericPhone(name, priority, resName)
         isInCall = function(src)
             return safe(function()
                 local e = exports[resName]
+                if e.IsPlayerInCall then return e:IsPlayerInCall(src) == true end
                 if e.IsInCall then return e:IsInCall(src) == true end
                 if e.InCall then return e:InCall(src) == true end
                 return false
@@ -93,6 +94,7 @@ local function registerGenericPhone(name, priority, resName)
         sendMessage = function(number, message, sender)
             return safe(function()
                 local e = exports[resName]
+                if e.SendSMS then return e:SendSMS(sender or "0800", tostring(number), tostring(message or "")) ~= false end
                 if e.SendMessage then return e:SendMessage(sender or "0800", tostring(number), tostring(message or "")) ~= false end
                 return false
             end, false)
@@ -101,8 +103,15 @@ local function registerGenericPhone(name, priority, resName)
         notify = function(src, data)
             return safe(function()
                 local e = exports[resName]
+                local appId = data.app or "settings"
+                local title = data.title or "FrameZero"
+                local text = data.message or data.content or ""
                 if e.SendNotification then
-                    e:SendNotification(src, { app = data.app or "settings", title = data.title or "FrameZero", content = data.message or "" })
+                    e:SendNotification(src, { app = appId, app_id = appId, title = title, content = text, body = text })
+                    return true
+                end
+                if e.SendCustomAppNotification then
+                    e:SendCustomAppNotification(tostring(appId):lower(), src, { title = title, text = text })
                     return true
                 end
                 return false
@@ -111,35 +120,122 @@ local function registerGenericPhone(name, priority, resName)
     })
 end
 
+-- ak47_phone (exports verificados: SendNotification(src, notif), SendSMS(from, to, msg), SendMail(senderId, senderName, senderEmail, receiverId, subject, body, attachments))
+framezero.RegisterAdapter("phone", "ak47_phone", {
+    priority = 31,
+    detect = function() return framezero.IsStarted("ak47_phone") end,
+    init = function() return true end,
+
+    getNumber = function(src)
+        return safe(function()
+            local e = exports["ak47_phone"]
+            if e.GetEquippedPhoneNumber then return e:GetEquippedPhoneNumber(src) end
+            if e.GetPhoneNumber then return e:GetPhoneNumber(src) end
+            local cid = framezero.API.GetPlayerId(src)
+            if cid and framezero.DB and framezero.DB.FetchScalar then
+                return framezero.DB.FetchScalar("SELECT phone_number FROM ak47_phone_sims WHERE identifier = ? LIMIT 1", { cid })
+            end
+            return nil
+        end, nil)
+    end,
+
+    isInCall = function(src)
+        return safe(function()
+            local e = exports["ak47_phone"]
+            if e.IsInCall then return e:IsInCall(src) == true end
+            return false
+        end, false)
+    end,
+
+    sendMail = function(target, data)
+        return safe(function()
+            local senderName = tostring(data.sender or "FrameZero")
+            local senderEmail = tostring(data.email or (senderName:lower():gsub("%s+", "") .. "@framezero.rp"))
+            local subject = tostring(data.subject or "FrameZero")
+            local body = tostring(data.message or "")
+            local cid = framezero.API.GetPlayerId(tonumber(target) or -1) or tostring(target)
+            return exports["ak47_phone"]:SendMail("system", senderName, senderEmail, cid, subject, body, {}) ~= false
+        end, false)
+    end,
+
+    sendMessage = function(number, message, sender, src)
+        local targetNum = number
+        if (not targetNum or targetNum == "") and src then
+            targetNum = framezero.Call("phone", "getNumber", src)
+        end
+        if not targetNum or targetNum == "" then return false end
+        return safe(function()
+            return exports["ak47_phone"]:SendSMS(tostring(sender or "0800"), tostring(targetNum), tostring(message or "")) ~= false
+        end, false)
+    end,
+
+    notify = function(src, data)
+        return safe(function()
+            exports["ak47_phone"]:SendNotification(tonumber(src) or src, {
+                app_id = data.app or "settings",
+                title = data.title or "FrameZero",
+                body = data.message or data.content or "",
+            })
+            return true
+        end, false)
+    end,
+})
+
 registerGenericPhone("17mov_Phone", 32, "17mov_Phone")
 registerGenericPhone("gfx-phone",   30, "gfx-phone")
 registerGenericPhone("sky_phone",   29, "sky_phone")
+registerGenericPhone("af_phone",    29, "af_phone")
 registerGenericPhone("oph3z-phone", 28, "oph3z-phone")
 
--- 3. Namespace auxiliar para Tablets (framezero_tablet / sd-tablet / lb-tablet)
+-- 3. Namespace auxiliar para Tablets
 framezero.Tablet = framezero.Tablet or {}
 
+local tabletBackends = {}
+
+function framezero.Tablet.Register(resName, def)
+    if type(resName) ~= "string" or resName == "" or type(def) ~= "table" then return end
+    def.name = resName
+    def.priority = tonumber(def.priority) or 10
+    tabletBackends[resName] = def
+end
+
 function framezero.Tablet.ActiveResource()
-    for _, resName in ipairs({ "framezero_tablet", "sd-tablet", "lb-tablet" }) do
-        if framezero.IsStarted(resName) then return resName end
+    local best
+    for _, def in pairs(tabletBackends) do
+        if def.detect and def.detect() and (not best or def.priority > best.priority) then
+            best = def
+        end
     end
-    return nil
+    return best and best.name or nil
 end
 
 function framezero.Tablet.Notify(src, data)
     local resName = framezero.Tablet.ActiveResource()
     if not resName then return false end
-    src = tonumber(src) or src
-    if resName == "framezero_tablet" or resName == "sd-tablet" then
+    local backend = tabletBackends[resName]
+    if not (backend and backend.notify) then return false end
+    return backend.notify(tonumber(src) or src, type(data) == "table" and data or {}) == true
+end
+
+framezero.Tablet.Register("framezero_tablet", {
+    priority = 40,
+    detect = function() return framezero.IsStarted("framezero_tablet") end,
+    notify = function(src, data)
         return safe(function()
-            exports[resName]:showNotification(src, {
+            exports["framezero_tablet"]:showNotification(src, {
                 appId = data.app or "settings",
                 title = data.title or "FrameZero",
                 body = data.message or "",
             })
             return true
         end, false)
-    elseif resName == "lb-tablet" then
+    end,
+})
+
+framezero.Tablet.Register("lb-tablet", {
+    priority = 30,
+    detect = function() return framezero.IsStarted("lb-tablet") end,
+    notify = function(src, data)
         return safe(function()
             exports["lb-tablet"]:SendNotification(src, {
                 app = data.app or "settings",
@@ -148,6 +244,38 @@ function framezero.Tablet.Notify(src, data)
             })
             return true
         end, false)
-    end
-    return false
+    end,
+})
+
+-- 4. Namespace auxiliar para Smartwatches (framezero_smartwatch)
+framezero.Smartwatch = framezero.Smartwatch or {}
+
+function framezero.Smartwatch.ActiveResource()
+    if Config.Smartwatch == "none" then return nil end
+    if framezero.IsStarted("framezero_smartwatch") then return "framezero_smartwatch" end
+    return nil
+end
+
+function framezero.Smartwatch.Notify(src, data)
+    local resName = framezero.Smartwatch.ActiveResource()
+    if not resName then return false end
+    src = tonumber(src) or src
+    local title = tostring(type(data) == "table" and (data.title or "FrameWatch") or "FrameWatch")
+    local message = tostring(type(data) == "table" and (data.message or data.content or data.body or "") or (data or ""))
+    local silent = type(data) == "table" and data.silent == true or false
+    return safe(function()
+        exports[resName]:SendWatchAlert(src, title, message, silent)
+        return true
+    end, false)
+end
+
+function framezero.Smartwatch.GetVitals(src)
+    local resName = framezero.Smartwatch.ActiveResource()
+    if not resName then return nil end
+    return safe(function()
+        if exports[resName].GetLastVitals then
+            return exports[resName]:GetLastVitals(tonumber(src) or src)
+        end
+        return nil
+    end, nil)
 end
