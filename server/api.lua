@@ -516,7 +516,7 @@ function API.PhoneNotify(src, data)
     return phoneCall("notify", tonumber(src), { app = data.app, title = data.title, content = data.content }) == true
 end
 
--- Registro de Apps no sd-computers (Server)
+-- Registro de Apps em Computadores Desktop (Server: framezero_computer, sd-computers)
 function API.IsComputerStarted()
     return framezero.ComputerApps and framezero.ComputerApps.IsStarted() or false
 end
@@ -572,6 +572,9 @@ API.CanJail = function() return framezero.Jail and framezero.Jail.IsAvailable() 
 API.JailPlayer = function(target, minutes, reason, officer) return framezero.Jail and framezero.Jail.SendToJail(target, minutes, reason, officer) or false end
 API.NotifyTablet = function(src, data) return isOnline(src) and (framezero.Tablet and framezero.Tablet.Notify(src, data) or false) or false end
 API.GetActiveTablet = function() return framezero.Tablet and framezero.Tablet.ActiveResource() or nil end
+API.NotifySmartwatch = function(src, data) return isOnline(src) and (framezero.Smartwatch and framezero.Smartwatch.Notify(src, data) or false) or false end
+API.GetActiveSmartwatch = function() return framezero.Smartwatch and framezero.Smartwatch.ActiveResource() or nil end
+API.GetSmartwatchVitals = function(src) return isOnline(src) and (framezero.Smartwatch and framezero.Smartwatch.GetVitals(src) or nil) or nil end
 
 API.RegisterStash = function(id, label, slots, maxWeight, owner) return framezero.Stashes and framezero.Stashes.Register(id, label, slots, maxWeight, owner) or false end
 API.StashCount = function(id, item) return framezero.Stashes and framezero.Stashes.Count(id, item) or 0 end
@@ -585,6 +588,7 @@ function API.Info()
         inventory = framezero.Active.inventory and framezero.Active.inventory.name or "framework",
         vehicles = framezero.Active.vehicles and framezero.Active.vehicles.name or "framework",
         phone = framezero.Active.phone and framezero.Active.phone.name or "nenhum",
+        smartwatch = framezero.Smartwatch and framezero.Smartwatch.ActiveResource() or "nenhum",
         dispatch = framezero.Active.dispatch and framezero.Active.dispatch.name or (Config.Dispatch or "auto"),
         doorlock = framezero.Active.doorlock and framezero.Active.doorlock.name or (Config.Doorlock or "auto"),
         notify = framezero.Active.notify,
