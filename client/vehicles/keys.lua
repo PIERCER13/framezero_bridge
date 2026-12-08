@@ -1,4 +1,5 @@
--- Suporta qb-vehiclekeys, qbx_vehiclekeys, qs-vehiclekeys, wasabi_carlock e bases vRP/Creative.
+-- Suporta qb-vehiclekeys, qbx_vehiclekeys, qs-vehiclekeys, Renewed-Vehiclekeys, dusa_vehiclekeys,
+-- wasabi_carlock, mk_vehiclekeys, vehicles_keys, nation-garages, framezero_garage e vRP/Creative.
 
 framezero = framezero or {}
 framezero.VehicleKeys = framezero.VehicleKeys or {}
@@ -9,15 +10,30 @@ end
 
 local localKeys = {}
 
-function framezero.VehicleKeys.Give(plate)
+function framezero.VehicleKeys.Give(plate, veh)
     plate = cleanPlate(plate)
     if not plate or plate == "" then return false end
     localKeys[plate:upper()] = true
 
-    if framezero.IsStarted("qb-vehiclekeys") then
+    if framezero.IsStarted("qbx_vehiclekeys") or framezero.IsStarted("qb-vehiclekeys") then
+        TriggerEvent("vehiclekeys:client:SetOwner", plate)
         TriggerEvent("qb-vehiclekeys:client:AddKeys", plate)
     elseif framezero.IsStarted("qs-vehiclekeys") then
+        local model = veh and DoesEntityExist(veh) and GetEntityArchetypeName(veh) or nil
+        if exports["qs-vehiclekeys"].GiveKeys then
+            pcall(function() exports["qs-vehiclekeys"]:GiveKeys(plate, model) end)
+        end
         TriggerEvent("qs-vehiclekeys:client:AddKeys", plate)
+    elseif framezero.IsStarted("Renewed-Vehiclekeys") then
+        pcall(function() exports["Renewed-Vehiclekeys"]:addKey(plate) end)
+    elseif framezero.IsStarted("dusa_vehiclekeys") then
+        pcall(function() exports["dusa_vehiclekeys"]:AddKey(plate) end)
+    elseif framezero.IsStarted("wasabi_carlock") then
+        pcall(function() exports["wasabi_carlock"]:GiveKey(plate) end)
+    elseif framezero.IsStarted("vehicles_keys") then
+        TriggerServerEvent("vehicles_keys:selfGiveVehicleKeys", plate)
+    elseif framezero.IsStarted("mk_vehiclekeys") and veh and DoesEntityExist(veh) then
+        pcall(function() exports["mk_vehiclekeys"]:AddKey(veh) end)
     end
     return true
 end
@@ -47,7 +63,27 @@ function framezero.VehicleKeys.Has(plate)
         if ok and has ~= nil then return has == true end
     end
 
+    if framezero.IsStarted("Renewed-Vehiclekeys") and exports["Renewed-Vehiclekeys"].hasKey then
+        local ok, has = pcall(function() return exports["Renewed-Vehiclekeys"]:hasKey(plate) end)
+        if ok and has ~= nil then return has == true end
+    end
+
     return localKeys[plate:upper()] == true
+end
+
+function framezero.VehicleKeys.Lock(veh, locked)
+    if not veh or not DoesEntityExist(veh) then return false end
+    local state = locked and 2 or 1
+    if framezero.IsStarted("qbx_vehiclekeys") then
+        TriggerServerEvent("qb-vehiclekeys:server:setVehLockState", NetworkGetNetworkIdFromEntity(veh), state)
+    elseif framezero.IsStarted("Renewed-Vehiclekeys") then
+        Entity(veh).state:set("vehicleLock", { lock = state, sound = true }, true)
+    elseif framezero.IsStarted("nation-garages") then
+        TriggerServerEvent("nation:syncLock", NetworkGetNetworkIdFromEntity(veh), locked == true)
+    else
+        SetVehicleDoorsLocked(veh, state)
+    end
+    return true
 end
 
 RegisterNetEvent("framezero_bridge:client:giveVehicleKeys", function(plate)
