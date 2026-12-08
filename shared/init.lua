@@ -46,6 +46,36 @@ function framezero.IsStarted(resource)
     return state == "started" or state == "starting"
 end
 
+function framezero.IsRealResource(resource)
+    if type(resource) ~= "string" or resource == "" then return false end
+    for i = 0, GetNumResources() - 1 do
+        if GetResourceByFindIndex(i) == resource then return true end
+    end
+    return false
+end
+
+function framezero.IsRealStarted(resource, shadowProviders)
+    if not framezero.IsStarted(resource) then return false end
+    if framezero.IsRealResource(resource) then return true end
+    if type(shadowProviders) == "string" then
+        shadowProviders = { shadowProviders }
+    end
+    if type(shadowProviders) == "table" then
+        for _, provider in ipairs(shadowProviders) do
+            if resource ~= provider and framezero.IsStarted(provider) then
+                return false
+            end
+        end
+    end
+    return true
+end
+
+function framezero.SafeCall(fn, fallback)
+    local ok, res = pcall(fn)
+    if ok and res ~= nil then return res end
+    return fallback
+end
+
 -- Forçado no config, ou o detectado com maior prioridade.
 function framezero.SelectAdapter(kind, forced)
     local list = framezero.Adapters[kind]
