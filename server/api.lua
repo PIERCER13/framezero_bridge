@@ -427,6 +427,77 @@ function API.GetVehicleOwner(plate)
     return res and tostring(res) or nil
 end
 
+-- Transfere a propriedade de um veículo entre personagens (fromOwner -> toOwner) por placa.
+function API.TransferVehicleOwnership(plate, fromOwner, toOwner, toSrc)
+    if not isAllowedResource() then return false, "forbidden" end
+    if type(plate) ~= "string" or plate == "" or not fromOwner or not toOwner then
+        return false, "invalid_args"
+    end
+    local trimmed = plate:gsub("^%s*(.-)%s*$", "%1")
+    local padded = ("%-8s"):format(trimmed)
+    local fromStr, toStr = tostring(fromOwner), tostring(toOwner)
+    if fromStr == "" or toStr == "" or fromStr == toStr then
+        return false, "same_owner"
+    end
+
+    local fw = framework() and framework().name
+    local ok = false
+    if fw == "esx" then
+        local aff = framezero.DB.Execute(
+            "UPDATE `owned_vehicles` SET `owner` = ? WHERE `owner` = ? AND (`plate` = ? OR `plate` = ?)",
+            { toStr, fromStr, trimmed, padded }
+        )
+        ok = (tonumber(aff) or 0) > 0
+    elseif fw == "vrp" then
+        local fromUid, toUid = tonumber(fromStr) or fromStr, tonumber(toStr) or toStr
+        if framezero.DB.TableExists("vrp_vehicles") then
+            local aff = framezero.DB.Execute(
+                "UPDATE `vrp_vehicles` SET `user_id` = ? WHERE `user_id` = ? AND (`plate` = ? OR `plate` = ?)",
+                { toUid, fromUid, trimmed, padded }
+            )
+            ok = (tonumber(aff) or 0) > 0
+        elseif framezero.DB.TableExists("vrp_user_vehicles") then
+            local aff = framezero.DB.Execute(
+                "UPDATE `vrp_user_vehicles` SET `user_id` = ? WHERE `user_id` = ? AND (`plate` = ? OR `plate` = ?)",
+                { toUid, fromUid, trimmed, padded }
+            )
+            ok = (tonumber(aff) or 0) > 0
+        end
+    elseif fw == "oxcore" or fw == "ox" then
+        local aff = framezero.DB.Execute(
+            "UPDATE `vehicles` SET `owner` = ? WHERE `owner` = ? AND (`plate` = ? OR `plate` = ?)",
+            { tonumber(toStr) or toStr, tonumber(fromStr) or fromStr, trimmed, padded }
+        )
+        ok = (tonumber(aff) or 0) > 0
+    elseif fw == "ndcore" or fw == "nd" then
+        local aff = framezero.DB.Execute(
+            "UPDATE `nd_vehicles` SET `owner` = ? WHERE `owner` = ? AND (`plate` = ? OR `plate` = ?)",
+            { tonumber(toStr) or toStr, tonumber(fromStr) or fromStr, trimmed, padded }
+        )
+        ok = (tonumber(aff) or 0) > 0
+    else
+        local license = isOnline(toSrc) and API.GetIdentifier(tonumber(toSrc), "license") or nil
+        if license and license ~= "" then
+            local aff = framezero.DB.Execute(
+                "UPDATE `player_vehicles` SET `citizenid` = ?, `license` = ? WHERE `citizenid` = ? AND (`plate` = ? OR `plate` = ?)",
+                { toStr, license, fromStr, trimmed, padded }
+            )
+            ok = (tonumber(aff) or 0) > 0
+        else
+            local aff = framezero.DB.Execute(
+                "UPDATE `player_vehicles` SET `citizenid` = ? WHERE `citizenid` = ? AND (`plate` = ? OR `plate` = ?)",
+                { toStr, fromStr, trimmed, padded }
+            )
+            ok = (tonumber(aff) or 0) > 0
+        end
+    end
+
+    if ok and isOnline(toSrc) and framezero.VehicleKeys then
+        pcall(function() framezero.VehicleKeys.Give(tonumber(toSrc), trimmed) end)
+    end
+    return ok, ok and nil or "transfer_failed"
+end
+
 -- Interface
 function API.Notify(src, kind, message, duration)
     if not isOnline(src) then return end
