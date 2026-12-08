@@ -20,6 +20,65 @@ framezero.RegisterAdapter("vehicles", "nation-garages", {
         local data = nation():getVehicleData(plate)
         return data ~= nil and next(data) ~= nil
     end,
+
+    getPlayerVehicles = function(src)
+        local ok, list = pcall(function() return nation():getPhoneVehicles(src) end)
+        return ok and type(list) == "table" and list or {}
+    end,
+})
+
+-- framezero_garage (FrameZero vRP / Multi-framework)
+framezero.RegisterAdapter("vehicles", "framezero_garage", {
+    priority = 35,
+
+    detect = function() return framezero.IsStarted("framezero_garage") end,
+    init = function() return true end,
+
+    giveVehicle = function(id, model, plate, opts)
+        local fw = framezero.ActiveName("framework")
+        if fw == "vrp" then
+            return framezero.Call("framework", "giveVehicle", id, model, plate, opts)
+        end
+        if framezero.DB.TableExists("player_vehicles") then
+            framezero.DB.Insert(
+                "INSERT INTO `player_vehicles` (citizenid, vehicle, hash, mods, plate, garage, state) VALUES (?, ?, ?, '{}', ?, ?, 1)",
+                { id, model, GetHashKey(model), plate, opts and opts.garage or Config.VehicleDefaults.Garage }
+            )
+            return true, plate
+        end
+        return false
+    end,
+
+    hasVehicle = function(id, model)
+        if framezero.ActiveName("framework") == "vrp" then
+            return framezero.Call("framework", "hasVehicle", id, model)
+        end
+        return framezero.DB.Scalar("SELECT 1 FROM player_vehicles WHERE citizenid = ? AND vehicle = ? LIMIT 1", { id, model }) ~= nil
+    end,
+
+    plateExists = function(plate)
+        local trimmed = plate:gsub("^%s*(.-)%s*$", "%1")
+        local ok, veh = pcall(function() return exports["framezero_garage"]:GetVehicle(trimmed) end)
+        if ok and type(veh) == "table" then return true end
+        if framezero.DB.TableExists("vrp_user_vehicles") then
+            return framezero.DB.Scalar("SELECT 1 FROM vrp_user_vehicles WHERE plate = ? LIMIT 1", { trimmed }) ~= nil
+        end
+        if framezero.DB.TableExists("player_vehicles") then
+            return framezero.DB.Scalar("SELECT 1 FROM player_vehicles WHERE plate = ? LIMIT 1", { trimmed }) ~= nil
+        end
+        return false
+    end,
+
+    getPlayerVehicles = function(src)
+        local ok, list = pcall(function() return exports["framezero_garage"]:GetPhoneVehicles(src) end)
+        if ok and type(list) == "table" then return list end
+        local id = framezero.API.GetPlayerId(src)
+        if id then
+            local ok2, list2 = pcall(function() return exports["framezero_garage"]:GetOwnedVehicles(id) end)
+            if ok2 and type(list2) == "table" then return list2 end
+        end
+        return {}
+    end,
 })
 
 framezero.RegisterAdapter("vehicles", "qbx_vehicles", {
@@ -45,7 +104,61 @@ framezero.RegisterAdapter("vehicles", "qbx_vehicles", {
     plateExists = function(plate)
         return framezero.DB.Scalar("SELECT 1 FROM player_vehicles WHERE plate = ? LIMIT 1", { plate }) ~= nil
     end,
+
+    getPlayerVehicles = function(_, id)
+        return framezero.DB.Query("SELECT * FROM player_vehicles WHERE citizenid = ? OR owner = ?", { id, id }) or {}
+    end,
 })
+
+-- jg-advancedgarages / cd_garage / loaf_garage / okokGarage / op-garages / codem-garage / qb-garages / esx_garage
+local function registerSqlGarage(name, priority, resourceNames, tbl, idCol, modelCol, extraInsert)
+    framezero.RegisterAdapter("vehicles", name, {
+        priority = priority,
+        detect = function()
+            for _, r in ipairs(resourceNames) do
+                if framezero.IsStarted(r) then return true end
+            end
+            return false
+        end,
+        init = function() return true end,
+        giveVehicle = function(id, model, plate, opts)
+            if extraInsert then
+                local ok, outPlate = extraInsert(id, model, plate, opts)
+                if ok then return true, outPlate or plate end
+            end
+            if framezero.DB.TableExists(tbl) then
+                local garage = opts and opts.garage or Config.VehicleDefaults.Garage
+                framezero.DB.Insert(
+                    ("INSERT INTO `%s` (`%s`, `%s`, `plate`, `garage`, `state`) VALUES (?, ?, ?, ?, 1)"):format(tbl, idCol, modelCol),
+                    { id, model, plate, garage }
+                )
+                return true, plate
+            end
+            return false
+        end,
+        hasVehicle = function(id, model)
+            if not framezero.DB.TableExists(tbl) then return false end
+            return framezero.DB.Scalar(("SELECT 1 FROM `%s` WHERE `%s` = ? AND `%s` = ? LIMIT 1"):format(tbl, idCol, modelCol), { id, model }) ~= nil
+        end,
+        plateExists = function(plate)
+            if not framezero.DB.TableExists(tbl) then return false end
+            return framezero.DB.Scalar(("SELECT 1 FROM `%s` WHERE `plate` = ? LIMIT 1"):format(tbl), { plate:gsub("^%s*(.-)%s*$", "%1") }) ~= nil
+        end,
+        getPlayerVehicles = function(_, id)
+            if not framezero.DB.TableExists(tbl) then return {} end
+            return framezero.DB.Query(("SELECT * FROM `%s` WHERE `%s` = ?"):format(tbl, idCol), { id }) or {}
+        end,
+    })
+end
+
+registerSqlGarage("jg-advancedgarages", 24, { "jg-advancedgarages" }, "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("cd_garage",          23, { "cd_garage" },          "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("okokGarage",         21, { "okokGarage" },         "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("op-garages",         21, { "op-garages", "op_garages" }, "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("codem-garage",       21, { "codem-garage" },       "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("loaf_garage",        21, { "loaf_garage" },        "owned_vehicles",  "owner",     "vehicle")
+registerSqlGarage("qb-garages",         15, { "qb-garages" },         "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("esx_garage",         14, { "esx_garage" },         "owned_vehicles",  "owner",     "vehicle")
 
 -- qs-advancedgarages (Quasar Store)
 -- https://docs.quasar-store.com
@@ -102,4 +215,58 @@ framezero.RegisterAdapter("vehicles", "nn_garages", {
     plateExists = function(plate)
         return framezero.DB.Scalar("SELECT 1 FROM player_vehicles WHERE plate = ? LIMIT 1", { plate }) ~= nil
     end,
+
+    getPlayerVehicles = function(_, id)
+        return framezero.DB.Query("SELECT * FROM player_vehicles WHERE citizenid = ? OR owner = ?", { id, id }) or {}
+    end,
 })
+
+-- jg-advancedgarages / cd_garage / loaf_garage / okokGarage / op-garages / codem-garage / qb-garages / esx_garage
+local function registerSqlGarage(name, priority, resourceNames, tbl, idCol, modelCol, extraInsert)
+    framezero.RegisterAdapter("vehicles", name, {
+        priority = priority,
+        detect = function()
+            for _, r in ipairs(resourceNames) do
+                if framezero.IsStarted(r) then return true end
+            end
+            return false
+        end,
+        init = function() return true end,
+        giveVehicle = function(id, model, plate, opts)
+            if extraInsert then
+                local ok, outPlate = extraInsert(id, model, plate, opts)
+                if ok then return true, outPlate or plate end
+            end
+            if framezero.DB.TableExists(tbl) then
+                local garage = opts and opts.garage or Config.VehicleDefaults.Garage
+                framezero.DB.Insert(
+                    ("INSERT INTO `%s` (`%s`, `%s`, `plate`, `garage`, `state`) VALUES (?, ?, ?, ?, 1)"):format(tbl, idCol, modelCol),
+                    { id, model, plate, garage }
+                )
+                return true, plate
+            end
+            return false
+        end,
+        hasVehicle = function(id, model)
+            if not framezero.DB.TableExists(tbl) then return false end
+            return framezero.DB.Scalar(("SELECT 1 FROM `%s` WHERE `%s` = ? AND `%s` = ? LIMIT 1"):format(tbl, idCol, modelCol), { id, model }) ~= nil
+        end,
+        plateExists = function(plate)
+            if not framezero.DB.TableExists(tbl) then return false end
+            return framezero.DB.Scalar(("SELECT 1 FROM `%s` WHERE `plate` = ? LIMIT 1"):format(tbl), { plate:gsub("^%s*(.-)%s*$", "%1") }) ~= nil
+        end,
+        getPlayerVehicles = function(_, id)
+            if not framezero.DB.TableExists(tbl) then return {} end
+            return framezero.DB.Query(("SELECT * FROM `%s` WHERE `%s` = ?"):format(tbl, idCol), { id }) or {}
+        end,
+    })
+end
+
+registerSqlGarage("jg-advancedgarages", 24, { "jg-advancedgarages" }, "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("cd_garage",          23, { "cd_garage" },          "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("okokGarage",         21, { "okokGarage" },         "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("op-garages",         21, { "op-garages", "op_garages" }, "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("codem-garage",       21, { "codem-garage" },       "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("loaf_garage",        21, { "loaf_garage" },        "owned_vehicles",  "owner",     "vehicle")
+registerSqlGarage("qb-garages",         15, { "qb-garages" },         "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("esx_garage",         14, { "esx_garage" },         "owned_vehicles",  "owner",     "vehicle")
