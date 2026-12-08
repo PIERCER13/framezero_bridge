@@ -1,5 +1,4 @@
--- snt-inventory & snt-inventory-pro (SNT Resources)
--- https://snt.gg/docs/resources/snt-inventory-pro
+-- snt-inventory & snt-inventory-pro
 
 local function safe(fn, fallback)
     local ok, result = pcall(fn)
