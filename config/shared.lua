@@ -14,19 +14,19 @@ Config.UpdateUrl   = ""
 -- Detecção / Detection
 -- "auto" escolhe pelo que está rodando no servidor; informe o nome para forçar um adaptador.
 -- "auto" picks what is running on the server; specify a name to force an adapter.
-Config.Framework = "auto"       -- auto · esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · standalone
-Config.Inventory = "auto"       -- auto · framework · tgiann-inventory · jaksam_inventory · ox_inventory · snt-inventory · qs-inventory · tnet_inventory · codem-inventory · core_inventory · ak47_inventory
-Config.Vehicles  = "auto"       -- auto · framework · nation-garages · qs-advancedgarages · nn_garages · qbx_vehicles
+Config.Framework = "auto"       -- auto · aicore · esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · standalone
+Config.Inventory = "auto"       -- auto · framework · ai-inventory · one_inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory-pro · ox_inventory · snt-inventory · qs-inventory · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · qb-inventory
+Config.Vehicles  = "auto"       -- auto · framework · framezero_garage · nation-garages · qs-advancedgarages · jg-advancedgarages · cd_garage · loaf_garage · okokGarage · op-garages · codem-garage · qb-garages · esx_garage · nn_garages · qbx_vehicles
 Config.Notify    = "auto"       -- auto · framework · ox_lib · okokNotify · mythic_notify
-Config.Target    = "auto"       -- auto · ox_target · qb-target · custom (em custom/client.lua) · none
+Config.Target    = "auto"       -- auto · ox_target · qb-target · qtarget · custom (em custom/client.lua) · none
 Config.Progress  = "auto"       -- auto · ox_lib · framezero
-Config.Dispatch  = "auto"       -- auto · cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · framework · none
+Config.Dispatch  = "auto"       -- auto · cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · style_chamados · lb-tablet · framework · none
 Config.Doorlock  = "auto"       -- auto · ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator · none
 Config.Anticheat = "auto"       -- auto · feloxac · fiveguard · none (evita falsos positivos / avoids false positives)
 
 -- Celular (e-mail, SMS, notificação) / Phone (email, SMS, notification)
 -- "auto" detecta o que está rodando; "none" desliga / "auto" auto-detects; "none" disables
--- Suportados / Supported: lb-phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone
+-- Suportados / Supported: framezero_phone · lb-phone · apex_phone · suty-phone · 17mov_Phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone · gfx-phone · sky_phone · oph3z-phone
 Config.Phone       = "auto"
 Config.PhoneSender = "FrameZero" -- Remetente padrão / Default sender for emails/SMS
 
