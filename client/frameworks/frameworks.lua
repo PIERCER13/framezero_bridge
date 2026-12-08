@@ -61,6 +61,10 @@ AddEventHandler("ox:playerLoaded", playerLoaded)
 AddEventHandler("ND:characterLoaded", playerLoaded)
 AddEventHandler("playerSpawned", playerLoaded)       -- vRP · Creative · standalone
 
+RegisterNetEvent("framezero_bridge:client:notify", function(kind, message, duration)
+    framezero.Client.Notify(kind, message, duration)
+end)
+
 -- Bridge reiniciada com o jogador já dentro do servidor
 CreateThread(function()
     Wait(2000)
