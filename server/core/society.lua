@@ -21,7 +21,7 @@ local function esxShared(name)
     return Citizen.Await(p) or nil
 end
 
-local BANKS = { "Renewed-Banking", "qb-banking", "qb-management", "esx_addonaccount" }
+local BANKS = { "framezero_banking", "ai-core", "Renewed-Banking", "qb-banking", "qbx_management", "qb-management", "okokBanking", "fd_banking", "snipe-banking", "esx_addonaccount" }
 
 -- A tabela society_money só vale quando não há sistema bancário: com um iniciado, a recusa
 -- dele é a resposta. A tabela é conferida antes porque consultar uma inexistente pode travar.
@@ -36,21 +36,52 @@ function framezero.Society.GetMoney(society)
     local job = cleanJob(society)
     if job == "" then return 0 end
 
+    -- 0. framezero_banking & ai-core
+    if framezero.IsStarted("framezero_banking") and exports["framezero_banking"].GetSocietyMoney then
+        local ok, money = pcall(function() return exports["framezero_banking"]:GetSocietyMoney(job) end)
+        if ok and money ~= nil then return tonumber(money) or 0 end
+    end
+
+    if framezero.IsStarted("ai-core") and exports["ai-core"].GetSharedMoney then
+        local ok, money = pcall(function() return exports["ai-core"]:GetSharedMoney("job", job, "bank") end)
+        if ok and money ~= nil then return tonumber(money) or 0 end
+    end
+
     -- 1. Renewed-Banking
     if framezero.IsStarted("Renewed-Banking") and exports["Renewed-Banking"].getAccountMoney then
         local ok, money = pcall(function() return exports["Renewed-Banking"]:getAccountMoney(job) end)
         if ok and money then return tonumber(money) or 0 end
     end
 
-    -- 2. qb-banking
+    -- 2. qb-banking / snipe-banking / fd_banking
     if framezero.IsStarted("qb-banking") and exports["qb-banking"].GetAccountBalance then
         local ok, money = pcall(function() return exports["qb-banking"]:GetAccountBalance(job) end)
         if ok and money then return tonumber(money) or 0 end
     end
 
-    -- 3. qb-management
+    if framezero.IsStarted("snipe-banking") and exports["snipe-banking"].GetAccountBalance then
+        local ok, money = pcall(function() return exports["snipe-banking"]:GetAccountBalance(job) end)
+        if ok and money then return tonumber(money) or 0 end
+    end
+
+    if framezero.IsStarted("fd_banking") and exports["fd_banking"].getAccountMoney then
+        local ok, money = pcall(function() return exports["fd_banking"]:getAccountMoney(job) end)
+        if ok and money then return tonumber(money) or 0 end
+    end
+
+    -- 3. qb-management / qbx_management / okokBanking
+    if framezero.IsStarted("qbx_management") and exports["qbx_management"].GetAccount then
+        local ok, money = pcall(function() return exports["qbx_management"]:GetAccount(job) end)
+        if ok and money then return tonumber(money) or 0 end
+    end
+
     if framezero.IsStarted("qb-management") and exports["qb-management"].GetAccount then
         local ok, money = pcall(function() return exports["qb-management"]:GetAccount(job) end)
+        if ok and money then return tonumber(money) or 0 end
+    end
+
+    if framezero.IsStarted("okokBanking") and exports["okokBanking"].GetAccount then
+        local ok, money = pcall(function() return exports["okokBanking"]:GetAccount(job) end)
         if ok and money then return tonumber(money) or 0 end
     end
 
@@ -75,21 +106,47 @@ function framezero.Society.AddMoney(society, amount, reason)
     local job = cleanJob(society)
     if job == "" then return false end
 
+    -- 0. framezero_banking & ai-core
+    if framezero.IsStarted("framezero_banking") and exports["framezero_banking"].AddSocietyMoney then
+        local ok, res = pcall(function() return exports["framezero_banking"]:AddSocietyMoney(job, amount, reason or "FrameZero") == true end)
+        if ok and res then return true end
+    end
+
+    if framezero.IsStarted("ai-core") and exports["ai-core"].AddSharedMoney then
+        local ok, res = pcall(function() return exports["ai-core"]:AddSharedMoney("job", job, "bank", math.floor(amount), reason or "FrameZero") == true end)
+        if ok and res then return true end
+    end
+
     -- 1. Renewed-Banking
     if framezero.IsStarted("Renewed-Banking") and exports["Renewed-Banking"].addAccountMoney then
         local ok, res = pcall(function() return exports["Renewed-Banking"]:addAccountMoney(job, amount) ~= false end)
         if ok and res then return true end
     end
 
-    -- 2. qb-banking
+    -- 2. qb-banking / snipe-banking / fd_banking
     if framezero.IsStarted("qb-banking") and exports["qb-banking"].AddMoney then
         local ok, res = pcall(function() return exports["qb-banking"]:AddMoney(job, amount, reason or "FrameZero") ~= false end)
         if ok and res then return true end
     end
 
-    -- 3. qb-management
+    if framezero.IsStarted("snipe-banking") and exports["snipe-banking"].AddMoneyToAccount then
+        local ok, res = pcall(function() return exports["snipe-banking"]:AddMoneyToAccount(job, amount) ~= false end)
+        if ok and res then return true end
+    end
+
+    -- 3. qbx_management / qb-management / okokBanking
+    if framezero.IsStarted("qbx_management") and exports["qbx_management"].AddMoney then
+        local ok, res = pcall(function() return exports["qbx_management"]:AddMoney(job, amount) ~= false end)
+        if ok and res then return true end
+    end
+
     if framezero.IsStarted("qb-management") and exports["qb-management"].AddMoney then
         local ok, res = pcall(function() return exports["qb-management"]:AddMoney(job, amount) ~= false end)
+        if ok and res then return true end
+    end
+
+    if framezero.IsStarted("okokBanking") and exports["okokBanking"].AddMoney then
+        local ok, res = pcall(function() return exports["okokBanking"]:AddMoney(job, amount) ~= false end)
         if ok and res then return true end
     end
 
@@ -121,21 +178,47 @@ function framezero.Society.RemoveMoney(society, amount, reason)
     local current = framezero.Society.GetMoney(society)
     if current < amount then return false end
 
+    -- 0. framezero_banking & ai-core
+    if framezero.IsStarted("framezero_banking") and exports["framezero_banking"].RemoveSocietyMoney then
+        local ok, res = pcall(function() return exports["framezero_banking"]:RemoveSocietyMoney(job, amount, reason or "FrameZero") == true end)
+        if ok and res then return true end
+    end
+
+    if framezero.IsStarted("ai-core") and exports["ai-core"].RemoveSharedMoney then
+        local ok, res = pcall(function() return exports["ai-core"]:RemoveSharedMoney("job", job, "bank", math.floor(amount), reason or "FrameZero") == true end)
+        if ok and res then return true end
+    end
+
     -- 1. Renewed-Banking
     if framezero.IsStarted("Renewed-Banking") and exports["Renewed-Banking"].removeAccountMoney then
         local ok, res = pcall(function() return exports["Renewed-Banking"]:removeAccountMoney(job, amount) == true end)
         if ok and res then return true end
     end
 
-    -- 2. qb-banking
+    -- 2. qb-banking / snipe-banking
     if framezero.IsStarted("qb-banking") and exports["qb-banking"].RemoveMoney then
         local ok, res = pcall(function() return exports["qb-banking"]:RemoveMoney(job, amount, reason or "FrameZero") == true end)
         if ok and res then return true end
     end
 
-    -- 3. qb-management
+    if framezero.IsStarted("snipe-banking") and exports["snipe-banking"].RemoveMoneyFromAccount then
+        local ok, res = pcall(function() return exports["snipe-banking"]:RemoveMoneyFromAccount(job, amount) == true end)
+        if ok and res then return true end
+    end
+
+    -- 3. qbx_management / qb-management / okokBanking
+    if framezero.IsStarted("qbx_management") and exports["qbx_management"].RemoveMoney then
+        local ok, res = pcall(function() return exports["qbx_management"]:RemoveMoney(job, amount) == true end)
+        if ok and res then return true end
+    end
+
     if framezero.IsStarted("qb-management") and exports["qb-management"].RemoveMoney then
         local ok, res = pcall(function() return exports["qb-management"]:RemoveMoney(job, amount) == true end)
+        if ok and res then return true end
+    end
+
+    if framezero.IsStarted("okokBanking") and exports["okokBanking"].RemoveMoney then
+        local ok, res = pcall(function() return exports["okokBanking"]:RemoveMoney(job, amount) == true end)
         if ok and res then return true end
     end
 
