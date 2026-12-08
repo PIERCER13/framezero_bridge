@@ -178,16 +178,6 @@ function framezero.ClientDispatch(data)
         return true
     end
 
-    -- 4.9 style_chamados (chamado administrativo/servicos)
-    if framezero.IsStarted("style_chamados") then
-        TriggerServerEvent("style_chamados:receive_chamado", {
-            id = GetPlayerServerId(PlayerId()),
-            name = GetPlayerName(PlayerId()),
-            source = GetPlayerServerId(PlayerId()),
-        }, ("[%s] %s - %s (%s)"):format(payload.code, payload.title, payload.message, payload.street))
-        return true
-    end
-
     -- 5. Fallback geral pelo servidor da bridge
     TriggerServerEvent("framezero_bridge:server:dispatch", payload)
     return true
