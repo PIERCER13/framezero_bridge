@@ -288,9 +288,19 @@ local function activeClientPhone()
         return framezero.IsStarted(Config.Phone) and Config.Phone or nil
     end
     for _, res in ipairs({ "framezero_phone", "sd-phone" }) do
-        if framezero.IsStarted(res) then return res end
+        if framezero.IsRealStarted(res) then return res end
     end
-    if framezero.IsRealStarted("lb-phone", "framezero_phone") then return "lb-phone" end
+    for _, item in ipairs({
+        { res = "lb-phone",          shadows = "framezero_phone" },
+        { res = "yseries",           shadows = "framezero_phone" },
+        { res = "yflip-phone",       shadows = "framezero_phone" },
+        { res = "qs-smartphone-pro", shadows = "framezero_phone" },
+        { res = "qs-smartphone",     shadows = "framezero_phone" },
+        { res = "gksphone",          shadows = "framezero_phone" },
+        { res = "smartphone",        shadows = "framezero_phone" },
+    }) do
+        if framezero.IsRealStarted(item.res, item.shadows) then return item.res end
+    end
     return nil
 end
 
