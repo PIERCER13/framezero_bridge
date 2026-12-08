@@ -1,9 +1,4 @@
-local function safe(fn, fb)
-    local ok, r = pcall(fn)
-    if ok and r ~= nil then return r end
-    return fb
-end
-
+local safe = framezero.SafeCall
 local fz = function() return exports["framezero_phone"] end
 
 framezero.RegisterAdapter("phone", "framezero_phone", {
@@ -13,6 +8,10 @@ framezero.RegisterAdapter("phone", "framezero_phone", {
 
     getNumber = function(src)
         return safe(function() return fz():getPhoneNumber(src) end, nil)
+    end,
+
+    getSourceByNumber = function(number)
+        return safe(function() return fz():getSourceByNumber(tostring(number or "")) end, nil)
     end,
 
     isInCall = function(src)
@@ -51,13 +50,44 @@ framezero.RegisterAdapter("phone", "framezero_phone", {
         end, false)
     end,
 
+    sendLocation = function(number, x, y, opts, src)
+        return safe(function()
+            local targetNum = number
+            if (not targetNum or targetNum == "") and src then
+                targetNum = fz():getPhoneNumber(src)
+            end
+            if not targetNum or targetNum == "" then return false end
+            local senderNum = (type(opts) == "table" and opts.senderNumber) or "0800"
+            local senderName = (type(opts) == "table" and opts.sender) or Config.PhoneSender or "FrameZero"
+            return fz():sendLocation(tostring(senderNum), tostring(senderName), tostring(targetNum), tonumber(x), tonumber(y), type(opts) == "table" and opts or nil) == true
+        end, false)
+    end,
+
     notify = function(src, data)
         return safe(function()
-            local title = data.title and data.title ~= "" and data.title or (data.app or "FrameZero")
+            local app = data.appId or data.app or "FrameZero"
+            local title = data.title and data.title ~= "" and data.title or app
+            local body = data.content or data.message or data.body or ""
             return fz():notify(src, {
-                app = data.app or "FrameZero",
+                app = data.app or app,
+                appId = data.appId,
                 title = title,
-                body = data.content or "",
+                body = body,
+                image = data.image or data.thumbnail,
+            }) == true
+        end, false)
+    end,
+
+    emergencyAlert = function(src, data)
+        return safe(function()
+            local title = data.title and data.title ~= "" and data.title or "Alerta"
+            local body = data.content or data.message or data.body or ""
+            return fz():emergencyAlert(src, {
+                app = data.app,
+                appId = data.appId or data.app,
+                title = title,
+                body = body,
+                image = data.image or data.thumbnail,
             }) == true
         end, false)
     end,
