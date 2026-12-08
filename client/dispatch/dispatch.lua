@@ -113,6 +113,81 @@ function framezero.ClientDispatch(data)
         return true
     end
 
+    -- 4.5 rcore_dispatch
+    if framezero.IsStarted("rcore_dispatch") then
+        TriggerServerEvent("rcore_dispatch:server:sendAlert", {
+            code = payload.code,
+            default_priority = "medium",
+            coords = payload.coords,
+            job = payload.jobs,
+            text = payload.title .. " - " .. payload.message .. " (" .. payload.street .. ")",
+            type = "alerts",
+            blip_time = math.floor((payload.time or 30000) / 1000),
+            blip = {
+                sprite = payload.sprite,
+                colour = payload.color,
+                scale = payload.scale,
+                text = payload.blipText,
+                flashes = false,
+            }
+        })
+        return true
+    end
+
+    -- 4.6 origen_police
+    if framezero.IsStarted("origen_police") then
+        TriggerServerEvent("SendAlert:police", {
+            coords = payload.coords,
+            title = payload.title,
+            type = payload.code,
+            message = payload.message .. " em " .. payload.street,
+            job = payload.jobs,
+        })
+        return true
+    end
+
+    -- 4.7 tk_dispatch
+    if framezero.IsStarted("tk_dispatch") and exports["tk_dispatch"].addCall then
+        pcall(function()
+            exports["tk_dispatch"]:addCall({
+                title = payload.title,
+                code = payload.code,
+                priority = "Priority 2",
+                coords = payload.coords,
+                message = payload.message,
+                jobs = payload.jobs,
+            })
+        end)
+        return true
+    end
+
+    -- 4.8 core_dispatch
+    if framezero.IsStarted("core_dispatch") and exports["core_dispatch"].addCall then
+        pcall(function()
+            exports["core_dispatch"]:addCall(
+                payload.code,
+                payload.title,
+                { { icon = "fa-shield-alt", info = payload.message } },
+                { payload.coords.x, payload.coords.y, payload.coords.z },
+                payload.jobs[1] or "police",
+                payload.time or 30000,
+                payload.sprite or 161,
+                payload.color or 1
+            )
+        end)
+        return true
+    end
+
+    -- 4.9 style_chamados (chamado administrativo/servicos)
+    if framezero.IsStarted("style_chamados") then
+        TriggerServerEvent("style_chamados:receive_chamado", {
+            id = GetPlayerServerId(PlayerId()),
+            name = GetPlayerName(PlayerId()),
+            source = GetPlayerServerId(PlayerId()),
+        }, ("[%s] %s - %s (%s)"):format(payload.code, payload.title, payload.message, payload.street))
+        return true
+    end
+
     -- 5. Fallback geral pelo servidor da bridge
     TriggerServerEvent("framezero_bridge:server:dispatch", payload)
     return true
