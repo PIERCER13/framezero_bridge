@@ -83,7 +83,7 @@ function framezero.VehicleKeys.Give(src, plate)
         return true
     end
 
-    if framezero.IsStarted("mk_vehiclekeys") or framezero.IsStarted("vehicles_keys") then
+    if framezero.IsStarted("mk_vehiclekeys") or framezero.IsStarted("vehicles_keys") or framezero.IsStarted("mono_carkeys") then
         TriggerClientEvent("framezero_bridge:client:giveVehicleKeys", src, plate)
         return true
     end
@@ -115,6 +115,8 @@ function framezero.VehicleKeys.Remove(src, plate)
         return true
     elseif framezero.IsStarted("Renewed-Vehiclekeys") then
         safe(function() exports["Renewed-Vehiclekeys"]:removeKey(src, plate) end)
+    elseif framezero.IsStarted("mono_carkeys") then
+        safe(function() TriggerEvent("mono_carkeys:DeleteKey", src, plate) end)
     end
 
     TriggerClientEvent("framezero_bridge:client:removeVehicleKeys", src, plate)
