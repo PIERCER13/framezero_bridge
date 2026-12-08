@@ -279,9 +279,95 @@ API.RemoveVehicleKeys = function(plate) return framezero.VehicleKeys and frameze
 API.HasVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Has(plate) end
 API.LockVehicle = function(veh, locked) return framezero.VehicleKeys and framezero.VehicleKeys.Lock(veh, locked) end
 
--- Registro de Apps em Celulares/Tablets (Client)
+local safe = framezero.SafeCall
+
+-- Ecossistema de Dispositivos (Client): Celular · Tablet · Computador · Smartwatch · AirPods
+local function activeClientPhone()
+    if Config.Phone == "none" then return nil end
+    if Config.Phone and Config.Phone ~= "auto" then
+        return framezero.IsStarted(Config.Phone) and Config.Phone or nil
+    end
+    for _, res in ipairs({ "framezero_phone", "sd-phone" }) do
+        if framezero.IsStarted(res) then return res end
+    end
+    if framezero.IsRealStarted("lb-phone", "framezero_phone") then return "lb-phone" end
+    return nil
+end
+
+local function activeClientTablet()
+    if Config.Tablet == "none" then return nil end
+    if Config.Tablet and Config.Tablet ~= "auto" then
+        return framezero.IsStarted(Config.Tablet) and Config.Tablet or nil
+    end
+    if framezero.IsStarted("framezero_tablet") then return "framezero_tablet" end
+    if framezero.IsStarted("sd-tablet") then return "sd-tablet" end
+    if framezero.IsRealStarted("lb-tablet", { "framezero_tablet", "framezero_phone" }) then return "lb-tablet" end
+    return nil
+end
+
+local function activeClientComputer()
+    if Config.Computer == "none" then return nil end
+    if Config.Computer and Config.Computer ~= "auto" then
+        return framezero.IsStarted(Config.Computer) and Config.Computer or nil
+    end
+    if framezero.IsStarted("framezero_computer") then return "framezero_computer" end
+    if framezero.IsStarted("sd-computers") then return "sd-computers" end
+    return nil
+end
+
+local function activeClientWatch()
+    if Config.Smartwatch == "none" then return nil end
+    if Config.Smartwatch and Config.Smartwatch ~= "auto" then
+        return framezero.IsStarted(Config.Smartwatch) and Config.Smartwatch or nil
+    end
+    return framezero.IsStarted("framezero_smartwatch") and "framezero_smartwatch" or nil
+end
+
+local function activeClientAirpods()
+    if Config.Airpods == "none" then return nil end
+    if Config.Airpods and Config.Airpods ~= "auto" then
+        return framezero.IsStarted(Config.Airpods) and Config.Airpods or nil
+    end
+    return framezero.IsStarted("framezero_airpods") and "framezero_airpods" or nil
+end
+
+-- Registro e controle de Celulares/Tablets (Client)
+function API.GetActivePhone()
+    return activeClientPhone()
+end
+
 function API.IsPhoneStarted(adapterName)
     return framezero.PhoneApps and framezero.PhoneApps.IsStarted(adapterName) or false
+end
+
+function API.IsPhoneOpen()
+    local res = activeClientPhone()
+    if not res then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.isOpen then return e:isOpen() == true end
+        if e.IsOpen then return e:IsOpen() == true end
+        return false
+    end, false)
+end
+
+function API.OpenPhone()
+    return API.SetPhoneOpen(true)
+end
+
+function API.ClosePhone()
+    return API.SetPhoneOpen(false)
+end
+
+function API.OpenPhoneApp(appId, link)
+    local res = activeClientPhone()
+    if not res or type(appId) ~= "string" or appId == "" then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.openApp then return e:openApp(appId, link) ~= false end
+        if e.OpenApp then return e:OpenApp(appId, link) ~= false end
+        return false
+    end, false)
 end
 
 function API.RegisterPhoneApp(adapterName, spec)
@@ -318,28 +404,229 @@ function API.RegisterPhoneAdapter(name, def)
     return framezero.PhoneApps.RegisterAdapter(name, def)
 end
 
+-- Tablets (framezero_tablet · lb-tablet · sd-tablet)
+function API.GetActiveTablet()
+    return activeClientTablet()
+end
+
+function API.IsTabletOpen()
+    local res = activeClientTablet()
+    if not res then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.isOpen then return e:isOpen() == true end
+        if e.IsOpen then return e:IsOpen() == true end
+        return false
+    end, false)
+end
+
+function API.OpenTablet()
+    local res = activeClientTablet()
+    if not res then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.open then return e:open() ~= false end
+        if e.OpenTablet then return e:OpenTablet() ~= false end
+        if e.ToggleOpen then return e:ToggleOpen(true) ~= false end
+        if e.toggleOpen then return e:toggleOpen(true) ~= false end
+        return false
+    end, false)
+end
+
+function API.CloseTablet()
+    local res = activeClientTablet()
+    if not res then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.close then e:close(); return true end
+        if e.CloseTablet then e:CloseTablet(); return true end
+        if e.ToggleOpen then e:ToggleOpen(false); return true end
+        if e.toggleOpen then e:toggleOpen(false); return true end
+        return false
+    end, false)
+end
+
+function API.OpenTabletApp(appId, link)
+    local res = activeClientTablet()
+    if not res or type(appId) ~= "string" or appId == "" then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.openApp then return e:openApp(appId, link) ~= false end
+        if e.OpenApp then return e:OpenApp(appId, link) ~= false end
+        return false
+    end, false)
+end
+
+-- Computadores Desktop (framezero_computer · sd-computers)
+function API.GetActiveComputer()
+    return activeClientComputer()
+end
+
+function API.IsComputerStarted()
+    return activeClientComputer() ~= nil
+end
+
+function API.IsComputerOpen()
+    local res = activeClientComputer()
+    if not res then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.IsComputerOpen then return e:IsComputerOpen() == true end
+        if e.isComputerOpen then return e:isComputerOpen() == true end
+        return false
+    end, false)
+end
+
+function API.OpenComputer(id)
+    local res = activeClientComputer()
+    if not res then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.OpenComputer then return e:OpenComputer(id) ~= false end
+        return false
+    end, false)
+end
+
+function API.CloseComputer()
+    local res = activeClientComputer()
+    if not res then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.CloseComputer then e:CloseComputer(); return true end
+        return false
+    end, false)
+end
+
+function API.SendComputerAppMessage(appId, action, data)
+    local res = activeClientComputer()
+    if not res or type(appId) ~= "string" or appId == "" then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.SendAppMessage then return e:SendAppMessage(appId, action, data) ~= false end
+        if e.SendCustomAppMessage then return e:SendCustomAppMessage(appId, { action = action, data = data }) ~= false end
+        return false
+    end, false)
+end
+
+function API.IsComputerAppOpen(appId)
+    local res = activeClientComputer()
+    if not res or type(appId) ~= "string" or appId == "" then return false end
+    return safe(function()
+        local e = exports[res]
+        if e.IsAppOpen then return e:IsAppOpen(appId) == true end
+        return false
+    end, false)
+end
+
 -- Smartwatch companion (framezero_smartwatch)
+function API.GetActiveSmartwatch()
+    return activeClientWatch()
+end
+
 function API.NotifySmartwatch(title, message, silent)
-    if not framezero.IsStarted("framezero_smartwatch") then return false end
-    exports["framezero_smartwatch"]:SendWatchAlert(title or "FrameWatch", message or "", silent == true)
-    return true
+    local res = activeClientWatch()
+    if not res then return false end
+    return safe(function()
+        exports[res]:SendWatchAlert(title or "FrameWatch", message or "", silent == true)
+        return true
+    end, false)
 end
 
 function API.OpenSmartwatch()
-    if not framezero.IsStarted("framezero_smartwatch") then return false end
-    exports["framezero_smartwatch"]:OpenWatch()
-    return true
+    local res = activeClientWatch()
+    if not res then return false end
+    return safe(function()
+        exports[res]:OpenWatch()
+        return true
+    end, false)
 end
 
 function API.CloseSmartwatch()
-    if not framezero.IsStarted("framezero_smartwatch") then return false end
-    exports["framezero_smartwatch"]:CloseWatch()
-    return true
+    local res = activeClientWatch()
+    if not res then return false end
+    return safe(function()
+        exports[res]:CloseWatch()
+        return true
+    end, false)
+end
+
+function API.IsSmartwatchOpen()
+    local res = activeClientWatch()
+    if not res then return false end
+    return safe(function()
+        return exports[res].IsWatchOpen and exports[res]:IsWatchOpen() == true or false
+    end, false)
 end
 
 function API.GetSmartwatchVitals()
-    if not framezero.IsStarted("framezero_smartwatch") then return nil end
-    return exports["framezero_smartwatch"]:GetVitals()
+    local res = activeClientWatch()
+    if not res then return nil end
+    return safe(function()
+        return exports[res]:GetVitals()
+    end, nil)
+end
+
+-- AirPods / Fones de ouvido (framezero_airpods)
+function API.GetActiveAirpods()
+    return activeClientAirpods()
+end
+
+function API.IsWearingAirpods()
+    local res = activeClientAirpods()
+    if not res then return false end
+    return safe(function()
+        return exports[res]:IsWearingEarbuds() == true
+    end, false)
+end
+
+function API.GetAirpodsKind()
+    local res = activeClientAirpods()
+    if not res then return nil end
+    return safe(function()
+        return exports[res]:GetEarbudsKind()
+    end, nil)
+end
+
+function API.GetAirpodsState()
+    local res = activeClientAirpods()
+    if not res then return nil end
+    return safe(function()
+        return exports[res]:GetEarbudsState()
+    end, nil)
+end
+
+function API.OpenAirpodsUI()
+    local res = activeClientAirpods()
+    if not res then return false end
+    return safe(function()
+        exports[res]:OpenAirpodsUI()
+        return true
+    end, false)
+end
+
+function API.CloseAirpodsUI()
+    local res = activeClientAirpods()
+    if not res then return false end
+    return safe(function()
+        exports[res]:CloseAirpodsUI()
+        return true
+    end, false)
+end
+
+function API.ToggleAirpods(modelKind, forceEquipped)
+    local res = activeClientAirpods()
+    if not res then return nil end
+    return safe(function()
+        return exports[res]:ToggleEarbuds(modelKind, forceEquipped)
+    end, nil)
+end
+
+function API.SetAirpodsNoiseControl(mode)
+    local res = activeClientAirpods()
+    if not res then return nil end
+    return safe(function()
+        return exports[res]:SetNoiseControl(mode)
+    end, nil)
 end
 
 -- Publicação
