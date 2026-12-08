@@ -32,11 +32,15 @@ local registeredByResource = {}  -- resource do app -> { [celular] = { id, spec,
 local autoApps = {}              -- resource do app -> spec registrado com "auto"
 local keepAliveStarted = {}
 
-local function resolveStartedResource(adapterName)
+local function resolveStartedResource(adapterName, realOnly)
     local def = ADAPTERS[adapterName]
     local candidates = def and def.resources or { adapterName }
     for _, res in ipairs(candidates) do
-        if GetResourceState(res) == "started" then
+        if realOnly and def and def.shadowProviders then
+            if framezero.IsRealStarted(res, def.shadowProviders) then
+                return res
+            end
+        elseif GetResourceState(res) == "started" then
             return res
         end
     end
@@ -287,22 +291,30 @@ end
 
 local function registerFzPhone(targetRes, appResource, spec)
     local payload = {
-        identifier  = spec.id,
-        name        = spec.name,
-        description = spec.description or spec.name,
-        developer   = spec.developer or "FrameZero Development",
-        defaultApp  = spec.defaultApp ~= false,
-        game        = spec.game == true,
-        landscape   = spec.landscape == true,
-        size        = spec.size or 4200,
-        price       = spec.price or 0,
-        fixBlur     = spec.fixBlur ~= false,
-        keepOpen    = spec.keepOpen == true,
-        ui          = resolveNuiUrl(appResource, spec),
-        icon        = resolveIconUrl(appResource, spec),
-        images      = spec.images,
-        onOpen      = spec.onOpen,
-        onClose     = spec.onClose,
+        identifier         = spec.id,
+        name               = spec.name,
+        description        = spec.description or spec.name,
+        developer          = spec.developer or "FrameZero Development",
+        defaultApp         = spec.defaultApp ~= false,
+        game               = spec.game == true,
+        landscape          = spec.landscape == true,
+        size               = spec.size or 4200,
+        price              = spec.price or 0,
+        fixBlur            = spec.fixBlur ~= false,
+        keepOpen           = spec.keepOpen == true,
+        ui                 = resolveNuiUrl(appResource, spec),
+        icon               = resolveIconUrl(appResource, spec),
+        wifi               = spec.wifi,
+        devices            = spec.devices,
+        job                = spec.job or spec.allowedJobs,
+        requires           = spec.requires,
+        uninstallOnJobLoss = spec.uninstallOnJobLoss,
+        widgets            = spec.widgets,
+        lockscreenWidgets  = spec.lockscreenWidgets,
+        images             = spec.images,
+        onOpen             = spec.onOpen,
+        onClose            = spec.onClose,
+        onDelete           = spec.onDelete,
     }
 
     local ok, added, err = pcall(function()
@@ -476,14 +488,57 @@ local function lbNotify(targetRes, appId, title, text)
     exports[targetRes]:SendNotification({ app = appId, title = title, content = text })
 end
 
+local function withTabletDevices(spec)
+    if type(spec.devices) == "table" and #spec.devices > 0 then return spec end
+    local copy = {}
+    for k, v in pairs(spec) do copy[k] = v end
+    copy.devices = { "tablet" }
+    return copy
+end
+
+local function registerFzTablet(targetRes, appResource, spec)
+    if exports[targetRes].addCustomApp then
+        return registerFzPhone(targetRes, appResource, spec)
+    end
+    if GetResourceState("framezero_phone") == "started" then
+        return registerFzPhone("framezero_phone", appResource, withTabletDevices(spec))
+    end
+    return false, "framezero_tablet requires framezero_phone companion"
+end
+
+local function unregisterFzTablet(targetRes, appId)
+    if exports[targetRes].removeCustomApp then
+        unregisterFzPhone(targetRes, appId)
+    elseif GetResourceState("framezero_phone") == "started" then
+        unregisterFzPhone("framezero_phone", appId)
+    end
+end
+
+local function fzTabletSendMessage(targetRes, appId, payload)
+    if exports[targetRes].sendCustomAppMessage then
+        exports[targetRes]:sendCustomAppMessage(appId, payload)
+    elseif GetResourceState("framezero_phone") == "started" then
+        exports["framezero_phone"]:sendCustomAppMessage(appId, payload)
+    end
+end
+
+local function fzTabletNotify(targetRes, appId, title, text)
+    if exports[targetRes].showNotification then
+        exports[targetRes]:showNotification({ title = title, body = text, appId = appId })
+    elseif GetResourceState("framezero_phone") == "started" and exports[targetRes].isOpen and exports[targetRes]:isOpen() then
+        exports["framezero_phone"]:showNotification({ app = appId, appId = appId, title = title, body = text })
+    end
+end
+
 local BUILTIN_ADAPTERS = {
-    { name = "lb-phone",  resources = { "lb-phone" },  register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
-    { name = "lb-tablet", resources = { "lb-tablet" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
-    { name = "framezero_phone", resources = { "framezero_phone" },  register = registerFzPhone,  unregister = unregisterFzPhone,  sendMessage = fzSendMessage, notify = fzPhoneNotify },
-    { name = "framezero_tablet", resources = { "framezero_tablet" }, register = registerFzPhone,  unregister = unregisterFzPhone,  sendMessage = fzSendMessage },
+    { name = "lb-phone",  resources = { "lb-phone" },  shadowProviders = { "framezero_phone" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
+    { name = "lb-tablet", resources = { "lb-tablet" }, isTablet = true, shadowProviders = { "framezero_tablet", "framezero_phone" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
+    { name = "framezero_phone",  resources = { "framezero_phone" },  register = registerFzPhone,  unregister = unregisterFzPhone,  sendMessage = fzSendMessage, notify = fzPhoneNotify },
+    { name = "framezero_tablet", resources = { "framezero_tablet" }, isTablet = true, shadowWhenAuto = "framezero_phone", register = registerFzTablet, unregister = unregisterFzTablet, sendMessage = fzTabletSendMessage, notify = fzTabletNotify },
     {
         name       = "smartphone", -- Jester
         resources  = { "smartphone" },
+        shadowProviders = { "framezero_phone" },
         register   = function(_, appResource, spec) return registerSmartphone(appResource, spec) end,
         unregister = function(_, appId) return unregisterSmartphone(appId) end,
         notify     = function(_, appId, title, text)
@@ -491,9 +546,9 @@ local BUILTIN_ADAPTERS = {
         end,
         keepAlive  = 120000, -- a home do Jester perde os apps custom quando a NUI reinicia
     },
-    { name = "yseries",       resources = { "yseries", "yflip-phone" },           register = registerYSeries,   unregister = unregisterYSeries },
-    { name = "gksphone",      resources = { "gksphone" },                         register = registerGksPhone,  unregister = unregisterGksPhone },
-    { name = "qs-smartphone", resources = { "qs-smartphone-pro", "qs-smartphone" }, register = registerQuasar, unregister = unregisterQuasar },
+    { name = "yseries",       resources = { "yseries", "yflip-phone" },           shadowProviders = { "framezero_phone" }, register = registerYSeries,   unregister = unregisterYSeries },
+    { name = "gksphone",      resources = { "gksphone" },                         shadowProviders = { "framezero_phone" }, register = registerGksPhone,  unregister = unregisterGksPhone },
+    { name = "qs-smartphone", resources = { "qs-smartphone-pro", "qs-smartphone" }, shadowProviders = { "framezero_phone" }, register = registerQuasar, unregister = unregisterQuasar },
     {
         name = "gfx-phone", resources = { "gfx-phone" }, register = registerGfx, unregister = removeById("RemoveCustomApp"),
         sendMessage = gfxSendMessage,
@@ -601,7 +656,11 @@ local function refreshAdapter(adapterName)
     end
     for appResource, spec in pairs(autoApps) do
         if GetResourceState(appResource) == "started" then
-            registerOn(adapterName, appResource, spec)
+            local def = ADAPTERS[adapterName]
+            local shadowed = def and def.shadowWhenAuto and resolveStartedResource(def.shadowWhenAuto, true) and not (exports[adapterName] and exports[adapterName].addCustomApp)
+            if not shadowed and resolveStartedResource(adapterName, true) then
+                registerOn(adapterName, appResource, spec)
+            end
         end
     end
 end
@@ -738,7 +797,7 @@ end
 function PhoneApps.GetStarted()
     local list = {}
     for _, name in ipairs(ADAPTER_ORDER) do
-        if resolveStartedResource(name) then
+        if resolveStartedResource(name, true) then
             list[#list + 1] = name
         end
     end
@@ -757,7 +816,10 @@ function PhoneApps.Register(adapterName, spec)
 
         local registered = {}
         for _, name in ipairs(ADAPTER_ORDER) do
-            if resolveStartedResource(name) then
+            local def = ADAPTERS[name]
+            local targetRes = resolveStartedResource(name, true)
+            local shadowed = def and def.shadowWhenAuto and resolveStartedResource(def.shadowWhenAuto, true) and not (targetRes and exports[targetRes].addCustomApp)
+            if targetRes and not shadowed then
                 local ok = registerWithRetry(name, appResource, spec)
                 if ok then
                     registered[#registered + 1] = name
@@ -809,7 +871,7 @@ function PhoneApps.SendMessage(appId, payload)
     local sent = false
     for _, name in ipairs(ADAPTER_ORDER) do
         local def = ADAPTERS[name]
-        local targetRes = def and def.sendMessage and resolveStartedResource(name)
+        local targetRes = def and def.sendMessage and resolveStartedResource(name, true)
         if targetRes and pcall(def.sendMessage, targetRes, appId, payload) then
             sent = true
         end
@@ -823,7 +885,7 @@ function PhoneApps.Notify(appId, title, text)
     local shown = false
     for _, name in ipairs(ADAPTER_ORDER) do
         local def = ADAPTERS[name]
-        local targetRes = def and def.notify and resolveStartedResource(name)
+        local targetRes = def and def.notify and resolveStartedResource(name, true)
         if targetRes and pcall(def.notify, targetRes, appId, title, text) then
             shown = true
         end
@@ -831,19 +893,57 @@ function PhoneApps.Notify(appId, title, text)
     return shown
 end
 
+local function applyDeviceOpen(name, targetRes, open)
+    local def = ADAPTERS[name]
+    if def and type(def.setOpen) == "function" then
+        return pcall(def.setOpen, targetRes, open)
+    elseif name == "lb-phone" or name == "lb-tablet" or name == "yseries" then
+        return pcall(function() exports[targetRes]:ToggleOpen(open, false) end)
+    elseif name == "framezero_phone" then
+        return pcall(function()
+            if open and exports[targetRes].open then
+                exports[targetRes]:open({ silent = true })
+            elseif not open and exports[targetRes].close then
+                exports[targetRes]:close()
+            elseif exports[targetRes].toggleOpen then
+                exports[targetRes]:toggleOpen(open)
+            end
+        end)
+    elseif name == "framezero_tablet" then
+        return pcall(function()
+            if exports[targetRes].ToggleOpen then
+                exports[targetRes]:ToggleOpen(open)
+            elseif open and exports[targetRes].open then
+                exports[targetRes]:open()
+            elseif not open and exports[targetRes].close then
+                exports[targetRes]:close()
+            end
+        end)
+    end
+    return false
+end
+
 function PhoneApps.SetOpen(isOpen)
     local open = isOpen == true
     local handled = false
+    -- Abre/fecha apenas celulares primeiro para não fechar o celular abrindo o tablet em seguida
     for _, name in ipairs(ADAPTER_ORDER) do
         local def = ADAPTERS[name]
-        local targetRes = resolveStartedResource(name)
-        if targetRes then
-            if def and type(def.setOpen) == "function" then
-                if pcall(def.setOpen, targetRes, open) then handled = true end
-            elseif name == "lb-phone" or name == "lb-tablet" or name == "yseries" then
-                if pcall(function() exports[targetRes]:ToggleOpen(open, false) end) then handled = true end
-            elseif name == "framezero_phone" or name == "framezero_tablet" then
-                if pcall(function() exports[targetRes]:toggleOpen(open) end) then handled = true end
+        if def and not def.isTablet then
+            local targetRes = resolveStartedResource(name, true)
+            if targetRes and applyDeviceOpen(name, targetRes, open) then
+                handled = true
+            end
+        end
+    end
+    if not handled then
+        for _, name in ipairs(ADAPTER_ORDER) do
+            local def = ADAPTERS[name]
+            if def and def.isTablet then
+                local targetRes = resolveStartedResource(name, true)
+                if targetRes and applyDeviceOpen(name, targetRes, open) then
+                    handled = true
+                end
             end
         end
     end
@@ -886,3 +986,13 @@ for _, entry in ipairs({
         end
     end)
 end
+
+-- Evento oficial de estado aberto/fechado do framezero_phone & framezero_tablet
+AddEventHandler("framezero_phone:client:openState", function(isOpen)
+    for _, adapterName in ipairs({ "framezero_phone", "framezero_tablet" }) do
+        local appId = activeAppsByAdapter[adapterName]
+        if appId then
+            sendLifecycleToAdapter(adapterName, appId, isOpen and "open" or "close")
+        end
+    end
+end)
