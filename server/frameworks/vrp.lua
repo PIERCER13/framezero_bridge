@@ -120,6 +120,16 @@ framezero.RegisterAdapter("framework", "vrp", {
         return { name = group, label = group, grade = 0, onDuty = true }
     end,
 
+    getGang = function(src)
+        local id = uid(src)
+        if not id then return nil end
+        local group = fn.jobGroup and call("jobGroup", id, "gang")
+        if group and group ~= "" then
+            return { name = group, label = group, grade = 0 }
+        end
+        return nil
+    end,
+
     -- Dinheiro
     -- Creative guarda a carteira como item (Config.Vrp.CashItem)
 
