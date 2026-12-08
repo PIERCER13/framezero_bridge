@@ -445,8 +445,8 @@ end
 local BUILTIN_ADAPTERS = {
     { name = "lb-phone",  resources = { "lb-phone" },  register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
     { name = "lb-tablet", resources = { "lb-tablet" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
-    { name = "sd-phone",  resources = { "sd-phone" },  register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage, notify = sdNotify },
-    { name = "sd-tablet", resources = { "sd-tablet" }, register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
+    { name = "sd-phone",  resources = { "framezero_phone", "sd-phone" },  register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage, notify = sdNotify },
+    { name = "sd-tablet", resources = { "framezero_tablet", "sd-tablet" }, register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
     {
         name       = "smartphone", -- Jester
         resources  = { "smartphone" },
@@ -803,7 +803,9 @@ for _, entry in ipairs({
     { event = "lb-phone:phoneToggled",   adapter = "lb-phone" },
     { event = "lb-tablet:tabletToggled", adapter = "lb-tablet" },
     { event = "sd-phone:phoneToggled",   adapter = "sd-phone" },
+    { event = "framezero_phone:phoneToggled", adapter = "sd-phone" },
     { event = "sd-tablet:tabletToggled", adapter = "sd-tablet" },
+    { event = "framezero_tablet:tabletToggled", adapter = "sd-tablet" },
 }) do
     AddEventHandler(entry.event, function(isOpen)
         local appId = activeAppsByAdapter[entry.adapter]
