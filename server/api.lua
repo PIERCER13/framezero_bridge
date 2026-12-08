@@ -641,6 +641,8 @@ API.RemoveBankMoney = function(src, amount, reason) return isOnline(src) and (fr
 API.GetSocietyMoney = function(name) return framezero.Society and framezero.Society.GetMoney(name) or 0 end
 API.AddSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.AddMoney(name, amount, reason) or false end
 API.RemoveSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.RemoveMoney(name, amount, reason) or false end
+API.GetPendingInvoices = function(src) return isOnline(src) and (framezero.Billing and framezero.Billing.GetPendingInvoices(src) or {}) or {} end
+API.PayInvoice = function(src, invoiceId, sys) return isOnline(src) and (framezero.Billing and framezero.Billing.PayInvoice(src, invoiceId, sys) or false) or false end
 
 -- Propriedades (Housing) · Prisão (Jail) · Tablets · Smartwatch · AirPods
 API.GetOwnedProperties = function(src) return isOnline(src) and (framezero.Housing and framezero.Housing.GetOwnedProperties(src) or {}) or {} end
