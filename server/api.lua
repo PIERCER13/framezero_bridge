@@ -441,6 +441,7 @@ function API.Notify(src, kind, message, duration)
         framezero.Call("framework", "notify", tonumber(src), kind, tostring(message), duration)
     end
 end
+API.NotifyServer = API.Notify
 
 -- Caixa de texto na tela do jogador. Retorna o texto ou nil (cancelou).
 function API.Prompt(src, title, placeholder)
@@ -509,14 +510,54 @@ function API.SendMessage(target, message, sender)
     return phoneCall("sendMessage", number, tostring(message), sender, src) == true
 end
 
+function API.GetSourceByPhoneNumber(number)
+    if type(number) ~= "string" and type(number) ~= "number" then return nil end
+    return phoneCall("getSourceByNumber", tostring(number))
+end
+
+function API.SendPhoneLocation(target, x, y, opts)
+    local src = isOnline(target) and tonumber(target) or nil
+    local number = toPhoneNumber(target)
+    if not number and not src then return false end
+    local nx, ny = tonumber(x), tonumber(y)
+    if not nx or not ny then return false end
+    return phoneCall("sendLocation", number, nx, ny, opts, src) == true
+end
+
+function API.EmergencyPhoneAlert(src, data)
+    if not isOnline(src) then return false end
+    data = type(data) == "table" and data or { content = tostring(data or "") }
+    local text = data.content or data.message or data.body
+    if type(text) ~= "string" then return false end
+    return phoneCall("emergencyAlert", tonumber(src), {
+        app     = data.app,
+        appId   = data.appId,
+        title   = data.title,
+        content = text,
+        image   = data.image or data.thumbnail or data.icon,
+    }) == true
+end
+
 function API.PhoneNotify(src, data)
     if not isOnline(src) then return false end
     data = data or {}
-    if type(data.content) ~= "string" then return false end
-    return phoneCall("notify", tonumber(src), { app = data.app, title = data.title, content = data.content }) == true
+    local text = data.content or data.message or data.body
+    if type(text) ~= "string" then return false end
+    return phoneCall("notify", tonumber(src), {
+        app       = data.app,
+        appId     = data.appId,
+        title     = data.title,
+        content   = text,
+        image     = data.image or data.thumbnail,
+        thumbnail = data.thumbnail or data.image,
+    }) == true
 end
 
--- Registro de Apps em Computadores Desktop (Server: framezero_computer, sd-computers)
+-- Registro e controle de Computadores Desktop (Server: framezero_computer, sd-computers)
+function API.GetActiveComputer()
+    return framezero.ComputerApps and framezero.ComputerApps.ActiveResource and framezero.ComputerApps.ActiveResource() or nil
+end
+
 function API.IsComputerStarted()
     return framezero.ComputerApps and framezero.ComputerApps.IsStarted() or false
 end
@@ -536,6 +577,42 @@ end
 
 function API.SendComputerAppMessage(target, appId, action, data)
     return framezero.ComputerApps and framezero.ComputerApps.SendMessage(target, appId, action, data) or false
+end
+
+function API.NotifyComputerApp(target, appId, data)
+    return framezero.ComputerApps and framezero.ComputerApps.Notify and framezero.ComputerApps.Notify(target, appId, data) or false
+end
+
+function API.SetComputerAppBadge(target, appId, count)
+    return framezero.ComputerApps and framezero.ComputerApps.SetBadge and framezero.ComputerApps.SetBadge(target, appId, count) or false
+end
+
+function API.OpenComputerApp(src, appId, props)
+    return isOnline(src) and framezero.ComputerApps and framezero.ComputerApps.OpenApp and framezero.ComputerApps.OpenApp(src, appId, props) or false
+end
+
+function API.CloseComputerApp(src, appId)
+    return isOnline(src) and framezero.ComputerApps and framezero.ComputerApps.CloseApp and framezero.ComputerApps.CloseApp(src, appId) or false
+end
+
+function API.OpenComputer(src, computerId, opts)
+    return isOnline(src) and framezero.ComputerApps and framezero.ComputerApps.OpenComputer and framezero.ComputerApps.OpenComputer(src, computerId, opts) or false
+end
+
+function API.CloseComputer(target, message)
+    return framezero.ComputerApps and framezero.ComputerApps.CloseComputer and framezero.ComputerApps.CloseComputer(target, message) or false
+end
+
+function API.GetComputerSession(src)
+    return isOnline(src) and framezero.ComputerApps and framezero.ComputerApps.GetSession and framezero.ComputerApps.GetSession(src) or nil
+end
+
+function API.GetComputers()
+    return framezero.ComputerApps and framezero.ComputerApps.GetComputers and framezero.ComputerApps.GetComputers() or {}
+end
+
+function API.SendComputerMail(mailData)
+    return framezero.ComputerApps and framezero.ComputerApps.SendMail and framezero.ComputerApps.SendMail(mailData) or false
 end
 
 API.RegisterCallback = framezero.Callback.Register
@@ -565,16 +642,23 @@ API.GetSocietyMoney = function(name) return framezero.Society and framezero.Soci
 API.AddSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.AddMoney(name, amount, reason) or false end
 API.RemoveSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.RemoveMoney(name, amount, reason) or false end
 
--- Propriedades (Housing) & Prisão (Jail) & Tablets
+-- Propriedades (Housing) · Prisão (Jail) · Tablets · Smartwatch · AirPods
 API.GetOwnedProperties = function(src) return isOnline(src) and (framezero.Housing and framezero.Housing.GetOwnedProperties(src) or {}) or {} end
 API.HasPropertyAccess = function(src, propId) return isOnline(src) and (framezero.Housing and framezero.Housing.HasPropertyAccess(src, propId) or false) or false end
 API.CanJail = function() return framezero.Jail and framezero.Jail.IsAvailable() or false end
 API.JailPlayer = function(target, minutes, reason, officer) return framezero.Jail and framezero.Jail.SendToJail(target, minutes, reason, officer) or false end
 API.NotifyTablet = function(src, data) return isOnline(src) and (framezero.Tablet and framezero.Tablet.Notify(src, data) or false) or false end
 API.GetActiveTablet = function() return framezero.Tablet and framezero.Tablet.ActiveResource() or nil end
+API.AddTabletDispatch = function(data) return framezero.Tablet and framezero.Tablet.Dispatch and framezero.Tablet.Dispatch(data) or false end
 API.NotifySmartwatch = function(src, data) return isOnline(src) and (framezero.Smartwatch and framezero.Smartwatch.Notify(src, data) or false) or false end
 API.GetActiveSmartwatch = function() return framezero.Smartwatch and framezero.Smartwatch.ActiveResource() or nil end
 API.GetSmartwatchVitals = function(src) return isOnline(src) and (framezero.Smartwatch and framezero.Smartwatch.GetVitals(src) or nil) or nil end
+API.UseSmartwatch = function(src, item) return isOnline(src) and (framezero.Smartwatch and framezero.Smartwatch.UseItem and framezero.Smartwatch.UseItem(src, item) or false) or false end
+API.GetActiveAirpods = function() return framezero.Airpods and framezero.Airpods.ActiveResource() or nil end
+API.IsWearingAirpods = function(src) return isOnline(src) and (framezero.Airpods and framezero.Airpods.IsWearing(src) or false) or false end
+API.GetAirpodsState = function(src) return isOnline(src) and (framezero.Airpods and framezero.Airpods.GetState(src) or nil) or nil end
+API.SetAirpodsState = function(src, modelKind, equipped) return isOnline(src) and (framezero.Airpods and framezero.Airpods.SetState(src, modelKind, equipped) or false) or false end
+API.UseAirpods = function(src, kind) return isOnline(src) and (framezero.Airpods and framezero.Airpods.UseItem(src, kind) or false) or false end
 
 API.RegisterStash = function(id, label, slots, maxWeight, owner) return framezero.Stashes and framezero.Stashes.Register(id, label, slots, maxWeight, owner) or false end
 API.StashCount = function(id, item) return framezero.Stashes and framezero.Stashes.Count(id, item) or 0 end
@@ -588,7 +672,10 @@ function API.Info()
         inventory = framezero.Active.inventory and framezero.Active.inventory.name or "framework",
         vehicles = framezero.Active.vehicles and framezero.Active.vehicles.name or "framework",
         phone = framezero.Active.phone and framezero.Active.phone.name or "nenhum",
+        tablet = framezero.Tablet and framezero.Tablet.ActiveResource() or "nenhum",
+        computer = framezero.ComputerApps and framezero.ComputerApps.ActiveResource and framezero.ComputerApps.ActiveResource() or "nenhum",
         smartwatch = framezero.Smartwatch and framezero.Smartwatch.ActiveResource() or "nenhum",
+        airpods = framezero.Airpods and framezero.Airpods.ActiveResource() or "nenhum",
         dispatch = framezero.Active.dispatch and framezero.Active.dispatch.name or (Config.Dispatch or "auto"),
         doorlock = framezero.Active.doorlock and framezero.Active.doorlock.name or (Config.Doorlock or "auto"),
         notify = framezero.Active.notify,
