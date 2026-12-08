@@ -48,6 +48,24 @@ framezero.RegisterAdapter("framework", "ndcore", {
         return { name = p.job, label = info.label or p.job, grade = info.rank or 0, gradeLabel = info.rankName, onDuty = true }
     end,
 
+    getGang = function(src)
+        local p = player(src)
+        if not p or type(p.groups) ~= "table" then return nil end
+        for name, data in pairs(p.groups) do
+            if name ~= p.job and type(data) == "table" then
+                if data.isGang == true or not p.jobInfo then
+                    return {
+                        name = name,
+                        label = data.label or name,
+                        grade = tonumber(data.rank) or 0,
+                        gradeLabel = data.rankName,
+                    }
+                end
+            end
+        end
+        return nil
+    end,
+
     getMoney = function(src, acc)
         local p = player(src)
         return p and tonumber(p[acc == "bank" and "bank" or "cash"]) or 0
