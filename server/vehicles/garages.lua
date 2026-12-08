@@ -270,3 +270,8 @@ registerSqlGarage("codem-garage",       21, { "codem-garage" },       "player_ve
 registerSqlGarage("loaf_garage",        21, { "loaf_garage" },        "owned_vehicles",  "owner",     "vehicle")
 registerSqlGarage("qb-garages",         15, { "qb-garages" },         "player_vehicles", "citizenid", "vehicle")
 registerSqlGarage("esx_garage",         14, { "esx_garage" },         "owned_vehicles",  "owner",     "vehicle")
+registerSqlGarage("vms_garagesv2",      21, { "vms_garagesv2" },      "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("RxGarages",          21, { "RxGarages" },          "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("mGarage",            20, { "mGarage" },            "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("bs-garages",         20, { "bs-garages" },         "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("tgiann-realparking", 20, { "tgiann-realparking" }, "player_vehicles", "citizenid", "vehicle")
