@@ -65,6 +65,18 @@ local function build(name, priority, resource, getCore)
             }
         end,
 
+        getGang = function(src)
+            local p = player(src)
+            local gang = p and p.PlayerData.gang
+            if not gang then return nil end
+            return {
+                name = gang.name,
+                label = gang.label,
+                grade = gang.grade and gang.grade.level or 0,
+                gradeLabel = gang.grade and gang.grade.name,
+            }
+        end,
+
         -- Dinheiro
         getMoney = function(src, acc)
             local p = player(src)
