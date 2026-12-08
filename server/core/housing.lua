@@ -14,6 +14,8 @@ local SYSTEMS = {
     "bcs_housing",
     "loaf_housing",
     "nolag_properties",
+    "beta_housing",
+    "bs-houses",
 }
 
 function framezero.Housing.Detect()
@@ -106,6 +108,44 @@ function framezero.Housing.GetOwnedProperties(src)
         local rows = framezero.DB.Query("SELECT id, house FROM `player_houses` WHERE `citizenid` = ?", { id }) or {}
         for _, r in ipairs(rows) do
             out[#out + 1] = { id = tostring(r.id or r.house), label = r.house, status = "owned" }
+        end
+        return out
+    elseif sys == "beta_housing" then
+        local ok, list = pcall(function() return exports["beta_housing"]:getPlayerHouses(id) end)
+        if ok and type(list) == "table" then
+            for hid, v in pairs(list) do
+                if type(v) == "table" then
+                    out[#out + 1] = {
+                        id = tostring(v.id or hid),
+                        label = v.label or ((v.streetName or "") .. " " .. (v.location or tostring(hid))),
+                        coords = v.enterCoords or v.coords,
+                        price = tonumber(v.price) or 0,
+                        status = tostring(v.owner) == id and "owned" or "key",
+                    }
+                end
+            end
+        end
+        return out
+    elseif sys == "bs-houses" and GlobalState and type(GlobalState.Houses) == "table" then
+        for hid, v in pairs(GlobalState.Houses) do
+            if type(v) == "table" and type(v.access) == "table" then
+                local owned = tostring(v.access.citizenid or "") == id
+                local hasKey = false
+                if type(v.access.keyAccess) == "table" then
+                    for _, ka in pairs(v.access.keyAccess) do
+                        if tostring(ka) == id then hasKey = true break end
+                    end
+                end
+                if owned or hasKey then
+                    out[#out + 1] = {
+                        id = tostring(v.id or hid),
+                        label = v.name or v.label or ("House #" .. tostring(hid)),
+                        coords = v.enterCoords or v.coords,
+                        price = tonumber(v.price) or 0,
+                        status = owned and "owned" or "key",
+                    }
+                end
+            end
         end
         return out
     end
