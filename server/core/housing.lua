@@ -1,12 +1,12 @@
 -- Adaptador unificado de Propriedades / Moradias.
--- Suporta: framezero_housing, style_homes (mirtin_homes), ps-housing, qb-houses, qbx_properties,
+-- Suporta: framezero_housing, mirtin_homes, ps-housing, qb-houses, qbx_properties,
 --          qs-housing, bcs_housing, loaf_housing, nolag_properties.
 
 framezero.Housing = framezero.Housing or {}
 
 local SYSTEMS = {
     "framezero_housing",
-    "style_homes",
+    "mirtin_homes",
     "ps-housing",
     "qbx_properties",
     "qb-houses",
@@ -50,7 +50,7 @@ function framezero.Housing.GetOwnedProperties(src)
             end
         end
         return out
-    elseif sys == "style_homes" then
+    elseif sys == "mirtin_homes" then
         local uid = tonumber(id)
         if uid and framezero.DB.TableExists("mirtin_users_homes") then
             local rows = framezero.DB.Query([[
