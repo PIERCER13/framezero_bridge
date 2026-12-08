@@ -1,0 +1,104 @@
+-- Adaptador unificado de Faturas / Billing externo para framezero_bridge.
+-- Suporta: codem-billingv2, RxBilling, mBill, bs-bill (+ fallback vazio).
+
+framezero.Billing = framezero.Billing or {}
+
+local SYSTEMS = {
+    "codem-billingv2",
+    "RxBilling",
+    "mBill",
+    "bs-bill",
+}
+
+local function safe(fn, fallback)
+    local ok, res = pcall(fn)
+    if ok and res ~= nil then return res end
+    return fallback
+end
+
+function framezero.Billing.Detect()
+    for _, name in ipairs(SYSTEMS) do
+        if framezero.IsStarted(name) then return name end
+    end
+    return nil
+end
+
+function framezero.Billing.GetPendingInvoices(src)
+    src = tonumber(src)
+    if not src then return {} end
+    local cid = framezero.API.GetPlayerId(src)
+    if not cid then return {} end
+
+    local out = {}
+    if framezero.IsStarted("codem-billingv2") and framezero.DB.TableExists("codem_billing_data") then
+        local rows = framezero.DB.Query("SELECT * FROM `codem_billing_data` WHERE `targetidentifier` = ? AND `status` = 'unpaid'", { cid }) or {}
+        for _, r in ipairs(rows) do
+            local decoded = framezero.DecodeJson(r.reason)
+            local note = (decoded and decoded[1] and decoded[1].reason) or tostring(r.reason or "")
+            out[#out + 1] = {
+                id      = tostring(r.invoiceid or r.id),
+                system  = "codem-billingv2",
+                label   = r.identifiername or "Billing",
+                amount  = math.floor(tonumber(r.amount) or 0),
+                reason  = note,
+                status  = "pending",
+            }
+        end
+    end
+
+    if framezero.IsStarted("RxBilling") then
+        local list = safe(function() return exports["RxBilling"]:GetPlayerInvoices(cid, "incoming") end, {})
+        for _, v in pairs(type(list) == "table" and list or {}) do
+            if type(v) == "table" and (v.status == "pending" or v.status == "unpaid" or v.status == nil) then
+                out[#out + 1] = {
+                    id     = tostring(v.id),
+                    system = "RxBilling",
+                    label  = v.jobLabel or v.authorName or "RxBilling",
+                    amount = math.floor(tonumber(v.amount) or 0),
+                    reason = v.reason or "",
+                    status = "pending",
+                }
+            end
+        end
+    end
+
+    if framezero.IsStarted("mBill") then
+        local list = safe(function()
+            if exports["mBill"].GetBills then return exports["mBill"]:GetBills(src) end
+            if exports["mBill"].GetPlayerBills then return exports["mBill"]:GetPlayerBills(cid) end
+            return nil
+        end, nil)
+        for _, v in ipairs(type(list) == "table" and list or {}) do
+            out[#out + 1] = {
+                id     = tostring(v.id),
+                system = "mBill",
+                label  = v.author or "mBill",
+                amount = math.floor(tonumber(v.amount) or 0),
+                reason = v.description or v.reason or "",
+                status = "pending",
+            }
+        end
+    end
+
+    return out
+end
+
+function framezero.Billing.PayInvoice(src, invoiceId, system)
+    src = tonumber(src)
+    if not src or not invoiceId then return false end
+    local sys = system or framezero.Billing.Detect()
+    if not sys then return false end
+
+    if sys == "codem-billingv2" and framezero.IsStarted("codem-billingv2") then
+        return safe(function() exports["codem-billingv2"]:PayBilling(src, invoiceId) return true end, false)
+    elseif sys == "RxBilling" and framezero.IsStarted("RxBilling") then
+        if exports["RxBilling"].PayInvoice then
+            return safe(function() return exports["RxBilling"]:PayInvoice(src, tonumber(invoiceId) or invoiceId) ~= false end, false)
+        end
+    elseif sys == "mBill" and framezero.IsStarted("mBill") then
+        if exports["mBill"].PayBill then
+            return safe(function() return exports["mBill"]:PayBill(src, tonumber(invoiceId) or invoiceId) ~= false end, false)
+        end
+    end
+    return false
+end
