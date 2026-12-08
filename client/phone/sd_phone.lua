@@ -54,11 +54,21 @@ local function sdAppSendMessage(targetRes, appId, payload)
 end
 
 local function sdAppNotify(targetRes, appId, title, text)
-    exports[targetRes]:showNotification({ title = title, body = text, appId = appId })
+    local e = exports[targetRes]
+    if e and e.showNotification then
+        e:showNotification({ title = title, body = text, appId = appId })
+    elseif e and e.SendNotification then
+        e:SendNotification({ app = appId, title = title, content = text })
+    end
 end
 
 local function sdDeviceSetOpen(targetRes, open)
-    exports[targetRes]:toggleOpen(open)
+    local e = exports[targetRes]
+    if e and e.toggleOpen then
+        e:toggleOpen(open)
+    elseif e and e.ToggleOpen then
+        e:ToggleOpen(open)
+    end
 end
 
 local function registerSdPhoneAdapters()
@@ -78,9 +88,11 @@ local function registerSdPhoneAdapters()
 
     framezero.PhoneApps.RegisterAdapter("sd-tablet", {
         resources   = { "sd-tablet" },
+        isTablet    = true,
         register    = sdAppRegister,
         unregister  = sdAppUnregister,
         sendMessage = sdAppSendMessage,
+        notify      = sdAppNotify,
         setOpen     = sdDeviceSetOpen,
         toggleEvent = "sd-tablet:tabletToggled",
     })
