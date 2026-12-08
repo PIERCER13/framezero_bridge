@@ -53,6 +53,7 @@ local function target()
         setting = (framezero.CustomTarget and "custom")
             or (framezero.IsStarted("ox_target") and "ox_target")
             or (framezero.IsStarted("qb-target") and "qb-target")
+            or (framezero.IsStarted("qtarget") and "qtarget")
             or "none"
     end
     if setting == "custom" and not framezero.CustomTarget then
@@ -102,9 +103,9 @@ function API.AddSphere(id, coords, radius, options)
         zones[id] = { kind = "custom" }
     elseif mode == "ox_target" then
         zones[id] = { kind = "zone", handle = exports.ox_target:addSphereZone({ coords = coords, radius = radius, options = toOx(id, options) }) }
-    elseif mode == "qb-target" then
-        exports["qb-target"]:AddCircleZone(id, coords, radius, { name = id, useZ = true }, toQb(options))
-        zones[id] = { kind = "qb-zone" }
+    elseif mode == "qb-target" or mode == "qtarget" then
+        exports[mode]:AddCircleZone(id, coords, radius, { name = id, useZ = true }, toQb(options))
+        zones[id] = { kind = "qb-zone", targetRes = mode }
     else
         fallback[id] = { coords = coords, radius = radius, options = options }
     end
@@ -120,9 +121,9 @@ function API.AddModel(id, models, options)
     elseif mode == "ox_target" then
         exports.ox_target:addModel(models, toOx(id, options))
         zones[id] = { kind = "model", models = models, names = toOx(id, options) }
-    elseif mode == "qb-target" then
-        exports["qb-target"]:AddTargetModel(models, toQb(options))
-        zones[id] = { kind = "qb-model", models = models, options = options }
+    elseif mode == "qb-target" or mode == "qtarget" then
+        exports[mode]:AddTargetModel(models, toQb(options))
+        zones[id] = { kind = "qb-model", targetRes = mode, models = models, options = options }
     else
         framezero.Log("warn", framezero.L("not_supported"), "AddModel", "target: none")
     end
@@ -138,7 +139,7 @@ function API.RemoveTarget(id)
     elseif zone.kind == "zone" then
         exports.ox_target:removeZone(zone.handle)
     elseif zone.kind == "qb-zone" then
-        exports["qb-target"]:RemoveZone(id)
+        exports[zone.targetRes or "qb-target"]:RemoveZone(id)
     elseif zone.kind == "model" then
         local names = {}
         for i, opt in ipairs(zone.names) do names[i] = opt.name end
@@ -146,7 +147,7 @@ function API.RemoveTarget(id)
     elseif zone.kind == "qb-model" then
         local labels = {}
         for i, opt in ipairs(zone.options) do labels[i] = opt.label end
-        exports["qb-target"]:RemoveTargetModel(zone.models, labels)
+        exports[zone.targetRes or "qb-target"]:RemoveTargetModel(zone.models, labels)
     end
 end
 
@@ -223,9 +224,27 @@ API.GetItemImage = function(item) return framezero.GetItemImage(item) end
 API.CreatePed = function(data) return framezero.CreatePed(data) end
 API.CreatePedAtPoint = function(data) return framezero.CreatePedAtPoint(data) end
 
--- Jogador (Gênero)
+-- Jogador (Gênero & Estados)
 API.GetGender = function()
     return GetEntityModel(PlayerPedId()) == GetHashKey("mp_f_freemode_01") and "Female" or "Male"
+end
+
+function API.IsRestrained()
+    local st = LocalPlayer and LocalPlayer.state
+    if st then
+        for _, k in ipairs({ "isHandcuffed", "isCuffed", "handcuffed", "cuffed", "isZipTied", "isZiptied", "ziptied", "escorted", "isEscorted" }) do
+            if st[k] == true then return true end
+        end
+    end
+    local ped = PlayerPedId()
+    return ped ~= 0 and IsPedCuffed(ped)
+end
+
+function API.IsPlayerDead()
+    local st = LocalPlayer and LocalPlayer.state
+    if st and (st.isDead or st.dead or st.isLastStand or st.inLastStand) then return true end
+    local ped = PlayerPedId()
+    return ped ~= 0 and (IsEntityDead(ped) or GetEntityHealth(ped) <= 101)
 end
 
 -- Fechar Inventário Ativo
@@ -255,9 +274,10 @@ end)
 API.Anticheat = framezero.Anticheat
 
 -- Chaves de Veículos (Client)
-API.GiveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Give(plate) end
+API.GiveVehicleKeys = function(plate, veh) return framezero.VehicleKeys and framezero.VehicleKeys.Give(plate, veh) end
 API.RemoveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(plate) end
 API.HasVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Has(plate) end
+API.LockVehicle = function(veh, locked) return framezero.VehicleKeys and framezero.VehicleKeys.Lock(veh, locked) end
 
 -- Registro de Apps em Celulares/Tablets (Client)
 function API.IsPhoneStarted(adapterName)
