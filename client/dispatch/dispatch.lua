@@ -16,6 +16,8 @@ end
 
 function framezero.ClientDispatch(data)
     data = data or {}
+    if Config.Dispatch == "none" then return false end
+
     local ped = PlayerPedId()
     local coords = data.coords or GetEntityCoords(ped)
     local street = data.street or getStreetName(coords)
@@ -29,12 +31,37 @@ function framezero.ClientDispatch(data)
         street = street,
         gender = gender,
         jobs = data.jobs or { "police", "sheriff", "cop", "pm", "policia" },
+        priority = data.priority or "medium",
         sprite = data.sprite or 161,
         scale = data.scale or 1.0,
         color = data.color or 1,
         blipText = data.blipText or (data.code or "10-90") .. " - " .. (data.title or "Ocorrência"),
         time = data.time or (60 * 1000),
     }
+
+    if Config.Dispatch == "framework" or Config.Dispatch == "framezero_tablet" or Config.Dispatch == "sd-tablet" then
+        TriggerServerEvent("framezero_bridge:server:dispatch", payload)
+        return true
+    end
+
+    if Config.Dispatch == "lb-tablet" then
+        if framezero.IsStarted("lb-tablet") and exports["lb-tablet"].AddDispatch then
+            local ok = pcall(function()
+                exports["lb-tablet"]:AddDispatch({
+                    priority    = payload.priority,
+                    code        = payload.code,
+                    title       = payload.title,
+                    description = payload.message,
+                    location    = { label = payload.street, coords = payload.coords },
+                    time        = math.floor(payload.time / 1000),
+                    job         = payload.jobs[1] or "police",
+                })
+            end)
+            if ok then return true end
+        end
+        TriggerServerEvent("framezero_bridge:server:dispatch", payload)
+        return true
+    end
 
     -- 1. cd_dispatch
     if framezero.IsStarted("cd_dispatch") then
