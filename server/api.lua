@@ -91,10 +91,29 @@ function API.GetJob(src)
     return framezero.Call("framework", "getJob", tonumber(src))
 end
 
+function API.GetGang(src)
+    if not isOnline(src) then return nil end
+    return framezero.Call("framework", "getGang", tonumber(src))
+end
+
+function API.HasGang(src, gangName, minGrade)
+    if not isOnline(src) or not gangName then return false end
+    local gang = API.GetGang(src)
+    if gang and gang.name == gangName then
+        return (tonumber(gang.grade) or 0) >= (tonumber(minGrade) or 0)
+    end
+    return false
+end
+
 function API.SetDuty(src, onDuty)
     if not isOnline(src) then return false end
     local fw = framework() and framework().name
-    if fw == "qbcore" or fw == "qbox" then
+    if fw == "aicore" then
+        local job = API.GetJob(src)
+        local jobName = onDuty and (job and job.name) or nil
+        local ok, res = pcall(function() return exports["ai-core"]:SetDuty(tonumber(src), jobName) ~= false end)
+        return ok and res == true
+    elseif fw == "qbcore" or fw == "qbox" then
         local QB = exports["qb-core"]:GetCoreObject()
         local p = QB.Functions.GetPlayer(tonumber(src))
         if p and p.Functions and p.Functions.SetJobDuty then
@@ -116,7 +135,12 @@ end
 function API.GetGender(src)
     if not isOnline(src) then return "Male" end
     local fw = framework() and framework().name
-    if fw == "qbcore" or fw == "qbox" then
+    if fw == "aicore" then
+        local ok, c = pcall(function() return exports["ai-core"]:GetCharacter(tonumber(src)) end)
+        if ok and type(c) == "table" and c.gender ~= nil then
+            return (c.gender == 0 or c.gender == "m" or c.gender == "Male") and "Male" or "Female"
+        end
+    elseif fw == "qbcore" or fw == "qbox" then
         local QB = exports["qb-core"]:GetCoreObject()
         local p = QB.Functions.GetPlayer(tonumber(src))
         if p and p.PlayerData and p.PlayerData.charinfo then
@@ -129,6 +153,14 @@ function API.GetGender(src)
             local sex = xPlayer.get and xPlayer.get("sex")
             return (sex == "f" or sex == "female" or sex == 1) and "Female" or "Male"
         end
+    elseif fw == "oxcore" then
+        local ok, p = pcall(function() return exports.ox_core:GetPlayer(tonumber(src)) end)
+        local g = ok and p and p.get and (p.get("gender") or p.get("sex"))
+        if g == "female" or g == "f" or g == 1 then return "Female" end
+    elseif fw == "ndcore" then
+        local ok, p = pcall(function() return exports.ND_Core:getPlayer(tonumber(src)) end)
+        local g = ok and p and p.gender
+        if g == "Female" or g == "female" or g == "f" or g == 1 then return "Female" end
     elseif fw == "vrp" then
         local id = API.GetPlayerId(src)
         if id and vRP and vRP.getUserIdentity then
@@ -144,8 +176,12 @@ end
 -- Verifica se o jogador está morto / em coma
 function API.IsPlayerDead(src)
     if not isOnline(src) then return false end
+    local ps = Player(tonumber(src)).state
+    if ps and (ps.isDead or ps.dead or ps.isLastStand or ps.inLastStand) then
+        return true
+    end
     local fw = framework() and framework().name
-    if fw == "qbcore" or fw == "qbox" then
+    if fw == "qbcore" or fw == "qbox" or fw == "aicore" then
         local QB = exports["qb-core"]:GetCoreObject()
         local p = QB.Functions.GetPlayer(tonumber(src))
         if p and p.PlayerData and p.PlayerData.metadata then
@@ -257,6 +293,12 @@ function API.CloseInventory(src)
     src = tonumber(src)
     if framezero.IsStarted("ox_inventory") and exports["ox_inventory"].closeInventory then
         exports["ox_inventory"]:closeInventory(src)
+    elseif framezero.IsStarted("one_inventory") and exports["one_inventory"].CloseInventory then
+        pcall(function() exports["one_inventory"]:CloseInventory(src) end)
+    elseif framezero.IsStarted("tgiann-inventory") then
+        TriggerClientEvent("tgiann-inventory:client:closeInventory", src)
+    elseif framezero.IsStarted("origen_inventory") then
+        TriggerClientEvent("origen_inventory:client:closeInventory", src)
     elseif framezero.IsStarted("snt-inventory-pro") or framezero.IsStarted("snt-inventory") then
         TriggerClientEvent("snt-inventory:client:close", src)
     elseif framezero.IsStarted("qs-inventory") or framezero.IsStarted("qs-inventory-pro") then
@@ -275,29 +317,48 @@ end
 
 -- Registra um item usável de forma unificada
 function API.RegisterUsableItem(item, cb)
+    if type(item) ~= "string" or item == "" or type(cb) ~= "function" then return false end
+    local inv = framezero.Active.inventory
+    if inv and inv.registerUsable then
+        local ok = pcall(inv.registerUsable, item, cb)
+        if ok then return true end
+    end
+    if framezero.IsStarted("ox_inventory") then
+        local exportName = "use" .. item:gsub("^%l", string.upper)
+        exports(exportName, function(event, _item, inventory, slot, data)
+            if event == "usingItem" then
+                cb(inventory and inventory.id, _item, inventory, slot, data)
+            end
+        end)
+    end
     local fw = framework() and framework().name
-    if fw == "qbcore" or fw == "qbox" then
+    if fw == "aicore" then
+        exports["ai-core"]:RegisterUsableItem(item, cb)
+    elseif fw == "qbox" then
+        exports.qbx_core:CreateUseableItem(item, cb)
+    elseif fw == "qbcore" then
         local QB = exports["qb-core"]:GetCoreObject()
         QB.Functions.CreateUseableItem(item, function(src, itemData)
             cb(src, itemData)
         end)
     elseif fw == "esx" then
         local ESX = exports["es_extended"]:getSharedObject()
-        ESX.RegisterUsableItem(item, function(src)
-            cb(src)
+        ESX.RegisterUsableItem(item, function(src, _, itemData)
+            cb(src, itemData)
         end)
     elseif fw == "vrp" then
         if vRP and vRP.defInventoryItem then
             vRP.defInventoryItem(item, item, function(args)
                 local src = args.player or args.source
-                if src then cb(src) end
+                if src then cb(src, args) end
             end)
         elseif vRP and vRP.actInventoryItem then
-            vRP.actInventoryItem(item, function(player, choice)
+            vRP.actInventoryItem(item, function(player)
                 cb(player)
             end)
         end
     end
+    return true
 end
 
 -- Veículos
@@ -489,10 +550,28 @@ API.Anticheat = framezero.Anticheat
 -- Chaves de Veículos
 API.GiveVehicleKeys = function(target, plate) return framezero.VehicleKeys and framezero.VehicleKeys.Give(target, plate) end
 API.RemoveVehicleKeys = function(target, plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(target, plate) end
+API.GetPlayerVehicles = function(target)
+    local id = isOnline(target) and API.GetPlayerId(target) or (target and tostring(target))
+    if not id then return {} end
+    return vehicles("getPlayerVehicles", isOnline(target) and tonumber(target) or id, id) or {}
+end
+
+-- Banking pessoal & Empresarial (Society)
+API.GetBankBalance = function(src) return isOnline(src) and (framezero.Banking and framezero.Banking.GetBalance(src) or API.GetMoney(src, "bank")) or 0 end
+API.AddBankMoney = function(src, amount, reason) return isOnline(src) and (framezero.Banking and framezero.Banking.AddMoney(src, amount, reason) or API.AddMoney(src, amount, "bank")) or false end
+API.RemoveBankMoney = function(src, amount, reason) return isOnline(src) and (framezero.Banking and framezero.Banking.RemoveMoney(src, amount, reason) or API.RemoveMoney(src, amount, "bank")) or false end
 
 API.GetSocietyMoney = function(name) return framezero.Society and framezero.Society.GetMoney(name) or 0 end
-API.AddSocietyMoney = function(name, amount) return framezero.Society and framezero.Society.AddMoney(name, amount) or false end
-API.RemoveSocietyMoney = function(name, amount) return framezero.Society and framezero.Society.RemoveMoney(name, amount) or false end
+API.AddSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.AddMoney(name, amount, reason) or false end
+API.RemoveSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.RemoveMoney(name, amount, reason) or false end
+
+-- Propriedades (Housing) & Prisão (Jail) & Tablets
+API.GetOwnedProperties = function(src) return isOnline(src) and (framezero.Housing and framezero.Housing.GetOwnedProperties(src) or {}) or {} end
+API.HasPropertyAccess = function(src, propId) return isOnline(src) and (framezero.Housing and framezero.Housing.HasPropertyAccess(src, propId) or false) or false end
+API.CanJail = function() return framezero.Jail and framezero.Jail.IsAvailable() or false end
+API.JailPlayer = function(target, minutes, reason, officer) return framezero.Jail and framezero.Jail.SendToJail(target, minutes, reason, officer) or false end
+API.NotifyTablet = function(src, data) return isOnline(src) and (framezero.Tablet and framezero.Tablet.Notify(src, data) or false) or false end
+API.GetActiveTablet = function() return framezero.Tablet and framezero.Tablet.ActiveResource() or nil end
 
 API.RegisterStash = function(id, label, slots, maxWeight, owner) return framezero.Stashes and framezero.Stashes.Register(id, label, slots, maxWeight, owner) or false end
 API.StashCount = function(id, item) return framezero.Stashes and framezero.Stashes.Count(id, item) or 0 end
