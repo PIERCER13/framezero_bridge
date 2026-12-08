@@ -187,10 +187,30 @@ registerGenericPhone("sky_phone",   29, "sky_phone")
 registerGenericPhone("af_phone",    29, "af_phone")
 registerGenericPhone("oph3z-phone", 28, "oph3z-phone")
 
--- 3. Namespace auxiliar para Tablets
+-- 3. Namespace auxiliar para Tablets (framezero_tablet · lb-tablet · sd-tablet)
 framezero.Tablet = framezero.Tablet or {}
 
 local tabletBackends = {}
+local safe = framezero.SafeCall
+
+local function tabletText(data)
+    if type(data) ~= "table" then return tostring(data or "") end
+    return tostring(data.message or data.content or data.body or "")
+end
+
+local function toTabletDispatchPayload(data)
+    return {
+        priority    = data.priority or "medium",
+        code        = data.code or "10-90",
+        title       = data.title or "Ocorrência",
+        description = data.description or data.message or "",
+        location    = { label = data.street or (type(data.location) == "table" and data.location.label) or "", coords = data.coords },
+        coords      = data.coords,
+        street      = data.street,
+        time        = math.floor((data.time or 30000) / 1000),
+        job         = (type(data.jobs) == "table" and data.jobs[1]) or data.job or "police",
+    }
+end
 
 function framezero.Tablet.Register(resName, def)
     if type(resName) ~= "string" or resName == "" or type(def) ~= "table" then return end
@@ -200,6 +220,13 @@ function framezero.Tablet.Register(resName, def)
 end
 
 function framezero.Tablet.ActiveResource()
+    local forced = Config.Tablet
+    if forced == "none" then return nil end
+    if forced and forced ~= "auto" then
+        local b = tabletBackends[forced]
+        if b and framezero.IsStarted(forced) then return forced end
+        return framezero.IsStarted(forced) and forced or nil
+    end
     local best
     for _, def in pairs(tabletBackends) do
         if def.detect and def.detect() and (not best or def.priority > best.priority) then
@@ -213,8 +240,39 @@ function framezero.Tablet.Notify(src, data)
     local resName = framezero.Tablet.ActiveResource()
     if not resName then return false end
     local backend = tabletBackends[resName]
-    if not (backend and backend.notify) then return false end
-    return backend.notify(tonumber(src) or src, type(data) == "table" and data or {}) == true
+    local payload = type(data) == "table" and data or { message = tostring(data or "") }
+    if backend and backend.notify then
+        return backend.notify(tonumber(src) or src, payload) == true
+    end
+    return safe(function()
+        local e = exports[resName]
+        local text = tabletText(payload)
+        if e.SendNotification then
+            e:SendNotification(tonumber(src) or src, { app = payload.app or "settings", title = payload.title or "FrameZero", content = text, body = text })
+            return true
+        end
+        return false
+    end, false)
+end
+
+function framezero.Tablet.Dispatch(data)
+    if type(data) ~= "table" then return false, nil end
+    local resName = framezero.Tablet.ActiveResource()
+    if resName then
+        local backend = tabletBackends[resName]
+        if backend and backend.dispatch then
+            local id = backend.dispatch(toTabletDispatchPayload(data))
+            if id and id ~= false then return true, resName, id end
+        end
+    end
+    -- Se nenhum tablet estiver dedicado e o framezero_phone estiver em modo lb-tablet compat (ou lb-tablet estiver como provide):
+    if framezero.IsStarted("lb-tablet") and exports["lb-tablet"] and exports["lb-tablet"].AddDispatch then
+        local id = safe(function()
+            return exports["lb-tablet"]:AddDispatch(toTabletDispatchPayload(data))
+        end, nil)
+        if id and id ~= false then return true, "lb-tablet", id end
+    end
+    return false, nil, nil
 end
 
 framezero.Tablet.Register("framezero_tablet", {
@@ -222,28 +280,43 @@ framezero.Tablet.Register("framezero_tablet", {
     detect = function() return framezero.IsStarted("framezero_tablet") end,
     notify = function(src, data)
         return safe(function()
-            exports["framezero_tablet"]:showNotification(src, {
-                appId = data.app or "settings",
-                title = data.title or "FrameZero",
-                body = data.message or "",
-            })
-            return true
+            local text = tabletText(data)
+            return exports["framezero_tablet"]:SendNotification(src, {
+                app     = data.app or data.appId or "settings",
+                title   = data.title or "FrameZero",
+                content = text,
+                body    = text,
+            }) ~= false
         end, false)
+    end,
+    dispatch = function(payload)
+        return safe(function()
+            return exports["framezero_tablet"]:AddDispatch(payload)
+        end, nil)
     end,
 })
 
 framezero.Tablet.Register("lb-tablet", {
     priority = 30,
-    detect = function() return framezero.IsStarted("lb-tablet") end,
+    detect = function() return framezero.IsRealStarted("lb-tablet", { "framezero_tablet", "framezero_phone" }) end,
     notify = function(src, data)
         return safe(function()
+            local text = tabletText(data)
             exports["lb-tablet"]:SendNotification(src, {
-                app = data.app or "settings",
-                title = data.title or "FrameZero",
-                content = data.message or "",
+                app     = data.app or data.appId or "settings",
+                title   = data.title or "FrameZero",
+                content = text,
             })
             return true
         end, false)
+    end,
+    dispatch = function(payload)
+        return safe(function()
+            if exports["lb-tablet"].AddDispatch then
+                return exports["lb-tablet"]:AddDispatch(payload)
+            end
+            return nil
+        end, nil)
     end,
 })
 
@@ -251,7 +324,11 @@ framezero.Tablet.Register("lb-tablet", {
 framezero.Smartwatch = framezero.Smartwatch or {}
 
 function framezero.Smartwatch.ActiveResource()
-    if Config.Smartwatch == "none" then return nil end
+    local setting = Config.Smartwatch
+    if setting == "none" then return nil end
+    if setting and setting ~= "auto" then
+        return framezero.IsStarted(setting) and setting or nil
+    end
     if framezero.IsStarted("framezero_smartwatch") then return "framezero_smartwatch" end
     return nil
 end
@@ -261,7 +338,7 @@ function framezero.Smartwatch.Notify(src, data)
     if not resName then return false end
     src = tonumber(src) or src
     local title = tostring(type(data) == "table" and (data.title or "FrameWatch") or "FrameWatch")
-    local message = tostring(type(data) == "table" and (data.message or data.content or data.body or "") or (data or ""))
+    local message = tabletText(data)
     local silent = type(data) == "table" and data.silent == true or false
     return safe(function()
         exports[resName]:SendWatchAlert(src, title, message, silent)
@@ -278,4 +355,15 @@ function framezero.Smartwatch.GetVitals(src)
         end
         return nil
     end, nil)
+end
+
+function framezero.Smartwatch.UseItem(src, item)
+    local resName = framezero.Smartwatch.ActiveResource()
+    if not resName or not src then return false end
+    return safe(function()
+        if exports[resName].UseInventoryItem then
+            return exports[resName]:UseInventoryItem(tonumber(src) or src, item or "smartwatch") ~= false
+        end
+        return false
+    end, false)
 end
