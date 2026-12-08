@@ -318,6 +318,30 @@ function API.RegisterPhoneAdapter(name, def)
     return framezero.PhoneApps.RegisterAdapter(name, def)
 end
 
+-- Smartwatch companion (framezero_smartwatch)
+function API.NotifySmartwatch(title, message, silent)
+    if not framezero.IsStarted("framezero_smartwatch") then return false end
+    exports["framezero_smartwatch"]:SendWatchAlert(title or "FrameWatch", message or "", silent == true)
+    return true
+end
+
+function API.OpenSmartwatch()
+    if not framezero.IsStarted("framezero_smartwatch") then return false end
+    exports["framezero_smartwatch"]:OpenWatch()
+    return true
+end
+
+function API.CloseSmartwatch()
+    if not framezero.IsStarted("framezero_smartwatch") then return false end
+    exports["framezero_smartwatch"]:CloseWatch()
+    return true
+end
+
+function API.GetSmartwatchVitals()
+    if not framezero.IsStarted("framezero_smartwatch") then return nil end
+    return exports["framezero_smartwatch"]:GetVitals()
+end
+
 -- Publicação
 local Public = {}
 for name, fn in pairs(API) do
