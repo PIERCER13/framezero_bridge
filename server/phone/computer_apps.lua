@@ -1,4 +1,4 @@
--- Registro centralizado de apps customizados para sd-computers (server-side).
+-- Registro centralizado de apps customizados para framezero_computer (server-side).
 -- Uso via import.lua:
 --   framezero.IsComputerStarted()
 --   framezero.RegisterComputerApp(spec)
@@ -8,14 +8,32 @@
 framezero.ComputerApps = framezero.ComputerApps or {}
 
 local ComputerApps = framezero.ComputerApps
-local COMPUTER_RESOURCES = { "framezero_computer", "sd-computers" }
+local registeredByResource = {}
+local extraBackends = {}
+
+function ComputerApps.RegisterBackend(resName)
+    if type(resName) ~= "string" or resName == "" then return end
+    for _, existing in ipairs(extraBackends) do
+        if existing == resName then return end
+    end
+    extraBackends[#extraBackends + 1] = resName
+end
+
+local function isSupportedComputerResource(res)
+    if res == "framezero_computer" then return true end
+    for _, extra in ipairs(extraBackends) do
+        if res == extra then return true end
+    end
+    return false
+end
+
 local function activeComputerResource()
-    for _, res in ipairs(COMPUTER_RESOURCES) do
-        if GetResourceState(res) == "started" then return res end
+    if GetResourceState("framezero_computer") == "started" then return "framezero_computer" end
+    for _, extra in ipairs(extraBackends) do
+        if GetResourceState(extra) == "started" then return extra end
     end
     return nil
 end
-local registeredByResource = {}
 local RESERVED_IDS = { hack = true, mines = true, solitaire = true, snake = true, system = true, any = true }
 
 local function trimLeadingSlash(path)
@@ -77,7 +95,7 @@ end
 function ComputerApps.Register(spec)
     if type(spec) ~= "table" then return false, "invalid spec" end
     local targetRes = activeComputerResource()
-    if not targetRes then return false, "framezero_computer / sd-computers not started" end
+    if not targetRes then return false, "no supported computer resource started" end
 
     local appResource = spec.resource or GetInvokingResource() or GetCurrentResourceName()
     local def, buildErr = buildDef(appResource, spec)
@@ -124,7 +142,7 @@ function ComputerApps.SendMessage(target, appId, action, data)
 end
 
 AddEventHandler("onResourceStart", function(startedRes)
-    if startedRes ~= "framezero_computer" and startedRes ~= "sd-computers" then return end
+    if not isSupportedComputerResource(startedRes) then return end
     SetTimeout(1200, function()
         local targetRes = activeComputerResource()
         if not targetRes then return end
