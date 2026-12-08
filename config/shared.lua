@@ -26,9 +26,12 @@ Config.Anticheat = "auto"       -- auto · feloxac · fiveguard · none (evita f
 
 -- Celular (e-mail, SMS, notificação) / Phone (email, SMS, notification)
 -- "auto" detecta o que está rodando; "none" desliga / "auto" auto-detects; "none" disables
--- Suportados / Supported: framezero_phone · lb-phone · apex_phone · suty-phone · 17mov_Phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone · gfx-phone · sky_phone · oph3z-phone
+-- Suportados / Supported: framezero_phone · lb-phone · apex_phone · suty-phone · 17mov_Phone · ak47_phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone · gfx-phone · sky_phone · af_phone · oph3z-phone · sd-phone
+-- Tablets e Computadores detectados automaticamente / Tablets & Computers auto-detected:
+--   Tablets: framezero_tablet · lb-tablet · sd-tablet | Computers: framezero_computer · sd-computers
 Config.Phone       = "auto"
 Config.PhoneSender = "FrameZero" -- Remetente padrão / Default sender for emails/SMS
+Config.Smartwatch  = "auto"      -- auto · framezero_smartwatch · none
 
 -- Auditoria e Webhooks (Discord, Loki/Grafana) / Audit & Webhooks
 Config.Logger = {
