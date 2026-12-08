@@ -1,5 +1,4 @@
 -- Logger avançado com suporte a Discord Webhook (com buffer/batching anti-rate limit),
--- Loki e Grafana.
 
 framezero = framezero or {}
 framezero.Logger = {}
