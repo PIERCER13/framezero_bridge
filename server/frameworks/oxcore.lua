@@ -43,6 +43,42 @@ framezero.RegisterAdapter("framework", "oxcore", {
         return p ~= nil and p.getGroup(permission) ~= nil
     end,
 
+    getJob = function(src)
+        local p = player(src)
+        if not p then return nil end
+        local name, grade
+        if p.getGroupByType then
+            name, grade = p.getGroupByType("job")
+        end
+        if not name and p.get then
+            name = p.get("activeGroup")
+            if name then grade = p.getGroup and p.getGroup(name) or 0 end
+        end
+        if not name or name == "" then return nil end
+        local gData = p.getGroupInfo and p.getGroupInfo(name) or nil
+        return {
+            name = name,
+            label = (type(gData) == "table" and gData.label) or name,
+            grade = tonumber(grade) or 0,
+            gradeLabel = type(gData) == "table" and gData.grades and gData.grades[grade] or nil,
+            onDuty = p.get and p.get("inService") ~= false or true,
+        }
+    end,
+
+    getGang = function(src)
+        local p = player(src)
+        if not p or not p.getGroupByType then return nil end
+        local name, grade = p.getGroupByType("gang")
+        if not name or name == "" then return nil end
+        local gData = p.getGroupInfo and p.getGroupInfo(name) or nil
+        return {
+            name = name,
+            label = (type(gData) == "table" and gData.label) or name,
+            grade = tonumber(grade) or 0,
+            gradeLabel = type(gData) == "table" and gData.grades and gData.grades[grade] or nil,
+        }
+    end,
+
     -- Dinheiro em carteira = item "money" do ox_inventory
     getMoney = function(src, acc)
         if acc == "cash" then return exports.ox_inventory:GetItemCount(src, "money") or 0 end
