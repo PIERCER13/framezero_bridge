@@ -24,7 +24,7 @@ function framezero.Client.Notify(kind, message, duration)
         exports.ox_lib:notify({ description = message, type = kind == "info" and "inform" or kind, duration = duration })
     elseif info.framework == "esx" then
         TriggerEvent("esx:showNotification", message, kind == "warning" and "info" or kind, duration)
-    elseif info.framework == "qbcore" or info.framework == "qbox" then
+    elseif info.framework == "qbcore" or info.framework == "qbox" or info.framework == "aicore" then
         TriggerEvent("QBCore:Notify", message, kind == "info" and "primary" or kind, duration)
     elseif info.notify == "okokNotify" then
         exports.okokNotify:Alert("", message, duration, kind)
@@ -57,6 +57,8 @@ end
 
 AddEventHandler("esx:playerLoaded", playerLoaded)
 AddEventHandler("QBCore:Client:OnPlayerLoaded", playerLoaded)
+AddEventHandler("ox:playerLoaded", playerLoaded)
+AddEventHandler("ND:characterLoaded", playerLoaded)
 AddEventHandler("playerSpawned", playerLoaded)       -- vRP · Creative · standalone
 
 -- Bridge reiniciada com o jogador já dentro do servidor
