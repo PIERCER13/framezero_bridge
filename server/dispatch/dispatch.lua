@@ -46,8 +46,13 @@ end)
 
 function framezero.Dispatch.Send(data)
     if type(data) ~= "table" then return false end
-    if framezero.IsStarted("lb-tablet") and exports["lb-tablet"].AddDispatch then
-        pcall(function()
+    if Config.Dispatch == "none" then return false end
+
+    local handled, tabletRes = false, nil
+    if framezero.Tablet and framezero.Tablet.Dispatch then
+        handled, tabletRes = framezero.Tablet.Dispatch(data)
+    elseif framezero.IsStarted("lb-tablet") and exports["lb-tablet"].AddDispatch then
+        local ok = pcall(function()
             exports["lb-tablet"]:AddDispatch({
                 priority = data.priority or "medium",
                 code = data.code or "10-90",
@@ -58,7 +63,14 @@ function framezero.Dispatch.Send(data)
                 job = (type(data.jobs) == "table" and data.jobs[1]) or "police",
             })
         end)
+        handled, tabletRes = ok, ok and "lb-tablet" or nil
     end
+
+    -- framezero_tablet:AddDispatch já envia notificação + blip via client alert; não duplicar no fallback
+    if handled and (tabletRes == "framezero_tablet" or Config.Dispatch == "lb-tablet" or Config.Dispatch == "framezero_tablet") then
+        return true
+    end
+
     notifyPolice(data)
     return true
 end
