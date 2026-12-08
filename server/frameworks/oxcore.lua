@@ -106,6 +106,10 @@ framezero.RegisterAdapter("framework", "oxcore", {
     end,
 
     notify = function(src, kind, message, duration)
-        TriggerClientEvent("ox_lib:notify", src, { description = message, type = kind == "info" and "inform" or kind, duration = duration })
+        if framezero.IsStarted("ox_lib") then
+            TriggerClientEvent("ox_lib:notify", src, { description = message, type = kind == "info" and "inform" or kind, duration = duration })
+            return
+        end
+        TriggerClientEvent("framezero_bridge:client:notify", src, kind, message, duration)
     end,
 })
