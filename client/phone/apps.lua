@@ -402,6 +402,40 @@ local function registerOph3z(targetRes, appResource, spec)
     return false, res
 end
 
+local function registerApex(targetRes, appResource, spec)
+    local ok, added = pcall(function()
+        return exports[targetRes]:RegisterApp({
+            id          = spec.id,
+            name        = spec.name,
+            description = spec.description or spec.name,
+            icon        = resolveIconUrl(appResource, spec),
+            url         = resolveNuiUrl(appResource, spec),
+            defaultApp  = spec.defaultApp ~= false,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, added
+end
+
+local function register17Mov(targetRes, appResource, spec)
+    local ok, added = pcall(function()
+        local e = exports[targetRes]
+        if e.AddCustomApp then
+            return e:AddCustomApp({
+                id          = spec.id,
+                name        = spec.name,
+                description = spec.description or spec.name,
+                icon        = resolveIconUrl(appResource, spec),
+                ui          = resolveNuiUrl(appResource, spec),
+                defaultApp  = spec.defaultApp ~= false,
+            })
+        end
+        return false
+    end)
+    if ok and added ~= false then return true end
+    return false, added
+end
+
 local function removeById(fnName)
     return function(targetRes, appId)
         pcall(function() exports[targetRes][fnName](exports[targetRes], appId) end)
@@ -482,6 +516,13 @@ local BUILTIN_ADAPTERS = {
         end,
     },
     { name = "oph3z-phone", resources = { "oph3z-phone" }, register = registerOph3z, unregister = function() end },
+    {
+        name = "apex_phone", resources = { "apex_phone" }, register = registerApex, unregister = removeById("UnregisterApp"),
+        notify = function(targetRes, appId, title, text)
+            exports[targetRes]:SendNotification(appId, title, text)
+        end,
+    },
+    { name = "17mov_Phone", resources = { "17mov_Phone" }, register = register17Mov, unregister = removeById("RemoveCustomApp") },
 }
 
 -- Spec do app + ajustes específicos de um celular (spec.overrides["lb-phone"] = { size = 6000 }).
