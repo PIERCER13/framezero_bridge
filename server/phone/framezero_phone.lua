@@ -4,42 +4,32 @@ local function safe(fn, fb)
     return fb
 end
 
-local function phoneRes()
-    if framezero.IsStarted("framezero_phone") then return "framezero_phone" end
-    if framezero.IsStarted("sd-phone") then return "sd-phone" end
-    return nil
-end
+local fz = function() return exports["framezero_phone"] end
 
 framezero.RegisterAdapter("phone", "framezero_phone", {
     priority = 40,
-    detect = function() return phoneRes() ~= nil end,
+    detect = function() return framezero.IsStarted("framezero_phone") end,
     init = function() return true end,
 
     getNumber = function(src)
-        local res = phoneRes()
-        if not res then return nil end
-        return safe(function() return exports[res]:getPhoneNumber(src) end, nil)
+        return safe(function() return fz():getPhoneNumber(src) end, nil)
     end,
 
     isInCall = function(src)
-        local res = phoneRes()
-        if not res then return false end
-        return safe(function() return exports[res]:isInCall(src) == true end, false)
+        return safe(function() return fz():isInCall(src) == true end, false)
     end,
 
     sendMail = function(number, data)
-        local res = phoneRes()
-        if not res then return false end
         return safe(function()
             local target = tostring(number or "")
             if target == "" then return false end
             if not target:find("@", 1, true) then
-                local cid = exports[res]:getIdentifierByNumber(target)
-                local emails = cid and exports[res]:getMailAddresses(cid) or nil
+                local cid = fz():getIdentifierByNumber(target)
+                local emails = cid and fz():getMailAddresses(cid) or nil
                 if type(emails) ~= "table" or #emails == 0 then return false end
                 target = emails
             end
-            local result = exports[res]:sendMail({
+            local result = fz():sendMail({
                 to = target,
                 subject = data.subject or "FrameZero",
                 body = data.message or "",
@@ -50,25 +40,21 @@ framezero.RegisterAdapter("phone", "framezero_phone", {
     end,
 
     sendMessage = function(number, message, sender, src)
-        local res = phoneRes()
-        if not res then return false end
         return safe(function()
             local targetNum = number
             if (not targetNum or targetNum == "") and src then
-                targetNum = exports[res]:getPhoneNumber(src)
+                targetNum = fz():getPhoneNumber(src)
             end
             if not targetNum or targetNum == "" then return false end
             local fromLabel = tostring(sender or "FrameZero")
-            return exports[res]:sendSystemMessage("0800", fromLabel, tostring(targetNum), tostring(message or "")) == true
+            return fz():sendSystemMessage("0800", fromLabel, tostring(targetNum), tostring(message or "")) == true
         end, false)
     end,
 
     notify = function(src, data)
-        local res = phoneRes()
-        if not res then return false end
         return safe(function()
             local title = data.title and data.title ~= "" and data.title or (data.app or "FrameZero")
-            return exports[res]:notify(src, {
+            return fz():notify(src, {
                 app = data.app or "FrameZero",
                 title = title,
                 body = data.content or "",
