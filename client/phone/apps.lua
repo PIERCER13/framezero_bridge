@@ -1,10 +1,10 @@
 -- Registro centralizado de apps customizados nos celulares/tablets do FiveM.
 --
--- Celulares já configurados: lb-phone · lb-tablet · sd-phone · sd-tablet · smartphone (Jester)
+-- Celulares já configurados: framezero_phone · framezero_tablet · lb-phone · lb-tablet · smartphone (Jester)
 --                            yseries · gksphone · qs-smartphone / qs-smartphone-pro
---                            gfx-phone · suty-phone · sky_phone · oph3z-phone (portados da documentação, não testados)
--- Sem API de app custom no lado do cliente (então fora): sd-computers, Pulse (resource phone), aw_phone (registram
--- só no servidor), piotreq_phone, JPR, CodeM mPhone, Apex, OXLYN (sem documentação pública) → use RegisterPhoneAdapter.
+--                            gfx-phone · suty-phone · sky_phone · oph3z-phone · sd-phone · sd-tablet
+-- Sem API de app custom no lado do cliente: sd-computers, Pulse (resource phone), aw_phone (registram só no servidor;
+-- para computadores use RegisterComputerApp no servidor), piotreq_phone, JPR, CodeM mPhone, Apex, OXLYN → use RegisterPhoneAdapter.
 -- Qualquer outro celular entra por framezero.RegisterPhoneAdapter (ver custom/client.lua).
 --
 -- Uso via import.lua:
@@ -285,7 +285,7 @@ local function unregisterQuasar(targetRes, appId)
     end)
 end
 
-local function registerSdPhone(targetRes, appResource, spec)
+local function registerFzPhone(targetRes, appResource, spec)
     local payload = {
         identifier  = spec.id,
         name        = spec.name,
@@ -318,7 +318,7 @@ local function registerSdPhone(targetRes, appResource, spec)
     return false, (ok and err or added)
 end
 
-local function unregisterSdPhone(targetRes, appId)
+local function unregisterFzPhone(targetRes, appId)
     pcall(function()
         exports[targetRes]:removeCustomApp(appId)
     end)
@@ -463,11 +463,11 @@ local function lbSendMessage(targetRes, appId, payload)
     exports[targetRes]:SendCustomAppMessage(appId, payload)
 end
 
-local function sdSendMessage(targetRes, appId, payload)
+local function fzSendMessage(targetRes, appId, payload)
     exports[targetRes]:sendCustomAppMessage(appId, payload)
 end
 
-local function sdNotify(targetRes, appId, title, text)
+local function fzPhoneNotify(targetRes, appId, title, text)
     exports[targetRes]:showNotification({ title = title, body = text, appId = appId })
 end
 
@@ -479,8 +479,8 @@ end
 local BUILTIN_ADAPTERS = {
     { name = "lb-phone",  resources = { "lb-phone" },  register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
     { name = "lb-tablet", resources = { "lb-tablet" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
-    { name = "sd-phone",  resources = { "framezero_phone", "sd-phone" },  register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage, notify = sdNotify },
-    { name = "sd-tablet", resources = { "framezero_tablet", "sd-tablet" }, register = registerSdPhone,  unregister = unregisterSdPhone,  sendMessage = sdSendMessage },
+    { name = "framezero_phone", resources = { "framezero_phone" },  register = registerFzPhone,  unregister = unregisterFzPhone,  sendMessage = fzSendMessage, notify = fzPhoneNotify },
+    { name = "framezero_tablet", resources = { "framezero_tablet" }, register = registerFzPhone,  unregister = unregisterFzPhone,  sendMessage = fzSendMessage },
     {
         name       = "smartphone", -- Jester
         resources  = { "smartphone" },
@@ -509,10 +509,25 @@ local BUILTIN_ADAPTERS = {
         end,
     },
     {
-        name = "sky-phone", resources = { "sky_phone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
+        name = "sky-phone", resources = { "sky_phone", "af_phone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
         sendMessage = function(targetRes, appId, payload) exports[targetRes]:SendCustomAppMessage(tostring(appId):lower(), payload) end,
         notify = function(targetRes, appId, title, text)
             exports[targetRes]:SendCustomAppNotification(tostring(appId):lower(), { title = title, text = text })
+        end,
+    },
+    {
+        name = "af_phone", resources = { "af_phone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
+        sendMessage = function(targetRes, appId, payload) exports[targetRes]:SendCustomAppMessage(tostring(appId):lower(), payload) end,
+        notify = function(targetRes, appId, title, text)
+            exports[targetRes]:SendCustomAppNotification(tostring(appId):lower(), { title = title, text = text })
+        end,
+    },
+    {
+        name = "ak47_phone", resources = { "ak47_phone" },
+        register = function() return false, "ak47_phone requires built-in apps" end,
+        unregister = function() end,
+        notify = function(_, appId, title, text)
+            TriggerEvent("ak47_phone:client:notification", { app_id = appId or "settings", title = title, body = text })
         end,
     },
     { name = "oph3z-phone", resources = { "oph3z-phone" }, register = registerOph3z, unregister = function() end },
@@ -670,6 +685,8 @@ local function registerWithRetry(adapterName, appResource, spec)
     return ok, err
 end
 
+local registeredToggleEvents = {}
+
 function PhoneApps.RegisterAdapter(name, def)
     if type(name) ~= "string" or name == "" or name == "auto" then
         return false, "invalid adapter name"
@@ -686,6 +703,19 @@ function PhoneApps.RegisterAdapter(name, def)
         ADAPTER_ORDER[#ADAPTER_ORDER + 1] = name
     end
     ADAPTERS[name] = copy
+
+    if type(copy.toggleEvent) == "string" and copy.toggleEvent ~= "" then
+        local evKey = copy.toggleEvent .. "::" .. name
+        if not registeredToggleEvents[evKey] then
+            registeredToggleEvents[evKey] = true
+            AddEventHandler(copy.toggleEvent, function(isOpen)
+                local appId = activeAppsByAdapter[name]
+                if appId then
+                    sendLifecycleToAdapter(name, appId, isOpen and "open" or "close")
+                end
+            end)
+        end
+    end
 
     -- Apps registrados com "auto" antes do celular ser cadastrado entram agora.
     if resolveStartedResource(name) then
@@ -805,11 +835,14 @@ function PhoneApps.SetOpen(isOpen)
     local open = isOpen == true
     local handled = false
     for _, name in ipairs(ADAPTER_ORDER) do
+        local def = ADAPTERS[name]
         local targetRes = resolveStartedResource(name)
         if targetRes then
-            if name == "lb-phone" or name == "lb-tablet" or name == "yseries" then
+            if def and type(def.setOpen) == "function" then
+                if pcall(def.setOpen, targetRes, open) then handled = true end
+            elseif name == "lb-phone" or name == "lb-tablet" or name == "yseries" then
                 if pcall(function() exports[targetRes]:ToggleOpen(open, false) end) then handled = true end
-            elseif name == "sd-phone" or name == "sd-tablet" then
+            elseif name == "framezero_phone" or name == "framezero_tablet" then
                 if pcall(function() exports[targetRes]:toggleOpen(open) end) then handled = true end
             end
         end
@@ -843,10 +876,8 @@ end)
 for _, entry in ipairs({
     { event = "lb-phone:phoneToggled",   adapter = "lb-phone" },
     { event = "lb-tablet:tabletToggled", adapter = "lb-tablet" },
-    { event = "sd-phone:phoneToggled",   adapter = "sd-phone" },
-    { event = "framezero_phone:phoneToggled", adapter = "sd-phone" },
-    { event = "sd-tablet:tabletToggled", adapter = "sd-tablet" },
-    { event = "framezero_tablet:tabletToggled", adapter = "sd-tablet" },
+    { event = "framezero_phone:phoneToggled", adapter = "framezero_phone" },
+    { event = "framezero_tablet:tabletToggled", adapter = "framezero_tablet" },
 }) do
     AddEventHandler(entry.event, function(isOpen)
         local appId = activeAppsByAdapter[entry.adapter]
