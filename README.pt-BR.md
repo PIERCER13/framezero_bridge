@@ -118,9 +118,9 @@ end)
 > `kind`: `success` · `error` · `warning` · `info` (também aceita `sucesso`/`erro`/`aviso`...).
 
 ### Celular 📱
-`GetPhoneNumber(src)` · `SendMail(target, { subject, message, sender })` ·
-`SendMessage(target, message, sender)` (SMS) · `PhoneNotify(src, { app, title, content })`
-> `target` = source **ou** número. Suporta `framezero_phone`, `lb-phone`, `qb-phone`, `smartphone`, `qs-smartphone`, `gksphone`, `npwd`, `yseries`, `roadphone`, `okokPhone`, `high-phone`, `sd-phone`.
+`GetPhoneNumber(src)` · `GetSourceByPhoneNumber(number)` · `IsInCall(src)` · `SendMail(target, { subject, message, sender })` ·
+`SendMessage(target, message, sender)` (SMS) · `SendPhoneLocation(target, x, y, opts)` · `PhoneNotify(src, { app, title, content })` · `EmergencyPhoneAlert(src, { title, content })`
+> `target` = source **ou** número. Suporta `framezero_phone`, `lb-phone`, `sd-phone`, `qb-phone`, `smartphone`, `qs-smartphone`, `gksphone`, `npwd`, `yseries`, `roadphone`, `okokPhone`, `high-phone`, `ak47_phone`, `apex_phone`, entre outros.
 
 ### Apps de Celular (client) 📲
 Registre o seu app em todos os celulares do servidor com uma chamada:
@@ -132,14 +132,24 @@ framezero.RegisterPhoneApp("auto", {
 })
 ```
 * `RegisterPhoneApp(celular, spec)` — `"auto"` registra em todos os celulares iniciados; um nome (ex.: `"lb-phone"`) registra só nele. Se o celular iniciar ou reiniciar depois, o app é registrado de novo sozinho. `spec.overrides = { ["lb-phone"] = { size = 6000 } }` muda o spec só para um celular. `spec.onRegistered(celular, resourceDoCelular)` roda a cada registro bem-sucedido (também quando o celular reinicia).
-* `UnregisterPhoneApp(celular, appId)` · `SendPhoneAppMessage(appId, payload)` · `PhoneAppNotify(appId, título, texto)` (banner de notificação, retorna `true` se algum celular mostrou) · `IsPhoneStarted(celular)` · `GetStartedPhones()`
+* `UnregisterPhoneApp(celular, appId)` · `SendPhoneAppMessage(appId, payload)` · `PhoneAppNotify(appId, título, texto)` (banner de notificação, retorna `true` se algum celular mostrou) · `SetPhoneOpen(bool)` · `OpenPhone()` · `ClosePhone()` · `IsPhoneOpen()` · `OpenPhoneApp(appId, link)` · `GetActivePhone()` · `IsPhoneStarted(celular)` · `GetStartedPhones()`
 * `RegisterPhoneAdapter(nome, def)` — ensina ao bridge um celular que ele não conhece. Exemplo em `custom/client.lua` (nunca é substituído pelas atualizações); todo app que usa `"auto"` passa a aparecer nele, sem mexer em nada.
-> Já vêm prontos: `framezero_phone` · `framezero_tablet` · `lb-phone` · `lb-tablet` · `smartphone` (Jester) · `yseries` / `yflip-phone` · `gksphone` · `qs-smartphone` / `qs-smartphone-pro` · `sd-phone` · `sd-tablet`.
-> Portados da documentação oficial, **sem teste em servidor**: `gfx-phone` · `suty-phone` · `sky_phone` · `oph3z-phone` (este sem canal de mensagem/notificação). Sem registro pelo cliente: sd-computers, Pulse, aw_phone (registram só no servidor; para `sd-computers` e `framezero_computer` use `RegisterComputerApp` no servidor), piotreq_phone, JPResources, CodeM mPhone, Apex, OXLYN (sem documentação pública) — adicione adaptadores de cliente com `RegisterPhoneAdapter` no `custom/client.lua`.
+> Já vêm prontos: **FrameZero** (`framezero_phone`, `framezero_tablet`) · **LB** (`lb-phone`, `lb-tablet`) · **SD / Samuels Development** (`sd-phone`, `sd-tablet`) · `smartphone` (Jester) · `yseries` / `yflip-phone` · `gksphone` · `qs-smartphone` / `qs-smartphone-pro`.
+> Portados da documentação oficial, **sem teste em servidor**: `gfx-phone` · `suty-phone` · `sky_phone` · `oph3z-phone` (este sem canal de mensagem/notificação). Sem registro pelo cliente: `sd-computers` (Samuels Development), Pulse, aw_phone (registram só no servidor; para `sd-computers` e `framezero_computer` use `RegisterComputerApp` no servidor), piotreq_phone, JPResources, CodeM mPhone, Apex, OXLYN (sem documentação pública) — adicione adaptadores de cliente com `RegisterPhoneAdapter` no `custom/client.lua`.
 
-### Computadores & Tablets (server) 💻
-* `IsComputerStarted()` · `RegisterComputerApp(spec)` · `UnregisterComputerApp(appId)` · `SendComputerAppMessage(target, appId, action, data)` — Registro server-side de apps desktop (`framezero_computer`, `sd-computers`).
-* `NotifyTablet(src, { app, title, message })` · `GetActiveTablet()` — Notificação direta em tablets ativos (`framezero_tablet`, `lb-tablet`, `sd-tablet`).
+### Computadores, Tablets, Smartwatch & AirPods 💻⌚🎧
+* **Computadores (`framezero_computer` · `sd-computers`):**
+  * **Server:** `GetActiveComputer()` · `IsComputerStarted()` · `RegisterComputerApp(spec)` · `UnregisterComputerApp(appId)` · `SendComputerAppMessage(target, appId, action, data)` · `NotifyComputerApp(target, appId, { title, body, data })` · `SetComputerAppBadge(target, appId, count)` · `OpenComputerApp(src, appId, props)` · `CloseComputerApp(src, appId)` · `OpenComputer(src, id, opts)` · `CloseComputer(target, message)` · `GetComputerSession(src)` · `GetComputers()` · `SendComputerMail(mailData)`
+  * **Client:** `GetActiveComputer()` · `IsComputerStarted()` · `IsComputerOpen()` · `OpenComputer(id)` · `CloseComputer()` · `SendComputerAppMessage(appId, action, data)` · `IsComputerAppOpen(appId)`
+* **Tablets (`framezero_tablet` · `lb-tablet` · `sd-tablet`):**
+  * **Server:** `GetActiveTablet()` · `NotifyTablet(src, { app, title, message })` · `AddTabletDispatch(data)`
+  * **Client:** `GetActiveTablet()` · `IsTabletOpen()` · `OpenTablet()` · `CloseTablet()` · `OpenTabletApp(appId, link)`
+* **Smartwatch (`framezero_smartwatch`):**
+  * **Server:** `GetActiveSmartwatch()` · `NotifySmartwatch(src, { title, message, silent })` · `GetSmartwatchVitals(src)` · `UseSmartwatch(src, item)`
+  * **Client:** `GetActiveSmartwatch()` · `NotifySmartwatch(title, message, silent)` · `OpenSmartwatch()` · `CloseSmartwatch()` · `IsSmartwatchOpen()` · `GetSmartwatchVitals()`
+* **AirPods (`framezero_airpods`):**
+  * **Server:** `GetActiveAirpods()` · `IsWearingAirpods(src)` · `GetAirpodsState(src)` · `SetAirpodsState(src, modelKind, equipped)` · `UseAirpods(src, kind)`
+  * **Client:** `GetActiveAirpods()` · `IsWearingAirpods()` · `GetAirpodsKind()` · `GetAirpodsState()` · `OpenAirpodsUI()` · `CloseAirpodsUI()` · `ToggleAirpods(modelKind, forceEquipped)` · `SetAirpodsNoiseControl(mode)`
 
 
 ### Alerta Policial (Dispatch) & Trancas (Doorlock) 🚨
@@ -235,8 +245,9 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 | **Target** | ox_target · qb-target · custom · none |
 | **Progresso** | ox_lib · framezero |
 | **Anticheat** | FeloxAC · FiveGuard (com Safe Events, VerifyToken e bypass temporário) · none |
-| **Celular & Tablet** | framezero_phone · framezero_tablet · lb-phone · lb-tablet · qb-phone · smartphone (jesters-lab) · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone · sd-phone · sd-tablet |
-| **Computador** | framezero_computer · sd-computers (registro de apps no servidor) |
+| **Celular & Tablet** | framezero_phone · framezero_tablet · lb-phone · lb-tablet · sd-phone · sd-tablet · qb-phone · smartphone (jesters-lab) · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone |
+| **Computador** | framezero_computer · sd-computers (apps desktop no servidor e controles no cliente) |
+| **Wearables & Áudio** | framezero_smartwatch · framezero_airpods |
 | **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · framework fallback |
 | **Doorlock** | ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator |
 | **Minigames** | ps-ui · bl_ui (9 jogos) · rm_minigames (12 jogos) · glitch-minigames (8 jogos) · ox-skillcheck · memorygame · sn-hacking · ran · howdy |
@@ -258,8 +269,12 @@ Config.Target    = "auto"
 Config.Progress  = "auto"
 Config.Dispatch  = "auto"
 Config.Doorlock  = "auto"
-Config.Phone     = "auto"
+Config.Phone       = "auto"
 Config.PhoneSender = "FrameZero"
+Config.Tablet      = "auto"
+Config.Computer    = "auto"
+Config.Smartwatch  = "auto"
+Config.Airpods     = "auto"
 
 -- Logs e Webhooks
 Config.Logger = {
