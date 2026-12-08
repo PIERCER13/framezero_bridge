@@ -20,18 +20,20 @@ Config.Vehicles  = "auto"       -- auto · framework · framezero_garage · nati
 Config.Notify    = "auto"       -- auto · framework · ox_lib · okokNotify · mythic_notify
 Config.Target    = "auto"       -- auto · ox_target · qb-target · qtarget · custom (em custom/client.lua) · none
 Config.Progress  = "auto"       -- auto · ox_lib · framezero
-Config.Dispatch  = "auto"       -- auto · cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · style_chamados · lb-tablet · framework · none
+Config.Dispatch  = "auto"       -- auto · cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · style_chamados · lb-tablet · framezero_tablet · sd-tablet · framework · none
 Config.Doorlock  = "auto"       -- auto · ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator · none
 Config.Anticheat = "auto"       -- auto · feloxac · fiveguard · none (evita falsos positivos / avoids false positives)
 
--- Celular (e-mail, SMS, notificação) / Phone (email, SMS, notification)
+-- Ecossistema de Dispositivos (Celular, Tablet, Computador, Smartwatch, AirPods)
+-- Device Ecosystem (Phone, Tablet, Computer, Smartwatch, AirPods)
 -- "auto" detecta o que está rodando; "none" desliga / "auto" auto-detects; "none" disables
--- Suportados / Supported: framezero_phone · lb-phone · apex_phone · suty-phone · 17mov_Phone · ak47_phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone · gfx-phone · sky_phone · af_phone · oph3z-phone · sd-phone
--- Tablets e Computadores detectados automaticamente / Tablets & Computers auto-detected:
---   Tablets: framezero_tablet · lb-tablet · sd-tablet | Computers: framezero_computer · sd-computers
+-- Celulares / Phones: framezero_phone · lb-phone · sd-phone · apex_phone · suty-phone · 17mov_Phone · ak47_phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone · gfx-phone · sky_phone · af_phone · oph3z-phone
 Config.Phone       = "auto"
-Config.PhoneSender = "FrameZero" -- Remetente padrão / Default sender for emails/SMS
+Config.PhoneSender = "FrameZero" -- Remetente padrão para e-mail/SMS / Default sender for emails/SMS
+Config.Tablet      = "auto"      -- auto · framezero_tablet · lb-tablet · sd-tablet · none
+Config.Computer    = "auto"      -- auto · framezero_computer · sd-computers · none
 Config.Smartwatch  = "auto"      -- auto · framezero_smartwatch · none
+Config.Airpods     = "auto"      -- auto · framezero_airpods · none
 
 -- Auditoria e Webhooks (Discord, Loki/Grafana) / Audit & Webhooks
 Config.Logger = {
