@@ -90,7 +90,7 @@ framezero.RegisterAdapter("framework", "aicore", {
                 label = job.label or job.job or job.name,
                 grade = tonumber(job.grade) or 0,
                 gradeLabel = job.gradeName or job.gradeLabel,
-                onDuty = (dutyOk and duty ~= nil) or job.onduty == true,
+                onDuty = (dutyOk and duty ~= nil and duty == (job.job or job.name)) or job.onduty == true,
             }
         end
         local p = qbPlayer(src)
@@ -197,5 +197,63 @@ framezero.RegisterAdapter("framework", "aicore", {
 
     revive = function(src)
         TriggerClientEvent("hospital:client:Revive", src)
+    end,
+
+    -- Multi-job: todos os jobs do personagem (o atual primeiro)
+    getJobs = function(src)
+        local ok, jobs = pcall(function() return core():GetJobs(src) end)
+        if not ok or type(jobs) ~= "table" then return nil end
+        local current = framezero.SafeCall(function() return core():GetCurrentJob(src) end, nil)
+        local dutyJob = framezero.SafeCall(function() return core():GetDutyJob(src) end, nil)
+        local list = {}
+        for _, j in ipairs(jobs) do
+            local name = j.job or j.name
+            if name then
+                local entry = {
+                    name = name,
+                    label = j.label or name,
+                    grade = tonumber(j.grade) or 0,
+                    gradeLabel = j.gradeName or j.gradeLabel,
+                    onDuty = dutyJob == name,
+                }
+                if current and (current.job or current.name) == name then
+                    table.insert(list, 1, entry)
+                else
+                    list[#list + 1] = entry
+                end
+            end
+        end
+        return list
+    end,
+
+    onDutyCount = function(job)
+        local ok, n = pcall(function() return core():GetOnDutyCount(job) end)
+        return ok and tonumber(n) or nil
+    end,
+
+    -- Inventário em lote / salvar / limpar (o inventário ativo do ai-core responde)
+    canCarryItems = function(src, items)
+        local ok, res = pcall(function() return core():CanCarryItems(src, items) end)
+        if ok and res ~= nil then return res == true end
+        return nil
+    end,
+
+    saveInventory = function(src, cb)
+        core():SaveInventory(src, cb)
+    end,
+
+    setMaxWeight = function(src, grams)
+        local ok, res = pcall(function() return core():SetMaxWeight(src, grams) end)
+        return ok and res == true
+    end,
+
+    clearInventory = function(src)
+        local ok, res = pcall(function() return core():ClearInventory(src) end)
+        return ok and res == true
+    end,
+
+    setMetadata = function(src, slot, metadata)
+        local ok, res = pcall(function() return core():SetItemMetadata(src, slot, metadata) end)
+        return ok and res == true
     end,
 })
