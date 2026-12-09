@@ -23,6 +23,16 @@ local function isAllowedResource()
     return false
 end
 
+framezero.IsAllowedResource = isAllowedResource
+
+-- Alvo = source online OU id do personagem. Online sem personagem carregado => nil
+-- (nunca usa o número do source como id de personagem).
+local function resolveCharId(target)
+    if target == nil then return nil end
+    if isOnline(target) then return API.GetPlayerId(target) end
+    return tostring(target)
+end
+
 local function runCallbacks(list, label, ...)
     local dead
     for i = 1, #list do
@@ -106,6 +116,7 @@ function API.HasGang(src, gangName, minGrade)
 end
 
 function API.SetDuty(src, onDuty)
+    if not isAllowedResource() then return false end
     if not isOnline(src) then return false end
     local duty = onDuty == true
     local ps = Player(tonumber(src))
@@ -144,7 +155,14 @@ function API.SetDuty(src, onDuty)
     return false
 end
 
-local VRP_BOSS_PATTERNS = { "chefe", "diretor", "coronel", "comando", "general", "lider", "dono", "rh", "ministro", "juiz", "delegado", "supervisor", "gerente", "boss" }
+-- Chefia no vRP: só grupos listados em Config.Vrp.BossGroups (nome exato, sem adivinhar por pedaço do nome)
+local function vrpBossGroup(name)
+    local low = tostring(name or ""):lower()
+    for _, g in ipairs(Config.Vrp.BossGroups or {}) do
+        if tostring(g):lower() == low then return true end
+    end
+    return false
+end
 
 function API.IsBoss(src, jobName)
     if not isOnline(src) then return false end
@@ -173,11 +191,7 @@ function API.IsBoss(src, jobName)
         for _, perm in ipairs({ "boss.permissao", wantJob .. ".boss", "chefe.permissao", "lider.permissao", "admin.permissao" }) do
             if API.HasPermission(src, perm) then return true end
         end
-        local low = tostring(wantJob):lower()
-        for _, pat in ipairs(VRP_BOSS_PATTERNS) do
-            if low:find(pat, 1, true) then return true end
-        end
-        return false
+        return vrpBossGroup(wantJob)
     elseif fw == "oxcore" then
         local rows = framezero.DB.TableExists("ox_group_grades")
             and framezero.DB.Scalar("SELECT MAX(grade) FROM `ox_group_grades` WHERE `group` = ?", { wantJob })
@@ -241,11 +255,7 @@ function API.GetJobDefinition(jobName)
         return { name = jobName, label = gRow.label or jobName, grades = grades }
     elseif fw == "vrp" then
         local label = jobName
-        local isBossGrp = false
-        local low = jobName:lower()
-        for _, pat in ipairs(VRP_BOSS_PATTERNS) do
-            if low:find(pat, 1, true) then isBossGrp = true break end
-        end
+        local isBossGrp = vrpBossGroup(jobName)
         return { name = jobName, label = label, grades = { [1] = { name = label, isboss = isBossGrp } } }
     end
     return { name = jobName, label = jobName, grades = { [0] = { name = jobName, isboss = false } } }
@@ -385,6 +395,7 @@ function API.GetJobMembers(jobName)
 end
 
 function API.SetJob(target, jobName, grade)
+    if not isAllowedResource() then return false end
     if not target or type(jobName) ~= "string" or jobName == "" then return false end
     grade = tonumber(grade) or 0
     local src = isOnline(target) and tonumber(target) or API.GetSource(tostring(target))
@@ -443,6 +454,7 @@ function API.SetJob(target, jobName, grade)
 end
 
 function API.RemoveJob(target, jobName)
+    if not isAllowedResource() then return false end
     if not target then return false end
     local src = isOnline(target) and tonumber(target) or API.GetSource(tostring(target))
     local cid = src and API.GetPlayerId(src) or tostring(target)
@@ -464,6 +476,11 @@ function API.RemoveJob(target, jobName)
         if ok and p and p.setGroup then return p.setGroup(jobName, 0) ~= false end
     elseif fw == "aicore" and src and jobName then
         return exports["ai-core"]:RemoveJob(src, jobName) == true
+    end
+    -- ESX/QBCore têm um job só: não demite quem está em outro job
+    if jobName and src then
+        local cur = API.GetJob(src)
+        if not cur or cur.name ~= jobName then return false end
     end
     return API.SetJob(target, "unemployed", 0)
 end
@@ -801,9 +818,10 @@ end
 
 -- target: source online OU id do personagem. Retorna a placa ou false.
 function API.GiveVehicle(target, model, opts)
+    if not isAllowedResource() then return false end
     if type(model) ~= "string" or model == "" then return false end
     opts = opts or {}
-    local id = isOnline(target) and API.GetPlayerId(target) or (target and tostring(target))
+    local id = resolveCharId(target)
     if not id then return false end
     local plate = opts.plate or API.GeneratePlate()
     local ok, finalPlate = vehicles("giveVehicle", id, model, plate, opts)
@@ -815,7 +833,7 @@ function API.GiveVehicle(target, model, opts)
 end
 
 function API.HasVehicle(target, model)
-    local id = isOnline(target) and API.GetPlayerId(target) or (target and tostring(target))
+    local id = resolveCharId(target)
     if not id then return false end
     return vehicles("hasVehicle", id, model) == true
 end
@@ -932,7 +950,7 @@ API.NotifyServer = API.Notify
 -- Caixa de texto na tela do jogador. Retorna o texto ou nil (cancelou).
 function API.Prompt(src, title, placeholder)
     if not isOnline(src) then return nil end
-    local text = framezero.Callback.AwaitClient(tonumber(src), "prompt", nil, title, placeholder or "")
+    local text = framezero.Callback.AwaitClient(tonumber(src), "prompt", 120000, title, placeholder or "")
     text = type(text) == "string" and framezero.Trim(text) or ""
     return text ~= "" and text or nil
 end
@@ -1135,7 +1153,16 @@ end
 
 API.RegisterCallback = framezero.Callback.Register
 API.AwaitClient = framezero.Callback.AwaitClient
-API.DB = framezero.DB
+-- SQL cru só para resources autorizados (Config.AllowedResources)
+API.DB = {}
+for name, fn in pairs(framezero.DB) do
+    if type(fn) == "function" then
+        API.DB[name] = function(...)
+            if not isAllowedResource() then return nil end
+            return fn(...)
+        end
+    end
+end
 
 API.Dispatch = function(data) return framezero.Dispatch.Send(data) end
 API.SetDoorState = function(doorId, locked, options) return framezero.Doorlock.SetState(doorId, locked, options) end
@@ -1146,27 +1173,55 @@ API.Anticheat = framezero.Anticheat
 API.GiveVehicleKeys = function(target, plate) return framezero.VehicleKeys and framezero.VehicleKeys.Give(target, plate) end
 API.RemoveVehicleKeys = function(target, plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(target, plate) end
 API.GetPlayerVehicles = function(target)
-    local id = isOnline(target) and API.GetPlayerId(target) or (target and tostring(target))
+    local id = resolveCharId(target)
     if not id then return {} end
     return vehicles("getPlayerVehicles", isOnline(target) and tonumber(target) or id, id) or {}
 end
 
 -- Banking pessoal & Empresarial (Society)
-API.GetBankBalance = function(src) return isOnline(src) and (framezero.Banking and framezero.Banking.GetBalance(src) or API.GetMoney(src, "bank")) or 0 end
-API.AddBankMoney = function(src, amount, reason) return isOnline(src) and (framezero.Banking and framezero.Banking.AddMoney(src, amount, reason) or API.AddMoney(src, amount, "bank")) or false end
-API.RemoveBankMoney = function(src, amount, reason) return isOnline(src) and (framezero.Banking and framezero.Banking.RemoveMoney(src, amount, reason) or API.RemoveMoney(src, amount, "bank")) or false end
+-- Sem "a and b or c": quando b é false o resultado precisa continuar false (senão a operação roda duas vezes).
+API.GetBankBalance = function(src)
+    if not isOnline(src) then return 0 end
+    if framezero.Banking then return framezero.Banking.GetBalance(src) end
+    return API.GetMoney(src, "bank")
+end
+API.AddBankMoney = function(src, amount, reason)
+    if not isAllowedResource() or not isOnline(src) then return false end
+    if framezero.Banking then return framezero.Banking.AddMoney(src, amount, reason) == true end
+    return API.AddMoney(src, amount, "bank")
+end
+API.RemoveBankMoney = function(src, amount, reason)
+    if not isAllowedResource() or not isOnline(src) then return false end
+    if framezero.Banking then return framezero.Banking.RemoveMoney(src, amount, reason) == true end
+    return API.RemoveMoney(src, amount, "bank")
+end
 
 API.GetSocietyMoney = function(name) return framezero.Society and framezero.Society.GetMoney(name) or 0 end
-API.AddSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.AddMoney(name, amount, reason) or false end
-API.RemoveSocietyMoney = function(name, amount, reason) return framezero.Society and framezero.Society.RemoveMoney(name, amount, reason) or false end
-API.GetPendingInvoices = function(src) return isOnline(src) and (framezero.Billing and framezero.Billing.GetPendingInvoices(src) or {}) or {} end
-API.PayInvoice = function(src, invoiceId, sys) return isOnline(src) and (framezero.Billing and framezero.Billing.PayInvoice(src, invoiceId, sys) or false) or false end
+API.AddSocietyMoney = function(name, amount, reason)
+    if not isAllowedResource() or not framezero.Society then return false end
+    return framezero.Society.AddMoney(name, amount, reason) == true
+end
+API.RemoveSocietyMoney = function(name, amount, reason)
+    if not isAllowedResource() or not framezero.Society then return false end
+    return framezero.Society.RemoveMoney(name, amount, reason) == true
+end
+API.GetPendingInvoices = function(src)
+    if not isOnline(src) or not framezero.Billing then return {} end
+    return framezero.Billing.GetPendingInvoices(src) or {}
+end
+API.PayInvoice = function(src, invoiceId, sys)
+    if not isAllowedResource() or not isOnline(src) or not framezero.Billing then return false end
+    return framezero.Billing.PayInvoice(src, invoiceId, sys) == true
+end
 
 -- Propriedades (Housing) · Prisão (Jail) · Tablets · Smartwatch · AirPods
 API.GetOwnedProperties = function(src) return isOnline(src) and (framezero.Housing and framezero.Housing.GetOwnedProperties(src) or {}) or {} end
 API.HasPropertyAccess = function(src, propId) return isOnline(src) and (framezero.Housing and framezero.Housing.HasPropertyAccess(src, propId) or false) or false end
 API.CanJail = function() return framezero.Jail and framezero.Jail.IsAvailable() or false end
-API.JailPlayer = function(target, minutes, reason, officer) return framezero.Jail and framezero.Jail.SendToJail(target, minutes, reason, officer) or false end
+API.JailPlayer = function(target, minutes, reason, officer)
+    if not isAllowedResource() or not framezero.Jail then return false end
+    return framezero.Jail.SendToJail(target, minutes, reason, officer) == true
+end
 API.NotifyTablet = function(src, data) return isOnline(src) and (framezero.Tablet and framezero.Tablet.Notify(src, data) or false) or false end
 API.GetActiveTablet = function() return framezero.Tablet and framezero.Tablet.ActiveResource() or nil end
 API.AddTabletDispatch = function(data) return framezero.Tablet and framezero.Tablet.Dispatch and framezero.Tablet.Dispatch(data) or false end
@@ -1180,14 +1235,21 @@ API.GetAirpodsState = function(src) return isOnline(src) and (framezero.Airpods 
 API.SetAirpodsState = function(src, modelKind, equipped) return isOnline(src) and (framezero.Airpods and framezero.Airpods.SetState(src, modelKind, equipped) or false) or false end
 API.UseAirpods = function(src, kind) return isOnline(src) and (framezero.Airpods and framezero.Airpods.UseItem(src, kind) or false) or false end
 
-API.RegisterStash = function(id, label, slots, maxWeight, owner) return framezero.Stashes and framezero.Stashes.Register(id, label, slots, maxWeight, owner) or false end
+API.RegisterStash = function(id, label, slots, maxWeight, owner)
+    if not isAllowedResource() then return false end
+    return framezero.Stashes and framezero.Stashes.Register(id, label, slots, maxWeight, owner) or false
+end
 API.StashCount = function(id, item) return framezero.Stashes and framezero.Stashes.Count(id, item) or 0 end
-API.StashAdd = function(id, item, count, metadata) return framezero.Stashes and framezero.Stashes.Add(id, item, count, metadata) or false end
-API.StashRemove = function(id, item, count, metadata) return framezero.Stashes and framezero.Stashes.Remove(id, item, count, metadata) or false end
+API.StashAdd = function(id, item, count, metadata)
+    if not isAllowedResource() then return false end
+    return framezero.Stashes and framezero.Stashes.Add(id, item, count, metadata) or false
+end
+API.StashRemove = function(id, item, count, metadata)
+    if not isAllowedResource() then return false end
+    return framezero.Stashes and framezero.Stashes.Remove(id, item, count, metadata) or false
+end
 
--- ─────────────────────────────────────────────────────────────────────────────
 -- Extensões (inspiradas no ai-core): dinheiro seguro, ledger, inventário em lote, jobs e contagens
--- ─────────────────────────────────────────────────────────────────────────────
 
 -- Itens usáveis: guardados e reaplicados quando o inventário/framework reinicia
 local usableRegistry = {}
@@ -1218,7 +1280,7 @@ AddEventHandler("onServerResourceStart", function(res)
     end)
 end)
 
--- Dinheiro seguro --------------------------------------------------------------
+-- Dinheiro seguro
 -- Referência de conta: { source = 12, account = "bank" } ou { owner = "job"|"gang", id = "police", account = "bank" }
 function API.TransferMoney(from, to, amount, reason, fee)
     if not isAllowedResource() then return false end
@@ -1245,7 +1307,7 @@ function API.RemoveSharedMoney(kind, id, amount, reason, account)
     return framezero.SharedMoney.Remove(kind, id, amount, reason, account)
 end
 
--- Inventário em lote ---------------------------------------------------------------
+-- Inventário em lote
 -- items = { { name = "water", count = 2, metadata = {} }, ... }: valida peso e espaço de todos juntos.
 function API.CanCarryItems(src, items)
     if not isOnline(src) or type(items) ~= "table" or #items == 0 then return false end
@@ -1325,7 +1387,7 @@ function API.ClearInventory(src)
     return inv("clearInventory", tonumber(src)) == true
 end
 
--- Jobs, duty e contagens -------------------------------------------------------------
+-- Jobs, duty e contagens
 -- Lista de jobs do jogador: { { name, label, grade, gradeLabel, onDuty } } (o primeiro é o atual)
 function API.GetJobs(src)
     if not isOnline(src) then return {} end
