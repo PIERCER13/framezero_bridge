@@ -366,10 +366,10 @@ local function activeClientPhone()
     if Config.Phone and Config.Phone ~= "auto" then
         return framezero.IsStarted(Config.Phone) and Config.Phone or nil
     end
-    for _, res in ipairs({ "framezero_smartphone", "framezero_phone", "sd-phone" }) do
+    for _, res in ipairs({ "framezero_smartphone", "sd-phone" }) do
         if framezero.IsRealStarted(res) then return res end
     end
-    local shadows = { "framezero_phone", "framezero_smartphone" }
+    local shadows = { "framezero_smartphone" }
     for _, res in ipairs({
         "lb-phone",
         "yseries",
@@ -404,7 +404,7 @@ local function activeClientTablet()
     end
     if framezero.IsStarted("framezero_tablet") then return "framezero_tablet" end
     if framezero.IsStarted("sd-tablet") then return "sd-tablet" end
-    if framezero.IsRealStarted("lb-tablet", { "framezero_tablet", "framezero_phone" }) then return "lb-tablet" end
+    if framezero.IsRealStarted("lb-tablet", { "framezero_tablet" }) then return "lb-tablet" end
     return nil
 end
 
