@@ -61,6 +61,7 @@ local function build(name, priority, resource, getCore)
                 label = job.label,
                 grade = job.grade and job.grade.level or 0,
                 gradeLabel = job.grade and job.grade.name,
+                isboss = job.isboss == true or (type(job.grade) == "table" and job.grade.isboss == true),
                 onDuty = job.onduty ~= false,
             }
         end,
