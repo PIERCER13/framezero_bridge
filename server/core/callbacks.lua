@@ -33,8 +33,10 @@ RegisterNetEvent(EVT .. "request", function(requestId, name, ...)
     local src = source
     if type(requestId) ~= "string" or type(name) ~= "string" then return end
 
+    -- O limite vale para qualquer pedido, inclusive nome inexistente (senão dá para inundar o servidor)
+    if limited(src) then return end
     local handler = handlers[name]
-    if not handler or limited(src) then
+    if not handler then
         TriggerClientEvent(EVT .. "response", src, requestId, nil)
         return
     end
@@ -66,7 +68,10 @@ function framezero.Callback.AwaitClient(src, name, timeoutMs, ...)
         end)
     end
 
-    return Citizen.Await(p)
+    -- A promise guarda um valor só: a resposta inteira (vários retornos) vai empacotada
+    local packed = Citizen.Await(p)
+    if type(packed) ~= "table" then return nil end
+    return table.unpack(packed, 1, packed.n)
 end
 
 RegisterNetEvent(EVT .. "client:response", function(requestId, ...)
@@ -74,7 +79,7 @@ RegisterNetEvent(EVT .. "client:response", function(requestId, ...)
     -- Só aceita a resposta do mesmo jogador que recebeu o pedido
     if not entry or entry.source ~= source then return end
     pending[requestId] = nil
-    entry.promise:resolve(...)
+    entry.promise:resolve(table.pack(...))
 end)
 
 AddEventHandler("playerDropped", function()
