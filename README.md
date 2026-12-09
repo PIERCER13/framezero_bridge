@@ -309,6 +309,8 @@ Config.CallbackRateLimit = 20       -- max client -> server callbacks/s per play
 Config.MaxMoneyPerCall   = 10000000 -- monetary limit per call
 Config.MaxItemPerCall    = 10000    -- item count limit per call
 Config.AllowedResources  = nil      -- resource whitelist (nil = open)
+Config.DoorlockClientJobs = {}      -- jobs allowed to use the door net event (empty = event off)
+Config.Vrp.BossGroups    = {}       -- vRP groups that count as boss (exact names)
 ```
 
 ## 🧱 Modified base? Use `custom/`
