@@ -639,7 +639,7 @@ function API.AddItem(src, item, amount, metadata)
     return inv("addItem", tonumber(src), item, amount, metadata) == true
 end
 
-function API.RemoveItem(src, item, amount, metadata)
+function API.RemoveItem(src, item, amount, metadata, slot)
     if not isAllowedResource() then return false end
     amount = framezero.PositiveInt(amount)
     if not amount or not isOnline(src) or type(item) ~= "string" then return false end
@@ -647,7 +647,44 @@ function API.RemoveItem(src, item, amount, metadata)
         framezero.Log("warn", "RemoveItem abortado para src %s (%s): quantia %s excede Config.MaxItemPerCall (%s)", src, item, amount, Config.MaxItemPerCall)
         return false
     end
-    return inv("removeItem", tonumber(src), item, amount, metadata) == true
+    return inv("removeItem", tonumber(src), item, amount, metadata, slot) == true
+end
+
+function API.GetSlot(src, slot)
+    slot = tonumber(slot)
+    if not isOnline(src) or not slot then return nil end
+    local res = inv("getSlot", tonumber(src), slot)
+    if type(res) == "table" then return res end
+    for _, it in ipairs(API.GetInventory(src)) do
+        if tonumber(it.slot) == slot then return it end
+    end
+    return nil
+end
+
+function API.SetItemMetadata(src, slot, metadata)
+    if not isAllowedResource() then return false end
+    slot = tonumber(slot)
+    if not isOnline(src) or not slot or type(metadata) ~= "table" then return false end
+    local adapter = framezero.Active.inventory
+    if adapter and adapter.setMetadata then
+        return adapter.setMetadata(tonumber(src), slot, metadata) ~= false
+    end
+    if framezero.IsStarted("ox_inventory") then
+        return pcall(function() exports.ox_inventory:SetMetadata(tonumber(src), slot, metadata) end)
+    end
+    if framezero.IsStarted("qs-inventory") and exports["qs-inventory"].SetItemMetadata then
+        return pcall(function() exports["qs-inventory"]:SetItemMetadata(tonumber(src), slot, metadata) end)
+    end
+    if framezero.IsStarted("codem-inventory") and exports["codem-inventory"].SetItemMetadata then
+        return pcall(function() exports["codem-inventory"]:SetItemMetadata(tonumber(src), slot, metadata) end)
+    end
+    if framezero.IsStarted("tgiann-inventory") and exports["tgiann-inventory"].UpdateItemMetadata then
+        return pcall(function() exports["tgiann-inventory"]:UpdateItemMetadata(tonumber(src), slot, metadata) end)
+    end
+    if framezero.IsStarted("origen_inventory") and exports["origen_inventory"].SetItemMetadata then
+        return pcall(function() exports["origen_inventory"]:SetItemMetadata(tonumber(src), slot, metadata) end)
+    end
+    return false
 end
 
 function API.GetInventory(src)
