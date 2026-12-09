@@ -309,6 +309,8 @@ Config.CallbackRateLimit = 20       -- chamadas client -> server/s por jogador
 Config.MaxMoneyPerCall   = 10000000 -- limite monetário por chamada
 Config.MaxItemPerCall    = 10000    -- limite de itens por chamada
 Config.AllowedResources  = nil      -- whitelist de resources (nil = liberado)
+Config.DoorlockClientJobs = {}      -- jobs que podem usar o evento de porta (vazio = evento desligado)
+Config.Vrp.BossGroups    = {}       -- grupos vRP que contam como chefia (nome exato)
 ```
 
 ## 🧱 Base modificada? Use `custom/`
