@@ -41,7 +41,13 @@ framezero = setmetatable({}, {
         if key == "DB" and IsDuplicityVersion() then
             return wrapDb()
         end
-        return load()[key]
+        local value = load()[key]
+        -- Uma função vinda por export chega como tabela chamável: sem isto,
+        -- type(framezero.X) == "function" dá falso nos scripts que usam a bridge
+        if type(value) == "table" and rawget(value, "__cfx_functionReference") then
+            return function(...) return value(...) end
+        end
+        return value
     end,
 })
 
