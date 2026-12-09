@@ -1032,11 +1032,43 @@ function API.PhoneNotify(src, data)
     return phoneCall("notify", tonumber(src), {
         app       = data.app,
         appId     = data.appId,
+        category  = data.category,
         title     = data.title,
         content   = text,
+        message   = text,
         image     = data.image or data.thumbnail,
         thumbnail = data.thumbnail or data.image,
+        avatarUrl = data.avatarUrl or data.thumbnail or data.image,
+        clickData = data.clickData,
     }) == true
+end
+
+function API.HasPhone(src)
+    if not isOnline(src) then return false end
+    local res = phoneCall("hasPhone", tonumber(src))
+    if res ~= nil then return res == true end
+    return API.GetPhoneNumber(tonumber(src)) ~= nil
+end
+
+function API.GetPhoneContacts(src)
+    if not isOnline(src) then return {} end
+    local res = phoneCall("getContacts", tonumber(src))
+    return type(res) == "table" and res or {}
+end
+
+function API.IsPhoneFlightMode(src)
+    if not isOnline(src) then return false end
+    return phoneCall("isFlightMode", tonumber(src)) == true
+end
+
+function API.PhoneNotifyEveryone(data, save)
+    if type(data) ~= "table" then return false end
+    if phoneCall("notifyEveryone", data, save == true) == true then return true end
+    for _, playerId in ipairs(GetPlayers()) do
+        local src = tonumber(playerId)
+        if src then API.PhoneNotify(src, data) end
+    end
+    return true
 end
 
 -- Registro e controle de Computadores Desktop (Server: framezero_computer, sd-computers)
