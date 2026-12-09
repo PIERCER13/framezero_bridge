@@ -27,7 +27,7 @@ Config.Anticheat = "auto"       -- auto · feloxac · fiveguard · none (evita f
 -- Ecossistema de Dispositivos (Celular, Tablet, Computador, Smartwatch, AirPods)
 -- Device Ecosystem (Phone, Tablet, Computer, Smartwatch, AirPods)
 -- "auto" detecta o que está rodando; "none" desliga / "auto" auto-detects; "none" disables
--- Celulares / Phones: framezero_phone · lb-phone · sd-phone · apex_phone · suty-phone · 17mov_Phone · ak47_phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone · gfx-phone · sky_phone · af_phone · oph3z-phone
+-- Celulares / Phones: framezero_smartphone · framezero_phone · lb-phone · sd-phone · apex_phone · suty-phone · 17mov_Phone · ak47_phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · yseries · roadphone · okokphone · high-phone · gfx-phone · sky_phone · af_phone · oph3z-phone
 Config.Phone       = "auto"
 Config.PhoneSender = "FrameZero" -- Remetente padrão para e-mail/SMS / Default sender for emails/SMS
 Config.Tablet      = "auto"      -- auto · framezero_tablet · lb-tablet · sd-tablet · none
