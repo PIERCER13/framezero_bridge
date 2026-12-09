@@ -43,6 +43,41 @@ framezero.RegisterAdapter("phone", "framezero_smartphone", {
         end, false)
     end,
 
+    sendMail = function(number, data, src)
+        return safe(function()
+            local r = res()
+            local target = tostring(number or "")
+            if target == "" and src then
+                target = tostring(r.GetEquippedPhoneNumber and r:GetEquippedPhoneNumber(src) or "")
+            end
+            if r.SendMail then
+                return r:SendMail({
+                    to = target,
+                    sender = data.sender or Config.PhoneSender or "FrameZero",
+                    subject = data.subject or "FrameZero",
+                    body = data.message or "",
+                    message = data.message or "",
+                }) ~= false
+            end
+            return false
+        end, false)
+    end,
+
+    sendMessage = function(number, message, sender, src)
+        return safe(function()
+            local r = res()
+            local targetNum = number
+            if (not targetNum or targetNum == "") and src and r.GetEquippedPhoneNumber then
+                targetNum = r:GetEquippedPhoneNumber(src)
+            end
+            if not targetNum or targetNum == "" then return false end
+            if r.SendMessage then
+                return r:SendMessage(tostring(sender or Config.PhoneSender or "FrameZero"), tostring(targetNum), tostring(message or "")) ~= false
+            end
+            return false
+        end, false)
+    end,
+
     notify = function(src, data)
         return safe(function()
             local r = res()
