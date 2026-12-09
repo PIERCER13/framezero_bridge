@@ -80,6 +80,29 @@ function framezero.Billing.GetPendingInvoices(src)
         end
     end
 
+    if framezero.IsStarted("bs-bill") then
+        for _, tbl in ipairs({ "bs_bills", "bs_billing" }) do
+            if framezero.DB.TableExists(tbl) then
+                local rows = framezero.DB.Query(("SELECT * FROM `%s` WHERE (`citizenid` = ? OR `identifier` = ?) AND (`paid` = 0 OR `status` = 'pending' OR `status` = 'unpaid')"):format(tbl), { cid, cid }) or {}
+                for _, r in ipairs(rows) do
+                    local invId = tostring(r.id or r.invoice_id or "")
+                    local amt = math.floor(tonumber(r.amount) or 0)
+                    if invId ~= "" and amt > 0 then
+                        out[#out + 1] = {
+                            id     = invId,
+                            system = "bs-bill",
+                            label  = r.author or r.sender or r.society or "Billing",
+                            amount = amt,
+                            reason = r.reason or r.note or "",
+                            status = "pending",
+                        }
+                    end
+                end
+                break
+            end
+        end
+    end
+
     return out
 end
 
@@ -99,6 +122,13 @@ function framezero.Billing.PayInvoice(src, invoiceId, system)
         if exports["mBill"].PayBill then
             return safe(function() return exports["mBill"]:PayBill(src, tonumber(invoiceId) or invoiceId) ~= false end, false)
         end
+    elseif sys == "bs-bill" and framezero.IsStarted("bs-bill") then
+        return safe(function()
+            if exports["bs-bill"] and exports["bs-bill"].PayBill then
+                return exports["bs-bill"]:PayBill(src, tonumber(invoiceId) or invoiceId) ~= false
+            end
+            return false
+        end, false)
     end
     return false
 end
