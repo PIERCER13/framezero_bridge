@@ -27,7 +27,7 @@ Config.Anticheat = "auto"       -- auto · feloxac · fiveguard · none (evita f
 -- Ecossistema de Dispositivos (Celular, Tablet, Computador, Smartwatch, AirPods)
 -- Device Ecosystem (Phone, Tablet, Computer, Smartwatch, AirPods)
 -- "auto" detecta o que está rodando; "none" desliga / "auto" auto-detects; "none" disables
--- Celulares / Phones: framezero_smartphone · framezero_phone · lb-phone · sd-phone · yseries · yphone · yflip-phone · tgiann-phone · 17mov_Phone · codem-phone · high-phone · cylex_phone · apex_phone · suty-phone · ak47_phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · roadphone · okokphone · gfx-phone · sky_phone · af_phone · oph3z-phone
+-- Celulares / Phones: framezero_smartphone · lb-phone · sd-phone · yseries · yphone · yflip-phone · tgiann-phone · 17mov_Phone · codem-phone · high-phone · cylex_phone · apex_phone · suty-phone · ak47_phone · qb-phone · smartphone · qs-smartphone · gksphone · npwd · roadphone · okokphone · gfx-phone · sky_phone · af_phone · oph3z-phone
 Config.Phone       = "auto"
 Config.PhoneSender = "FrameZero" -- Remetente padrão para e-mail/SMS / Default sender for emails/SMS
 Config.Tablet      = "auto"      -- auto · framezero_tablet · lb-tablet · sd-tablet · none
@@ -90,3 +90,10 @@ Config.MaxItemPerCall  = 10000    -- Máx. 10.000 unidades por chamada (nil ou 0
 -- Lista de resources autorizados a chamar a bridge (nil ou {} permite qualquer resource)
 -- Whitelist of resources allowed to call the bridge (nil or {} allows any resource)
 Config.AllowedResources = nil
+
+-- Ledger (extrato) das transferências e do dinheiro compartilhado. No ai-core o ledger é o do framework.
+-- Ledger of transfers and shared (job/gang) money. On ai-core the framework's own ledger is used.
+Config.Ledger = {
+    enabled  = true,   -- grava em framezero_ledger (tabela criada sozinha) / writes to framezero_ledger (auto-created)
+    keepDays = 90,     -- apaga linhas mais antigas; 0 = nunca / prune older rows; 0 = never
+}
