@@ -1,6 +1,6 @@
 -- Adaptador unificado de Banking pessoal multi-resource (com fallback no dinheiro de banco do framework).
 -- Suporta: framezero_banking, wasabi_banking, omes_banking, prism_banking, tgg-banking,
---          okokBanking, Renewed-Banking, qb-banking, fd_banking, snipe-banking, esx_banking.
+--          okokBanking, Renewed-Banking, qb-banking, ps-banking, fd_banking, snipe-banking, esx_banking.
 
 framezero.Banking = framezero.Banking or {}
 
@@ -13,6 +13,7 @@ local PROVIDERS = {
     "okokBanking",
     "Renewed-Banking",
     "qb-banking",
+    "ps-banking",
     "fd_banking",
     "snipe-banking",
     "esx_banking",
@@ -69,6 +70,9 @@ function framezero.Banking.GetBalance(src)
         if type(acc) == "table" and type(acc.balance) == "number" then return acc.balance end
     elseif provider == "snipe-banking" and cid then
         local bal = safe(function() return exports["snipe-banking"]:GetAccountBalance(cid) end, nil)
+        if type(bal) == "number" then return bal end
+    elseif provider == "ps-banking" and cid then
+        local bal = safe(function() return exports["ps-banking"]:GetAccountBalance(cid) end, nil)
         if type(bal) == "number" then return bal end
     end
 
