@@ -23,14 +23,17 @@ function framezero.Callback.Await(name, timeoutMs, ...)
         end
     end)
 
-    return Citizen.Await(p)
+    -- A promise guarda um valor só: a resposta inteira (vários retornos) vai empacotada
+    local packed = Citizen.Await(p)
+    if type(packed) ~= "table" then return nil end
+    return table.unpack(packed, 1, packed.n)
 end
 
 RegisterNetEvent(EVT .. "response", function(requestId, ...)
     local p = pending[requestId]
     if not p then return end
     pending[requestId] = nil
-    p:resolve(...)
+    p:resolve(table.pack(...))
 end)
 
 -- Servidor → cliente
