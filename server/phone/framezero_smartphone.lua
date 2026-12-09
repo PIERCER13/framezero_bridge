@@ -19,6 +19,14 @@ framezero.RegisterAdapter("phone", "framezero_smartphone", {
         end, nil)
     end,
 
+    hasPhone = function(src)
+        return safe(function()
+            local r = res()
+            if r.hasPhone then return r:hasPhone(src) ~= nil end
+            return false
+        end, false)
+    end,
+
     getSourceByNumber = function(number)
         return safe(function()
             local r = res()
