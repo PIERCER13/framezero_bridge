@@ -5,7 +5,7 @@ local lb = function() return exports["lb-phone"] end
 
 framezero.RegisterAdapter("phone", "lb-phone", {
     priority = 30,
-    detect = function() return framezero.IsRealStarted("lb-phone", "framezero_phone") end,
+    detect = function() return framezero.IsRealStarted("lb-phone", "framezero_smartphone") end,
     init = function() return true end,
 
     -- Número do telefone que o jogador está usando no momento.
