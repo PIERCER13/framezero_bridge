@@ -35,7 +35,7 @@ Config.Computer    = "auto"      -- auto · framezero_computer · sd-computers �
 Config.Smartwatch  = "auto"      -- auto · framezero_smartwatch · none
 Config.Airpods     = "auto"      -- auto · framezero_airpods · none
 
--- Auditoria e Webhooks (Discord, Loki/Grafana) / Audit & Webhooks
+-- Auditoria e Webhooks (Discord) / Audit & Webhooks
 Config.Logger = {
     discord = {
         webhook       = "",     -- URL do webhook do Discord (vazio = desativado) / Discord webhook URL (empty = disabled)
@@ -53,6 +53,12 @@ Config.Vrp = {
     Resource    = "vrp",
     NotifyStyle = "auto",       -- auto · vrpex ("sucesso") · creative ("verde") · enchanted (título + cor)
     CashItem    = "dollars",    -- Creative guarda o dinheiro como item / Creative stores cash as an item
+    -- Grupos que contam como chefia em IsBoss (nome exato). Vazio = só quem tem uma permissão de chefia.
+    -- Groups that count as boss in IsBoss (exact name). Empty = only players with a boss permission.
+    BossGroups  = {},           -- ex.: { "ChefePolicia", "DonoMecanica" }
+    -- Arquivos do vrp a ler além dos conhecidos (manifestos com "*" não são expandidos).
+    -- Extra vrp files to scan (manifest globs are not expanded).
+    ExtraFiles  = {},           -- ex.: { "modules/garage.lua" }
 }
 
 -- Dinheiro sujo / Dirty money
@@ -83,12 +89,19 @@ Config.Keys = {
 -- Chamadas cliente -> servidor por jogador, por segundo / Client -> server calls per player, per second
 Config.CallbackRateLimit = 20
 
+-- Jobs que podem trancar/destrancar porta pelo evento de rede da bridge (fallback do cliente).
+-- Vazio = o evento fica desligado; scripts do servidor continuam usando SetDoorState normalmente.
+-- Jobs allowed to lock/unlock doors through the bridge net event. Empty = event disabled.
+Config.DoorlockClientJobs = {}  -- ex.: { "police", "sheriff" }
+
 -- Limites máximos por chamada da API / Max limits per API call (prevents exploit abuse)
 Config.MaxMoneyPerCall = 10000000 -- Máx. 10.000.000 por chamada (nil ou 0 para desativar / nil or 0 to disable)
 Config.MaxItemPerCall  = 10000    -- Máx. 10.000 unidades por chamada (nil ou 0 para desativar / nil or 0 to disable)
 
--- Lista de resources autorizados a chamar a bridge (nil ou {} permite qualquer resource)
--- Whitelist of resources allowed to call the bridge (nil or {} allows any resource)
+-- Lista de resources autorizados a chamar a bridge (nil ou {} permite qualquer resource).
+-- Vale para dinheiro, itens, jobs, duty, sociedade, banco, faturas, veículos, prisão, stash e SQL (API.DB).
+-- Whitelist of resources allowed to call the bridge (nil or {} allows any resource).
+-- Covers money, items, jobs, duty, society, bank, invoices, vehicles, jail, stashes and SQL (API.DB).
 Config.AllowedResources = nil
 
 -- Ledger (extrato) das transferências e do dinheiro compartilhado. No ai-core o ledger é o do framework.
