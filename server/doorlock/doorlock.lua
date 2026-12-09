@@ -9,7 +9,7 @@ local function safe(fn)
 end
 
 function framezero.Doorlock.SetState(doorId, locked, options)
-    options = options or {}
+    options = type(options) == "table" and options or {}
     local state = (locked == true or locked == 1)
 
     -- 1. ox_doorlock
@@ -55,6 +55,27 @@ function framezero.Doorlock.SetState(doorId, locked, options)
     return false
 end
 
+-- Evento vindo do cliente (fallback do client/doorlock). É entrada do jogador:
+-- só atende quem tem um dos jobs de Config.DoorlockClientJobs (vazio = desligado),
+-- com limite de chamadas e argumentos validados.
 RegisterNetEvent("framezero_bridge:server:setDoorState", function(doorId, locked, options)
-    framezero.Doorlock.SetState(doorId, locked, options)
+    local src = source
+    if type(doorId) ~= "string" and type(doorId) ~= "number" then return end
+    if type(doorId) == "string" and #doorId > 64 then return end
+    if not framezero.RateLimit.Allow(src, "setDoorState", 5, 5000) then return end
+
+    local jobs = Config.DoorlockClientJobs
+    if type(jobs) ~= "table" or #jobs == 0 then return end
+    local job = framezero.API and framezero.API.GetJob(src)
+    local allowed = false
+    for _, name in ipairs(jobs) do
+        if job and job.name == name then allowed = true break end
+    end
+    if not allowed then
+        framezero.Log("warn", "setDoorState negado para src %s (job sem permissão)", src)
+        return
+    end
+
+    -- Só o que a bridge usa: o cliente não escolhe a posição do som/porta
+    framezero.Doorlock.SetState(doorId, locked, { playSound = type(options) == "table" and options.playSound ~= false })
 end)
