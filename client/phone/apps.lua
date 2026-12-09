@@ -28,8 +28,8 @@ local iconCache = {}
 
 local ADAPTERS = {}              -- nome -> definição do celular
 local ADAPTER_ORDER = {}         -- ordem em que os celulares foram cadastrados
-local registeredByResource = {}  -- resource do app -> { [celular] = { id, spec, targetRes } }
-local autoApps = {}              -- resource do app -> spec registrado com "auto"
+local registeredByResource = {}  -- resource do app -> { [celular] = { [appId] = { id, spec, targetRes } } }
+local autoApps = {}              -- resource do app -> { [appId] = spec } registradas com "auto"
 local keepAliveStarted = {}
 
 local function resolveStartedResource(adapterName, realOnly)
@@ -920,17 +920,24 @@ local registerOn
 -- Reenvia os registros de um celular: apps registrados só nele e apps registrados com "auto".
 local function refreshAdapter(adapterName)
     for appResource, adapters in pairs(registeredByResource) do
-        local entry = adapters[adapterName]
-        if entry and not autoApps[appResource] and GetResourceState(appResource) == "started" then
-            registerOn(adapterName, appResource, entry.spec)
+        local byId = adapters[adapterName]
+        local autoMap = autoApps[appResource]
+        if byId and GetResourceState(appResource) == "started" then
+            for appId, entry in pairs(byId) do
+                if not (autoMap and autoMap[appId]) then
+                    registerOn(adapterName, appResource, entry.spec)
+                end
+            end
         end
     end
-    for appResource, spec in pairs(autoApps) do
+    for appResource, specMap in pairs(autoApps) do
         if GetResourceState(appResource) == "started" then
             local def = ADAPTERS[adapterName]
             local shadowed = def and def.shadowWhenAuto and resolveStartedResource(def.shadowWhenAuto, true) and not (exports[adapterName] and exports[adapterName].addCustomApp)
             if not shadowed and resolveStartedResource(adapterName, true) then
-                registerOn(adapterName, appResource, spec)
+                for _, spec in pairs(specMap) do
+                    registerOn(adapterName, appResource, spec)
+                end
             end
         end
     end
@@ -961,7 +968,8 @@ registerOn = function(adapterName, appResource, spec)
 
     -- Fica guardado mesmo com o celular parado: quando ele iniciar, o registro é refeito.
     registeredByResource[appResource] = registeredByResource[appResource] or {}
-    registeredByResource[appResource][adapterName] = {
+    registeredByResource[appResource][adapterName] = registeredByResource[appResource][adapterName] or {}
+    registeredByResource[appResource][adapterName][finalSpec.id] = {
         id        = finalSpec.id,
         spec      = finalSpec,
         targetRes = targetRes,
@@ -992,9 +1000,10 @@ end
 local RETRY_DELAYS = { 1500, 3500, 6000 }
 
 local function stillWanted(appResource, adapterName, spec)
-    if autoApps[appResource] == spec then return true end
-    local entry = registeredByResource[appResource] and registeredByResource[appResource][adapterName]
-    return entry ~= nil and entry.id == spec.id
+    local autoMap = autoApps[appResource]
+    if autoMap and autoMap[spec.id] == spec then return true end
+    local byId = registeredByResource[appResource] and registeredByResource[appResource][adapterName]
+    return byId ~= nil and byId[spec.id] ~= nil
 end
 
 local function registerWithRetry(adapterName, appResource, spec, attempt)
@@ -1087,7 +1096,8 @@ function PhoneApps.Register(adapterName, spec)
     local appResource = spec.resource or GetInvokingResource() or GetCurrentResourceName()
 
     if adapterName == nil or adapterName == "auto" then
-        autoApps[appResource] = spec
+        autoApps[appResource] = autoApps[appResource] or {}
+        autoApps[appResource][spec.id] = spec
 
         local registered = {}
         for _, name in ipairs(ADAPTER_ORDER) do
@@ -1113,30 +1123,67 @@ function PhoneApps.Unregister(adapterName, appId, appResource)
     local entries = registeredByResource[appResource]
 
     if adapterName == "all" or adapterName == "auto" or not adapterName then
-        autoApps[appResource] = nil
-        if entries then
-            for name, entry in pairs(entries) do
-                local targetRes = resolveStartedResource(name) or entry.targetRes
-                local def = ADAPTERS[name]
-                if targetRes and def and def.unregister then
-                    pcall(def.unregister, targetRes, appId or entry.id)
+        if appId then
+            if autoApps[appResource] then
+                autoApps[appResource][appId] = nil
+                if not next(autoApps[appResource]) then
+                    autoApps[appResource] = nil
                 end
             end
-            registeredByResource[appResource] = nil
+            if entries then
+                for name, byId in pairs(entries) do
+                    local entry = byId[appId]
+                    local targetRes = resolveStartedResource(name) or (entry and entry.targetRes)
+                    local def = ADAPTERS[name]
+                    if targetRes and def and def.unregister then
+                        pcall(def.unregister, targetRes, appId)
+                    end
+                    byId[appId] = nil
+                end
+            end
+        else
+            autoApps[appResource] = nil
+            if entries then
+                for name, byId in pairs(entries) do
+                    local targetRes = resolveStartedResource(name)
+                    local def = ADAPTERS[name]
+                    if def and def.unregister then
+                        for id, entry in pairs(byId) do
+                            local res = targetRes or entry.targetRes
+                            if res then
+                                pcall(def.unregister, res, id)
+                            end
+                        end
+                    end
+                end
+                registeredByResource[appResource] = nil
+            end
         end
         return true
     end
 
-    local entry = entries and entries[adapterName]
-    local targetRes = resolveStartedResource(adapterName) or (entry and entry.targetRes)
-    local id = appId or (entry and entry.id)
+    local byId = entries and entries[adapterName]
+    local targetRes = resolveStartedResource(adapterName)
     local def = ADAPTERS[adapterName]
-
-    if targetRes and id and def and def.unregister then
-        pcall(def.unregister, targetRes, id)
-    end
-    if entries then
-        entries[adapterName] = nil
+    if byId then
+        if appId then
+            local entry = byId[appId]
+            local res = targetRes or (entry and entry.targetRes)
+            if res and def and def.unregister then
+                pcall(def.unregister, res, appId)
+            end
+            byId[appId] = nil
+        else
+            for id, entry in pairs(byId) do
+                local res = targetRes or entry.targetRes
+                if res and def and def.unregister then
+                    pcall(def.unregister, res, id)
+                end
+            end
+            entries[adapterName] = nil
+        end
+    elseif targetRes and appId and def and def.unregister then
+        pcall(def.unregister, targetRes, appId)
     end
     return true
 end
