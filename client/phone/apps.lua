@@ -1088,6 +1088,23 @@ function PhoneApps.GetStarted()
     return list
 end
 
+function PhoneApps.DebugDump()
+    local autoList = {}
+    for appRes, specMap in pairs(autoApps) do
+        local ids = {}
+        for id in pairs(specMap) do
+            ids[#ids + 1] = tostring(id)
+        end
+        table.sort(ids)
+        autoList[#autoList + 1] = ("%s:[%s]"):format(tostring(appRes), table.concat(ids, ","))
+    end
+    table.sort(autoList)
+    return {
+        startedPhones = PhoneApps.GetStarted(),
+        autoApps = autoList,
+    }
+end
+
 function PhoneApps.Register(adapterName, spec)
     if type(spec) ~= "table" or not spec.id or not spec.name then
         return false, "invalid spec"
