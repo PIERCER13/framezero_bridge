@@ -107,28 +107,406 @@ end
 
 function API.SetDuty(src, onDuty)
     if not isOnline(src) then return false end
+    local duty = onDuty == true
+    local ps = Player(tonumber(src))
+    if ps and ps.state then
+        pcall(function() ps.state:set("duty", duty, true) end)
+    end
     local fw = framework() and framework().name
     if fw == "aicore" then
         local job = API.GetJob(src)
-        local jobName = onDuty and (job and job.name) or nil
+        local jobName = duty and (job and job.name) or nil
         local ok, res = pcall(function() return exports["ai-core"]:SetDuty(tonumber(src), jobName) ~= false end)
         return ok and res == true
     elseif fw == "qbcore" or fw == "qbox" then
         local QB = exports["qb-core"]:GetCoreObject()
-        local p = QB.Functions.GetPlayer(tonumber(src))
+        local p = QB and QB.Functions and QB.Functions.GetPlayer(tonumber(src))
         if p and p.Functions and p.Functions.SetJobDuty then
-            p.Functions.SetJobDuty(onDuty == true)
+            p.Functions.SetJobDuty(duty)
             return true
         end
     elseif fw == "esx" then
         local ESX = exports["es_extended"]:getSharedObject()
-        local xPlayer = ESX.GetPlayerFromId(tonumber(src))
+        local xPlayer = ESX and ESX.GetPlayerFromId and ESX.GetPlayerFromId(tonumber(src))
         if xPlayer and xPlayer.setJobDuty then
-            xPlayer.setJobDuty(onDuty == true)
+            xPlayer.setJobDuty(duty)
             return true
         end
+    elseif fw == "oxcore" then
+        local ok, p = pcall(function() return exports.ox_core:GetPlayer(tonumber(src)) end)
+        if ok and p and p.set then
+            p.set("inService", duty)
+            return true
+        end
+    elseif fw == "vrp" or fw == "ndcore" or fw == "tnet" then
+        return true
     end
     return false
+end
+
+local VRP_BOSS_PATTERNS = { "chefe", "diretor", "coronel", "comando", "general", "lider", "dono", "rh", "ministro", "juiz", "delegado", "supervisor", "gerente", "boss" }
+
+function API.IsBoss(src, jobName)
+    if not isOnline(src) then return false end
+    src = tonumber(src)
+    local cur = API.GetJob(src)
+    local wantJob = jobName or (cur and cur.name)
+    if not wantJob or not cur or cur.name ~= wantJob then return false end
+    if cur.isboss == true then return true end
+
+    local fw = framework() and framework().name
+    if fw == "esx" then
+        local ESX = exports["es_extended"]:getSharedObject()
+        local xPlayer = ESX and ESX.GetPlayerFromId and ESX.GetPlayerFromId(src)
+        local j = xPlayer and xPlayer.job
+        if j and j.name == wantJob then
+            if j.grade_name == "boss" then return true end
+            local def = (ESX.GetJobs and ESX.GetJobs() or ESX.Jobs or {})[wantJob]
+            if def and def.grades then
+                local maxG = -1
+                for k in pairs(def.grades) do maxG = math.max(maxG, tonumber(k) or 0) end
+                if maxG >= 0 and (tonumber(j.grade) or 0) >= maxG then return true end
+            end
+        end
+        return false
+    elseif fw == "vrp" then
+        for _, perm in ipairs({ "boss.permissao", wantJob .. ".boss", "chefe.permissao", "lider.permissao", "admin.permissao" }) do
+            if API.HasPermission(src, perm) then return true end
+        end
+        local low = tostring(wantJob):lower()
+        for _, pat in ipairs(VRP_BOSS_PATTERNS) do
+            if low:find(pat, 1, true) then return true end
+        end
+        return false
+    elseif fw == "oxcore" then
+        local rows = framezero.DB.TableExists("ox_group_grades")
+            and framezero.DB.Scalar("SELECT MAX(grade) FROM `ox_group_grades` WHERE `group` = ?", { wantJob })
+        local maxG = tonumber(rows) or 0
+        return maxG > 0 and (tonumber(cur.grade) or 0) >= maxG
+    elseif fw == "ndcore" then
+        local ok, p = pcall(function() return exports.ND_Core:getPlayer(src) end)
+        local g = ok and p and p.groups and p.groups[wantJob]
+        return type(g) == "table" and g.isBoss == true
+    end
+    return false
+end
+
+function API.GetJobDefinition(jobName)
+    if type(jobName) ~= "string" or jobName == "" then return nil end
+    local fw = framework() and framework().name
+    if fw == "qbox" then
+        local ok, def = pcall(function() return exports.qbx_core:GetJob(jobName) end)
+        if not ok or not def then return nil end
+        local grades = {}
+        for k, g in pairs(def.grades or {}) do
+            local n = tonumber(k)
+            if n then grades[n] = { name = g.name or tostring(n), isboss = g.isboss == true } end
+        end
+        return { name = jobName, label = def.label or jobName, grades = grades }
+    elseif fw == "qbcore" then
+        local QB = exports["qb-core"]:GetCoreObject()
+        local def = QB and QB.Shared and QB.Shared.Jobs and QB.Shared.Jobs[jobName]
+        if not def then return nil end
+        local grades = {}
+        for k, g in pairs(def.grades or {}) do
+            local n = tonumber(k)
+            if n then grades[n] = { name = g.name or tostring(n), isboss = g.isboss == true } end
+        end
+        return { name = jobName, label = def.label or jobName, grades = grades }
+    elseif fw == "esx" then
+        local ESX = exports["es_extended"]:getSharedObject()
+        local def = ESX and ((ESX.GetJobs and ESX.GetJobs() or ESX.Jobs or {})[jobName])
+        if not def then return nil end
+        local grades, maxG = {}, -1
+        for k in pairs(def.grades or {}) do maxG = math.max(maxG, tonumber(k) or 0) end
+        for k, g in pairs(def.grades or {}) do
+            local n = tonumber(k)
+            if n then
+                grades[n] = { name = g.label or g.name or tostring(n), isboss = (g.name == "boss" or (maxG >= 0 and n == maxG)) }
+            end
+        end
+        return { name = jobName, label = def.label or jobName, grades = grades }
+    elseif fw == "oxcore" and framezero.DB.TableExists("ox_groups") then
+        local gRow = framezero.DB.Single("SELECT name, label FROM `ox_groups` WHERE `name` = ? LIMIT 1", { jobName })
+        if not gRow then return nil end
+        local gRows = framezero.DB.TableExists("ox_group_grades")
+            and framezero.DB.Query("SELECT grade, label FROM `ox_group_grades` WHERE `group` = ?", { jobName }) or {}
+        local grades, maxG = {}, 0
+        for _, gr in ipairs(gRows) do maxG = math.max(maxG, tonumber(gr.grade) or 0) end
+        for _, gr in ipairs(gRows) do
+            local n = tonumber(gr.grade) or 1
+            grades[n] = { name = gr.label or tostring(n), isboss = (maxG > 0 and n == maxG) }
+        end
+        if not next(grades) then grades[1] = { name = gRow.label or jobName, isboss = false } end
+        return { name = jobName, label = gRow.label or jobName, grades = grades }
+    elseif fw == "vrp" then
+        local label = jobName
+        local isBossGrp = false
+        local low = jobName:lower()
+        for _, pat in ipairs(VRP_BOSS_PATTERNS) do
+            if low:find(pat, 1, true) then isBossGrp = true break end
+        end
+        return { name = jobName, label = label, grades = { [1] = { name = label, isboss = isBossGrp } } }
+    end
+    return { name = jobName, label = jobName, grades = { [0] = { name = jobName, isboss = false } } }
+end
+
+function API.GetAllJobs()
+    local fw = framework() and framework().name
+    local out = {}
+    if fw == "qbox" or fw == "qbcore" then
+        local all
+        if fw == "qbox" then
+            local ok, res = pcall(function() return exports.qbx_core:GetJobs() end)
+            all = ok and res or {}
+        else
+            local QB = exports["qb-core"]:GetCoreObject()
+            all = (QB and QB.Shared and QB.Shared.Jobs) or {}
+        end
+        for name, def in pairs(all or {}) do
+            local boss = false
+            for _, g in pairs(def.grades or {}) do if g.isboss == true then boss = true break end end
+            out[#out + 1] = { name = name, label = def.label or name, boss = boss }
+        end
+    elseif fw == "esx" then
+        local ESX = exports["es_extended"]:getSharedObject()
+        local all = (ESX and ((ESX.GetJobs and ESX.GetJobs()) or ESX.Jobs)) or {}
+        for name, def in pairs(all) do
+            out[#out + 1] = { name = name, label = def.label or name, boss = name ~= "unemployed" }
+        end
+    elseif fw == "oxcore" and framezero.DB.TableExists("ox_groups") then
+        for _, r in ipairs(framezero.DB.Query("SELECT name, label, type FROM `ox_groups`", {}) or {}) do
+            if not r.type or r.type == "job" then
+                out[#out + 1] = { name = r.name, label = r.label or r.name, boss = true }
+            end
+        end
+    else
+        local seen = {}
+        for _, sid in ipairs(API.GetPlayers()) do
+            local j = API.GetJob(sid)
+            if j and j.name and not seen[j.name] then
+                seen[j.name] = true
+                out[#out + 1] = { name = j.name, label = j.label or j.name, boss = true }
+            end
+        end
+    end
+    table.sort(out, function(a, b) return tostring(a.label):lower() < tostring(b.label):lower() end)
+    return out
+end
+
+function API.GetJobMembers(jobName)
+    if type(jobName) ~= "string" or jobName == "" then return {} end
+    local fw = framework() and framework().name
+    local out = {}
+    if fw == "qbox" then
+        local ok, members = pcall(function() return exports.qbx_core:GetGroupMembers(jobName, "job") end)
+        for _, m in ipairs((ok and members) or {}) do
+            local onSrc = API.GetSource(m.citizenid)
+            local p = exports.qbx_core:GetPlayerByCitizenId(m.citizenid) or exports.qbx_core:GetOfflinePlayer(m.citizenid)
+            local info = p and p.PlayerData and p.PlayerData.charinfo
+            if type(info) == "string" then info = framezero.DecodeJson(info) end
+            local full = (type(info) == "table") and framezero.Trim((info.firstname or "") .. " " .. (info.lastname or "")) or m.citizenid
+            out[#out + 1] = {
+                cid = tostring(m.citizenid),
+                name = full ~= "" and full or tostring(m.citizenid),
+                grade = tonumber(m.grade) or 0,
+                online = onSrc ~= nil,
+                onDuty = p ~= nil and onSrc ~= nil and p.PlayerData.job and p.PlayerData.job.name == jobName and p.PlayerData.job.onduty == true,
+            }
+        end
+    elseif fw == "qbcore" then
+        local seen = {}
+        for _, sid in ipairs(API.GetPlayers()) do
+            local j = API.GetJob(sid)
+            if j and j.name == jobName then
+                local cid = API.GetPlayerId(sid)
+                if cid then
+                    seen[cid] = true
+                    out[#out + 1] = { cid = cid, name = API.GetName(sid) or cid, grade = tonumber(j.grade) or 0, online = true, onDuty = j.onDuty == true }
+                end
+            end
+        end
+        if framezero.DB.TableExists("players") then
+            for _, r in ipairs(framezero.DB.Query("SELECT citizenid, charinfo, job FROM `players` WHERE JSON_UNQUOTE(JSON_EXTRACT(job, '$.name')) = ?", { jobName }) or {}) do
+                if not seen[r.citizenid] then
+                    local j = framezero.DecodeJson(r.job) or {}
+                    local info = framezero.DecodeJson(r.charinfo) or {}
+                    out[#out + 1] = {
+                        cid = tostring(r.citizenid),
+                        name = framezero.Trim((info.firstname or "?") .. " " .. (info.lastname or "")),
+                        grade = tonumber(j.grade and j.grade.level) or 0,
+                        online = false,
+                        onDuty = false,
+                    }
+                end
+            end
+        end
+    elseif fw == "esx" then
+        local seen = {}
+        for _, sid in ipairs(API.GetPlayers()) do
+            local j = API.GetJob(sid)
+            if j and j.name == jobName then
+                local cid = API.GetPlayerId(sid)
+                if cid then
+                    seen[cid] = true
+                    out[#out + 1] = { cid = cid, name = API.GetName(sid) or cid, grade = tonumber(j.grade) or 0, online = true, onDuty = j.onDuty ~= false }
+                end
+            end
+        end
+        if framezero.DB.TableExists("users") then
+            for _, r in ipairs(framezero.DB.Query("SELECT identifier, firstname, lastname, job_grade FROM `users` WHERE `job` = ?", { jobName }) or {}) do
+                if not seen[r.identifier] then
+                    out[#out + 1] = {
+                        cid = tostring(r.identifier),
+                        name = framezero.Trim((r.firstname or "") .. " " .. (r.lastname or "")),
+                        grade = tonumber(r.job_grade) or 0,
+                        online = false,
+                        onDuty = false,
+                    }
+                end
+            end
+        end
+    else
+        for _, sid in ipairs(API.GetPlayers()) do
+            local j = API.GetJob(sid)
+            if j and j.name == jobName then
+                local cid = API.GetPlayerId(sid)
+                if cid then
+                    out[#out + 1] = { cid = cid, name = API.GetName(sid) or cid, grade = tonumber(j.grade) or 0, online = true, onDuty = j.onDuty == true }
+                end
+            end
+        end
+    end
+    table.sort(out, function(a, b)
+        if a.grade ~= b.grade then return a.grade > b.grade end
+        return tostring(a.name) < tostring(b.name)
+    end)
+    return out
+end
+
+function API.SetJob(target, jobName, grade)
+    if not target or type(jobName) ~= "string" or jobName == "" then return false end
+    grade = tonumber(grade) or 0
+    local src = isOnline(target) and tonumber(target) or API.GetSource(tostring(target))
+    local cid = src and API.GetPlayerId(src) or tostring(target)
+    local fw = framework() and framework().name
+
+    if fw == "qbox" then
+        local ok = pcall(function() return exports.qbx_core:AddPlayerToJob(cid, jobName, grade) end)
+        if ok and src then pcall(function() exports.qbx_core:SetPlayerPrimaryJob(cid, jobName) end) end
+        return ok
+    elseif fw == "qbcore" then
+        local QB = exports["qb-core"]:GetCoreObject()
+        local p = src and QB and QB.Functions.GetPlayer(src)
+        if p then return p.Functions.SetJob(jobName, grade) == true end
+        if framezero.DB.TableExists("players") and QB and QB.Shared and QB.Shared.Jobs then
+            local def = QB.Shared.Jobs[jobName]
+            local g = def and def.grades and (def.grades[tostring(grade)] or def.grades[grade]) or {}
+            local row = {
+                name = jobName, label = def and def.label or jobName, payment = g.payment or 0, onduty = false,
+                isboss = g.isboss == true, grade = { name = g.name or tostring(grade), level = grade },
+            }
+            local aff = framezero.DB.Execute("UPDATE `players` SET `job` = ? WHERE `citizenid` = ?", { json.encode(row), cid })
+            return (tonumber(aff) or 0) > 0
+        end
+    elseif fw == "esx" then
+        local ESX = exports["es_extended"]:getSharedObject()
+        local xPlayer = src and ESX and ESX.GetPlayerFromId(src)
+        if xPlayer and xPlayer.setJob then
+            xPlayer.setJob(jobName, grade)
+            return true
+        end
+        if framezero.DB.TableExists("users") then
+            local aff = framezero.DB.Execute("UPDATE `users` SET `job` = ?, `job_grade` = ? WHERE `identifier` = ?", { jobName, grade, cid })
+            return (tonumber(aff) or 0) > 0
+        end
+    elseif fw == "oxcore" and src then
+        local ok, p = pcall(function() return exports.ox_core:GetPlayer(src) end)
+        if ok and p and p.setGroup then
+            return p.setGroup(jobName, grade > 0 and grade or 1) ~= false
+        end
+    elseif fw == "ndcore" and src then
+        local ok, p = pcall(function() return exports.ND_Core:getPlayer(src) end)
+        if ok and p and p.setJob then
+            return p.setJob(jobName, grade > 0 and grade or 1) ~= false
+        end
+    elseif fw == "vrp" then
+        local uid = tonumber(cid)
+        if uid and vRP and vRP.addUserGroup then
+            vRP.addUserGroup(uid, jobName)
+            return true
+        end
+    elseif fw == "aicore" and src then
+        return exports["ai-core"]:SetJob(src, jobName, grade) == true
+    end
+    return false
+end
+
+function API.RemoveJob(target, jobName)
+    if not target then return false end
+    local src = isOnline(target) and tonumber(target) or API.GetSource(tostring(target))
+    local cid = src and API.GetPlayerId(src) or tostring(target)
+    local fw = framework() and framework().name
+
+    if fw == "qbox" and jobName then
+        local ok, res = pcall(function() return exports.qbx_core:RemovePlayerFromJob(cid, jobName) end)
+        return ok and res ~= false
+    elseif fw == "vrp" and jobName then
+        local uid = tonumber(cid)
+        if uid and vRP and vRP.removeUserGroup then
+            pcall(vRP.removeUserGroup, uid, jobName)
+            pcall(vRP.removeUserGroup, uid, jobName .. "Off")
+            return true
+        end
+        return false
+    elseif fw == "oxcore" and src and jobName then
+        local ok, p = pcall(function() return exports.ox_core:GetPlayer(src) end)
+        if ok and p and p.setGroup then return p.setGroup(jobName, 0) ~= false end
+    elseif fw == "aicore" and src and jobName then
+        return exports["ai-core"]:RemoveJob(src, jobName) == true
+    end
+    return API.SetJob(target, "unemployed", 0)
+end
+
+function API.GetNeeds(src)
+    if not isOnline(src) then return { hunger = nil, thirst = nil, stress = nil } end
+    src = tonumber(src)
+    local hunger, thirst, stress = nil, nil, nil
+    local ps = Player(src) and Player(src).state
+    if ps then
+        if tonumber(ps.hunger) then hunger = math.max(0, math.min(100, math.floor(tonumber(ps.hunger)))) end
+        if tonumber(ps.thirst) then thirst = math.max(0, math.min(100, math.floor(tonumber(ps.thirst)))) end
+        if tonumber(ps.stress) then stress = math.max(0, math.min(100, math.floor(tonumber(ps.stress)))) end
+    end
+    local fw = framework() and framework().name
+    if fw == "qbcore" or fw == "qbox" or fw == "aicore" then
+        local ok, QB = pcall(function() return exports["qb-core"]:GetCoreObject() end)
+        local p = ok and QB and QB.Functions and QB.Functions.GetPlayer(src)
+        local meta = p and p.PlayerData and p.PlayerData.metadata
+        if meta then
+            if not hunger and tonumber(meta.hunger) then hunger = math.max(0, math.min(100, math.floor(tonumber(meta.hunger)))) end
+            if not thirst and tonumber(meta.thirst) then thirst = math.max(0, math.min(100, math.floor(tonumber(meta.thirst)))) end
+            if not stress and tonumber(meta.stress) then stress = math.max(0, math.min(100, math.floor(tonumber(meta.stress)))) end
+        end
+    elseif fw == "vrp" and vRP then
+        local id = API.GetPlayerId(src)
+        local uid = id and tonumber(id)
+        if uid then
+            if not hunger and vRP.getHunger then
+                local ok, val = pcall(vRP.getHunger, uid)
+                if ok and tonumber(val) then hunger = math.max(0, math.min(100, math.floor(tonumber(val)))) end
+            end
+            if not thirst and vRP.getThirst then
+                local ok, val = pcall(vRP.getThirst, uid)
+                if ok and tonumber(val) then thirst = math.max(0, math.min(100, math.floor(tonumber(val)))) end
+            end
+        end
+    end
+    if not stress and framezero.IsStarted("framezero-hud") then
+        local ok, val = pcall(function() return exports["framezero-hud"]:GetStress(src) end)
+        if ok and tonumber(val) then stress = math.max(0, math.min(100, math.floor(tonumber(val)))) end
+    end
+    return { hunger = hunger, thirst = thirst, stress = stress }
 end
 
 -- Gênero do jogador: "Male" ou "Female"
@@ -762,6 +1140,16 @@ framezero.Callback.Register("info", function()
     return API.Info()
 end)
 
+framezero.Callback.Register("framezero_bridge:clientJob", function(src)
+    while not framezero.Ready do Wait(50) end
+    return API.GetJob(src)
+end)
+
+framezero.Callback.Register("framezero_bridge:clientNeeds", function(src)
+    while not framezero.Ready do Wait(50) end
+    return API.GetNeeds(src)
+end)
+
 local Public = {}
 for name, fn in pairs(API) do
     if type(fn) == "function" then
@@ -780,7 +1168,7 @@ exports("GetFramezero", function() return Public end)
 exports("IsReady", function() return framezero.Ready end)
 
 -- Inicialização
-local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "tnet_core", Config.Vrp.Resource }
+local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "ox_core", "ND_Core", "ai-core", "tnet_core", Config.Vrp.Resource }
 
 local function selectAdapter(kind, forced, fallback)
     if forced == "framework" then return nil end
