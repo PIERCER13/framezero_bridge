@@ -190,7 +190,7 @@ registerGenericPhone("oph3z-phone", 28, "oph3z-phone")
 -- tgiann-phone · codem-phone · cylex_phone
 framezero.RegisterAdapter("phone", "tgiann-phone", {
     priority = 36,
-    detect = function() return framezero.IsRealStarted("tgiann-phone", { "framezero_phone", "framezero_smartphone" }) end,
+    detect = function() return framezero.IsRealStarted("tgiann-phone", { "framezero_smartphone" }) end,
     init = function() return true end,
 
     getNumber = function(src)
@@ -248,7 +248,7 @@ framezero.RegisterAdapter("phone", "tgiann-phone", {
 
 framezero.RegisterAdapter("phone", "codem-phone", {
     priority = 34,
-    detect = function() return framezero.IsRealStarted("codem-phone", { "framezero_phone", "framezero_smartphone" }) end,
+    detect = function() return framezero.IsRealStarted("codem-phone", { "framezero_smartphone" }) end,
     init = function() return true end,
     getNumber = function(src)
         return safe(function() return exports["codem-phone"]:GetEquippedPhoneNumber(src) end, nil)
@@ -277,7 +277,7 @@ framezero.RegisterAdapter("phone", "codem-phone", {
 
 framezero.RegisterAdapter("phone", "cylex_phone", {
     priority = 28,
-    detect = function() return framezero.IsRealStarted("cylex_phone", { "framezero_phone", "framezero_smartphone" }) end,
+    detect = function() return framezero.IsRealStarted("cylex_phone", { "framezero_smartphone" }) end,
     init = function() return true end,
     getNumber = function(src)
         return safe(function() return exports["cylex_phone"]:GetEquippedPhoneNumber(src) end, nil)
@@ -382,7 +382,7 @@ function framezero.Tablet.Dispatch(data)
             if id and id ~= false then return true, resName, id end
         end
     end
-    -- Se nenhum tablet estiver dedicado e o framezero_phone estiver em modo lb-tablet compat (ou lb-tablet estiver como provide):
+    -- Se nenhum tablet estiver dedicado e o lb-tablet estiver ativo:
     if framezero.IsStarted("lb-tablet") and exports["lb-tablet"] and exports["lb-tablet"].AddDispatch then
         local id = safe(function()
             return exports["lb-tablet"]:AddDispatch(toTabletDispatchPayload(data))
@@ -415,7 +415,7 @@ framezero.Tablet.Register("framezero_tablet", {
 
 framezero.Tablet.Register("lb-tablet", {
     priority = 30,
-    detect = function() return framezero.IsRealStarted("lb-tablet", { "framezero_tablet", "framezero_phone" }) end,
+    detect = function() return framezero.IsRealStarted("lb-tablet", { "framezero_tablet" }) end,
     notify = function(src, data)
         return safe(function()
             local text = tabletText(data)
