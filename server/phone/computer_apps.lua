@@ -9,6 +9,8 @@ framezero.ComputerApps = framezero.ComputerApps or {}
 
 local ComputerApps = framezero.ComputerApps
 local registeredByResource = {}
+local pendingByResource = {}
+local pendingRetryRunning = false
 local extraBackends = {}
 
 function ComputerApps.RegisterBackend(resName)
@@ -97,35 +99,101 @@ local function buildDef(appResource, spec)
     }
 end
 
-function ComputerApps.IsStarted()
-    return activeComputerResource() ~= nil
+local function isExportReady(targetRes)
+    if not targetRes or GetResourceState(targetRes) ~= "started" then return false end
+    if targetRes == "framezero_computer" and GlobalState and GlobalState["framezero_computer:ready"] == false then
+        return false
+    end
+    local ok, hasExport = pcall(function()
+        return exports[targetRes] ~= nil and exports[targetRes].AddCustomApp ~= nil
+    end)
+    return ok and hasExport == true
 end
 
-function ComputerApps.Register(spec)
-    if type(spec) ~= "table" then return false, "invalid spec" end
-    local targetRes = activeComputerResource()
-    if not targetRes then return false, "no supported computer resource started" end
+function ComputerApps.IsStarted()
+    return isExportReady(activeComputerResource())
+end
 
-    local appResource = spec.resource or GetInvokingResource() or GetCurrentResourceName()
-    local def, buildErr = buildDef(appResource, spec)
-    if not def then return false, buildErr end
+local schedulePendingRetry
+
+---Attempts to register `def` on `targetRes`, queuing into `pendingByResource` while exports boot.
+---@return boolean ok, string|nil err
+local function pushAppDef(targetRes, appResource, def, spec)
+    registeredByResource[appResource] = { id = def.id, spec = spec }
+
+    if not isExportReady(targetRes) then
+        pendingByResource[appResource] = registeredByResource[appResource]
+        schedulePendingRetry()
+        return true, nil
+    end
 
     local ok, added, err = pcall(function()
         return exports[targetRes]:AddCustomApp(def)
     end)
 
     if ok and added then
-        registeredByResource[appResource] = {
-            id   = def.id,
-            spec = spec,
-        }
-        return true
+        pendingByResource[appResource] = nil
+        return true, nil
     end
-    return false, (ok and err or added)
+
+    local errText = tostring(ok and err or added)
+    if errText:find("No such export", 1, true) then
+        pendingByResource[appResource] = registeredByResource[appResource]
+        schedulePendingRetry()
+        return true, nil
+    end
+
+    return false, errText
+end
+
+local function flushAppMap(targetRes, sourceMap)
+    for appResource, entry in pairs(sourceMap) do
+        if GetResourceState(appResource) ~= "started" then
+            pendingByResource[appResource] = nil
+        else
+            local def = buildDef(appResource, entry.spec)
+            if def then
+                pushAppDef(targetRes, appResource, def, entry.spec)
+            else
+                pendingByResource[appResource] = nil
+            end
+        end
+    end
+end
+
+schedulePendingRetry = function()
+    if pendingRetryRunning then return end
+    pendingRetryRunning = true
+    CreateThread(function()
+        local deadline = GetGameTimer() + 60000
+        while GetGameTimer() < deadline do
+            local targetRes = activeComputerResource()
+            if next(pendingByResource) == nil then break end
+            if isExportReady(targetRes) then
+                flushAppMap(targetRes, pendingByResource)
+                if next(pendingByResource) == nil then break end
+            end
+            Wait(500)
+        end
+        pendingRetryRunning = false
+    end)
+end
+
+function ComputerApps.Register(spec)
+    if type(spec) ~= "table" then return false, "invalid spec" end
+    local appResource = spec.resource or GetInvokingResource() or GetCurrentResourceName()
+    local def, buildErr = buildDef(appResource, spec)
+    if not def then return false, buildErr end
+
+    local targetRes = activeComputerResource()
+    if not targetRes then return false, "no supported computer resource started" end
+
+    return pushAppDef(targetRes, appResource, def, spec)
 end
 
 function ComputerApps.Unregister(appId, appResource)
     appResource = appResource or GetInvokingResource() or GetCurrentResourceName()
+    pendingByResource[appResource] = nil
     local entry = registeredByResource[appResource]
     local id = sanitizeId(appId) or (entry and entry.id)
 
@@ -263,25 +331,35 @@ function ComputerApps.SendMail(mailData)
     return ok and res ~= false
 end
 
+local function syncRegisteredApps()
+    local targetRes = activeComputerResource()
+    if not isExportReady(targetRes) then return end
+    flushAppMap(targetRes, registeredByResource)
+    flushAppMap(targetRes, pendingByResource)
+end
+
+AddEventHandler("framezero_computer:ready", syncRegisteredApps)
+
 AddEventHandler("onResourceStart", function(startedRes)
     if not isSupportedComputerResource(startedRes) then return end
-    SetTimeout(1200, function()
-        local targetRes = activeComputerResource()
-        if not targetRes then return end
-        for appResource, entry in pairs(registeredByResource) do
-            if GetResourceState(appResource) == "started" then
-                local def = buildDef(appResource, entry.spec)
-                if def then
-                    pcall(function()
-                        exports[targetRes]:AddCustomApp(def)
-                    end)
-                end
+    CreateThread(function()
+        local deadline = GetGameTimer() + 30000
+        while GetGameTimer() < deadline do
+            local targetRes = activeComputerResource()
+            if isExportReady(targetRes) then
+                syncRegisteredApps()
+                return
             end
+            Wait(400)
         end
     end)
 end)
 
 AddEventHandler("onResourceStop", function(stoppedRes)
+    if stoppedRes == "framezero_computer" or isSupportedComputerResource(stoppedRes) then
+        return
+    end
+    pendingByResource[stoppedRes] = nil
     if registeredByResource[stoppedRes] then
         ComputerApps.Unregister(nil, stoppedRes)
     end
