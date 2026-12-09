@@ -11,7 +11,6 @@ local cfg = {
         color = Config.Logger and Config.Logger.discord and Config.Logger.discord.color or 3447003,
         flushInterval = Config.Logger and Config.Logger.discord and Config.Logger.discord.flushInterval or 15, -- segundos
     },
-    loki = Config.Logger and Config.Logger.loki or nil,
 }
 
 local discordBuffer = {}
