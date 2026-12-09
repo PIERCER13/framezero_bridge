@@ -106,7 +106,7 @@ framezero.RegisterAdapter("framework", "aicore", {
     end,
 
     getGang = function(src)
-        local ok, gang = pcall(function() return core():GetGang and core():GetGang(src) end)
+        local ok, gang = pcall(function() return core().GetGang and core():GetGang(src) end)
         if ok and type(gang) == "table" and (gang.name or gang.gang) then
             return {
                 name = gang.gang or gang.name,
