@@ -502,6 +502,10 @@ function API.GetStartedPhones()
     return framezero.PhoneApps and framezero.PhoneApps.GetStarted() or {}
 end
 
+function API.GetPhoneAppsDebug()
+    return framezero.PhoneApps and framezero.PhoneApps.DebugDump and framezero.PhoneApps.DebugDump() or {}
+end
+
 function API.RegisterPhoneAdapter(name, def)
     if not framezero.PhoneApps then return false, "PhoneApps unavailable" end
     return framezero.PhoneApps.RegisterAdapter(name, def)
