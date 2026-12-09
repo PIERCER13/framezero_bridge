@@ -40,8 +40,28 @@ local function notifyPolice(data)
     end
 end
 
+local function cleanText(value, max)
+    if type(value) ~= "string" then return nil end
+    return value:sub(1, max)
+end
+
+-- Entrada do jogador: limita a frequência e só repassa campos conhecidos, com tipo e tamanho validados.
 RegisterNetEvent("framezero_bridge:server:dispatch", function(data)
-    notifyPolice(data)
+    local src = source
+    if type(data) ~= "table" then return end
+    if not framezero.RateLimit.Allow(src, "dispatch", 1, 5000) then return end
+
+    local clean = {
+        code    = cleanText(data.code, 16),
+        title   = cleanText(data.title, 64),
+        message = cleanText(data.message, 200),
+        street  = cleanText(data.street, 96),
+    }
+    if type(data.coords) == "table" or type(data.coords) == "vector3" then
+        local x, y, z = tonumber(data.coords.x), tonumber(data.coords.y), tonumber(data.coords.z)
+        if x and y then clean.coords = { x = x, y = y, z = z or 0.0 } end
+    end
+    notifyPolice(clean)
 end)
 
 function framezero.Dispatch.Send(data)
