@@ -32,9 +32,19 @@ function framezero.Banking.Detect()
     return nil
 end
 
+-- A bridge só lê o saldo dos provedores nos quais também sabe gravar (WRITABLE).
+-- Os demais (okokBanking, Renewed, qb-banking...) usam o dinheiro de banco do próprio framework,
+-- que é onde eles guardam o saldo pessoal. Assim leitura e gravação nunca apontam para contas diferentes.
+local WRITABLE = { framezero_banking = true, wasabi_banking = true, omes_banking = true, prism_banking = true }
+
+local function overLimit(amount)
+    return Config.MaxMoneyPerCall and Config.MaxMoneyPerCall > 0 and amount > Config.MaxMoneyPerCall
+end
+
 function framezero.Banking.GetBalance(src)
     src = tonumber(src) or src
     local provider = framezero.Banking.Detect()
+    if not WRITABLE[provider] then return framezero.API.GetMoney(src, "bank") end
     local cid = framezero.API.GetPlayerId(src)
 
     if provider == "framezero_banking" then
@@ -51,29 +61,6 @@ function framezero.Banking.GetBalance(src)
         if type(accs) == "table" and accs[1] and type(accs[1].balance) == "number" then
             return accs[1].balance
         end
-    elseif provider == "tgg-banking" and cid then
-        local accs = safe(function() return exports["tgg-banking"]:GetPlayerBankAccounts(cid) end, nil)
-        if type(accs) == "table" and accs[1] and type(accs[1].balance) == "number" then
-            return accs[1].balance
-        end
-    elseif provider == "okokBanking" and cid then
-        local bal = safe(function() return exports["okokBanking"]:GetAccount(cid) end, nil)
-        if type(bal) == "number" then return bal end
-    elseif provider == "Renewed-Banking" and cid then
-        local bal = safe(function() return exports["Renewed-Banking"]:getAccountMoney(cid) end, nil)
-        if type(bal) == "number" then return bal end
-    elseif provider == "qb-banking" then
-        local bal = safe(function() return exports["qb-banking"]:GetAccountBalance("bank", src) end, nil)
-        if type(bal) == "number" then return bal end
-    elseif provider == "fd_banking" and cid then
-        local acc = safe(function() return exports["fd_banking"]:getPersonalAccount(cid) end, nil)
-        if type(acc) == "table" and type(acc.balance) == "number" then return acc.balance end
-    elseif provider == "snipe-banking" and cid then
-        local bal = safe(function() return exports["snipe-banking"]:GetAccountBalance(cid) end, nil)
-        if type(bal) == "number" then return bal end
-    elseif provider == "ps-banking" and cid then
-        local bal = safe(function() return exports["ps-banking"]:GetAccountBalance(cid) end, nil)
-        if type(bal) == "number" then return bal end
     end
 
     return framezero.API.GetMoney(src, "bank")
@@ -82,7 +69,7 @@ end
 function framezero.Banking.AddMoney(src, amount, reason)
     src = tonumber(src) or src
     amount = framezero.PositiveInt(amount)
-    if not amount or amount <= 0 then return false end
+    if not amount or amount <= 0 or overLimit(amount) then return false end
 
     local provider = framezero.Banking.Detect()
     local cid = framezero.API.GetPlayerId(src)
@@ -107,13 +94,14 @@ function framezero.Banking.AddMoney(src, amount, reason)
         end
     end
 
+    if WRITABLE[provider] then return false end
     return framezero.API.AddMoney(src, amount, "bank")
 end
 
 function framezero.Banking.RemoveMoney(src, amount, reason)
     src = tonumber(src) or src
     amount = framezero.PositiveInt(amount)
-    if not amount or amount <= 0 then return false end
+    if not amount or amount <= 0 or overLimit(amount) then return false end
     if framezero.Banking.GetBalance(src) < amount then return false end
 
     local provider = framezero.Banking.Detect()
@@ -139,6 +127,7 @@ function framezero.Banking.RemoveMoney(src, amount, reason)
         end
     end
 
+    if WRITABLE[provider] then return false end
     return framezero.API.RemoveMoney(src, amount, "bank")
 end
 
