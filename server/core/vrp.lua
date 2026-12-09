@@ -35,6 +35,8 @@ function framezero.Vrp.Scan()
     local resource = Config.Vrp.Resource
     local files = manifestFiles(resource)
     for _, file in ipairs(FALLBACK_FILES) do files[#files + 1] = file end
+    -- Manifestos com curinga ("modules/*.lua") não dá para listar: informe os arquivos em Config.Vrp.ExtraFiles
+    for _, file in ipairs(Config.Vrp.ExtraFiles or {}) do files[#files + 1] = file end
 
     local seen = {}
     for _, file in ipairs(files) do
