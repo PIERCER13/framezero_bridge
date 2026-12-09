@@ -26,8 +26,23 @@ framezero.RegisterAdapter("inventory", "ox_inventory", {
         return ok == true or (type(ok) == "table" and ok[1] ~= nil)
     end,
 
-    removeItem = function(src, item, amount, metadata)
-        return ox():RemoveItem(src, item, amount, metadata) == true
+    removeItem = function(src, item, amount, metadata, slot)
+        return ox():RemoveItem(src, item, amount, metadata, slot) == true
+    end,
+
+    getSlot = function(src, slot)
+        local it = ox():GetSlot(src, slot)
+        if type(it) ~= "table" then return nil end
+        return {
+            name = it.name, label = it.label, amount = it.count or 0,
+            slot = it.slot, metadata = it.metadata, weight = it.weight,
+        }
+    end,
+
+    setMetadata = function(src, slot, metadata)
+        if type(metadata) ~= "table" then return false end
+        ox():SetMetadata(src, slot, metadata)
+        return true
     end,
 
     getInventory = function(src)
