@@ -20,6 +20,17 @@ framezero.RegisterAdapter("phone", "high-phone", {
         end, nil)
     end,
 
+    notify = function(src, data)
+        return safe(function()
+            local cid = framezero.API.GetPlayerId(src)
+            if cid and exports["high-phone"] and exports["high-phone"].sendNotification then
+                exports["high-phone"]:sendNotification(cid, data.app or data.appId or "settings", data.title or "FrameZero", data.content or data.message or data.body or "")
+                return true
+            end
+            return false
+        end, false)
+    end,
+
     sendMail = function(_number, data, src)
         return safe(function()
             local account = src and exports["high-phone"]:getPlayerMailAccount(src)
