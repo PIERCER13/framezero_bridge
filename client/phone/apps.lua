@@ -1,6 +1,6 @@
 -- Registro centralizado de apps customizados nos celulares/tablets do FiveM.
 --
--- Celulares já configurados: framezero_phone · framezero_tablet · lb-phone · lb-tablet · smartphone (Jester)
+-- Celulares já configurados: framezero_smartphone · framezero_phone · framezero_tablet · lb-phone · lb-tablet · smartphone (Jester)
 --                            yseries · gksphone · qs-smartphone / qs-smartphone-pro
 --                            gfx-phone · suty-phone · sky_phone · oph3z-phone · sd-phone · sd-tablet
 -- Sem API de app custom no lado do cliente: sd-computers, Pulse (resource phone), aw_phone (registram só no servidor;
@@ -356,6 +356,72 @@ local function registerGfx(targetRes, appResource, spec)
     return false, (ok and err or added)
 end
 
+local FZ_SMARTPHONE_RESERVED = {
+    tappay = "fz_tappay",
+}
+
+local function fzSmartphoneAppId(appId)
+    local key = tostring(appId or "")
+    return FZ_SMARTPHONE_RESERVED[key] or key
+end
+
+local function registerFzSmartphone(targetRes, appResource, spec)
+    local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
+    local resolvedId = fzSmartphoneAppId(spec.id)
+    local ok, added, err = pcall(function()
+        return exports[targetRes]:AddCustomApp({
+            identifier   = resolvedId,
+            resource     = appResource,
+            name         = spec.name,
+            subtitle     = spec.subtitle,
+            description  = spec.description or spec.name,
+            developer    = spec.developer or "FrameZero Development",
+            category     = spec.category or (spec.game and "Games" or "Utilities"),
+            ui           = ("%s/%s"):format(appResource, uiPath),
+            icon         = resolveIconUrl(appResource, spec),
+            images       = spec.images,
+            size         = spec.size or 4200,
+            price        = spec.price or 0,
+            fixBlur      = spec.fixBlur ~= false,
+            defaultApp   = spec.defaultApp ~= false,
+            preinstalled = spec.defaultApp ~= false,
+            onOpen       = spec.onOpen,
+            onClose      = spec.onClose,
+            onUse        = spec.onUse,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, (ok and err or added)
+end
+
+local function unregisterFzSmartphone(targetRes, appId)
+    pcall(function()
+        exports[targetRes]:RemoveCustomApp(fzSmartphoneAppId(appId))
+    end)
+end
+
+local function fzSmartphoneSendMessage(targetRes, appId, payload)
+    exports[targetRes]:SendCustomAppMessage(fzSmartphoneAppId(appId), payload)
+end
+
+local function fzSmartphoneNotify(targetRes, appId, title, text)
+    exports[targetRes]:SendCustomAppNotification(fzSmartphoneAppId(appId), {
+        title   = title,
+        content = text,
+        body    = text,
+    })
+end
+
+local function fzSmartphoneSetOpen(targetRes, open)
+    if open and exports[targetRes].OpenPhone then
+        exports[targetRes]:OpenPhone()
+    elseif not open and exports[targetRes].ClosePhone then
+        exports[targetRes]:ClosePhone()
+    elseif exports[targetRes].ToggleOpen then
+        exports[targetRes]:ToggleOpen(open)
+    end
+end
+
 local function registerSuty(targetRes, appResource, spec)
     local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
     local ok, added, err = pcall(function()
@@ -531,14 +597,15 @@ local function fzTabletNotify(targetRes, appId, title, text)
 end
 
 local BUILTIN_ADAPTERS = {
-    { name = "lb-phone",  resources = { "lb-phone" },  shadowProviders = { "framezero_phone" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
-    { name = "lb-tablet", resources = { "lb-tablet" }, isTablet = true, shadowProviders = { "framezero_tablet", "framezero_phone" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
+    { name = "framezero_smartphone", resources = { "framezero_smartphone" }, register = registerFzSmartphone, unregister = unregisterFzSmartphone, sendMessage = fzSmartphoneSendMessage, notify = fzSmartphoneNotify, setOpen = fzSmartphoneSetOpen },
+    { name = "lb-phone",  resources = { "lb-phone" },  shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
+    { name = "lb-tablet", resources = { "lb-tablet" }, isTablet = true, shadowProviders = { "framezero_tablet", "framezero_phone", "framezero_smartphone" }, register = registerLbFamily, unregister = unregisterLbFamily, sendMessage = lbSendMessage, notify = lbNotify },
     { name = "framezero_phone",  resources = { "framezero_phone" },  register = registerFzPhone,  unregister = unregisterFzPhone,  sendMessage = fzSendMessage, notify = fzPhoneNotify },
     { name = "framezero_tablet", resources = { "framezero_tablet" }, isTablet = true, shadowWhenAuto = "framezero_phone", register = registerFzTablet, unregister = unregisterFzTablet, sendMessage = fzTabletSendMessage, notify = fzTabletNotify },
     {
         name       = "smartphone", -- Jester
         resources  = { "smartphone" },
-        shadowProviders = { "framezero_phone" },
+        shadowProviders = { "framezero_phone", "framezero_smartphone" },
         register   = function(_, appResource, spec) return registerSmartphone(appResource, spec) end,
         unregister = function(_, appId) return unregisterSmartphone(appId) end,
         notify     = function(_, appId, title, text)
@@ -546,9 +613,9 @@ local BUILTIN_ADAPTERS = {
         end,
         keepAlive  = 120000, -- a home do Jester perde os apps custom quando a NUI reinicia
     },
-    { name = "yseries",       resources = { "yseries", "yflip-phone" },           shadowProviders = { "framezero_phone" }, register = registerYSeries,   unregister = unregisterYSeries },
-    { name = "gksphone",      resources = { "gksphone" },                         shadowProviders = { "framezero_phone" }, register = registerGksPhone,  unregister = unregisterGksPhone },
-    { name = "qs-smartphone", resources = { "qs-smartphone-pro", "qs-smartphone" }, shadowProviders = { "framezero_phone" }, register = registerQuasar, unregister = unregisterQuasar },
+    { name = "yseries",       resources = { "yseries", "yflip-phone" },           shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerYSeries,   unregister = unregisterYSeries },
+    { name = "gksphone",      resources = { "gksphone" },                         shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerGksPhone,  unregister = unregisterGksPhone },
+    { name = "qs-smartphone", resources = { "qs-smartphone-pro", "qs-smartphone" }, shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerQuasar, unregister = unregisterQuasar },
     {
         name = "gfx-phone", resources = { "gfx-phone" }, register = registerGfx, unregister = removeById("RemoveCustomApp"),
         sendMessage = gfxSendMessage,
@@ -557,7 +624,7 @@ local BUILTIN_ADAPTERS = {
         end,
     },
     {
-        name = "suty-phone", resources = { "suty-phone" }, register = registerSuty, unregister = removeById("RemoveCustomApp"),
+        name = "suty-phone", resources = { "suty-phone" }, shadowProviders = { "framezero_smartphone" }, register = registerSuty, unregister = removeById("RemoveCustomApp"),
         sendMessage = function(targetRes, appId, payload) exports[targetRes]:SendCustomAppMessage(appId, payload) end,
         notify = function(targetRes, appId, title, text)
             exports[targetRes]:SendCustomAppNotification(appId, { title = title, content = text })
@@ -994,5 +1061,20 @@ AddEventHandler("framezero_phone:client:openState", function(isOpen)
         if appId then
             sendLifecycleToAdapter(adapterName, appId, isOpen and "open" or "close")
         end
+    end
+end)
+
+-- Eventos oficiais de estado aberto/fechado do framezero_smartphone
+AddEventHandler("framezero_smartphone:opened", function()
+    local appId = activeAppsByAdapter["framezero_smartphone"]
+    if appId then
+        sendLifecycleToAdapter("framezero_smartphone", appId, "open")
+    end
+end)
+
+AddEventHandler("framezero_smartphone:closed", function()
+    local appId = activeAppsByAdapter["framezero_smartphone"]
+    if appId then
+        sendLifecycleToAdapter("framezero_smartphone", appId, "close")
     end
 end)
