@@ -988,8 +988,8 @@ registerOn = function(adapterName, appResource, spec)
 end
 
 -- Alguns celulares só aceitam apps alguns instantes depois de iniciar. Se recusar de primeira,
--- tenta de novo uma vez e só então avisa no console.
-local RETRY_DELAY = 3000
+-- tenta de novo algumas vezes (1.5s, 3.5s, 6s) antes de avisar no console.
+local RETRY_DELAYS = { 1500, 3500, 6000 }
 
 local function stillWanted(appResource, adapterName, spec)
     if autoApps[appResource] == spec then return true end
@@ -997,20 +997,24 @@ local function stillWanted(appResource, adapterName, spec)
     return entry ~= nil and entry.id == spec.id
 end
 
-local function registerWithRetry(adapterName, appResource, spec)
+local function registerWithRetry(adapterName, appResource, spec, attempt)
+    attempt = attempt or 1
     local ok, err = registerOn(adapterName, appResource, spec)
     if ok or not resolveStartedResource(adapterName) then
         return ok, err
     end
 
-    SetTimeout(RETRY_DELAY, function()
+    local delay = RETRY_DELAYS[attempt]
+    if not delay then
+        print(("^1[framezero_bridge] %s recusou o app %s: %s^0"):format(adapterName, tostring(spec.id), tostring(err)))
+        return false, err
+    end
+
+    SetTimeout(delay, function()
         if GetResourceState(appResource) ~= "started" or not stillWanted(appResource, adapterName, spec) then
             return
         end
-        local retryOk, retryErr = registerOn(adapterName, appResource, spec)
-        if not retryOk then
-            print(("^1[framezero_bridge] %s recusou o app %s: %s^0"):format(adapterName, tostring(spec.id), tostring(retryErr or err)))
-        end
+        registerWithRetry(adapterName, appResource, spec, attempt + 1)
     end)
     return ok, err
 end
@@ -1211,18 +1215,35 @@ function PhoneApps.SetOpen(isOpen)
     return handled
 end
 
--- Celular iniciado (ou reiniciado) depois do app: registra de novo.
+-- Celular iniciado (ou reiniciado) depois do app: registra de novo (em 300ms e 2500ms para cobrir ordem de start).
 AddEventHandler("onClientResourceStart", function(startedRes)
     for _, adapterName in ipairs(ADAPTER_ORDER) do
         for _, candidate in ipairs(ADAPTERS[adapterName].resources) do
             if startedRes == candidate then
-                SetTimeout(1200, function()
-                    if GetResourceState(startedRes) == "started" then
-                        refreshAdapter(adapterName)
-                    end
-                end)
+                for _, delay in ipairs({ 300, 2500 }) do
+                    SetTimeout(delay, function()
+                        if GetResourceState(startedRes) == "started" then
+                            refreshAdapter(adapterName)
+                        end
+                    end)
+                end
                 break
             end
+        end
+    end
+end)
+
+-- Permite que um celular solicite reenvio imediato de todos os apps registrados (ex.: ao terminar login ou carregar NUI).
+AddEventHandler("framezero_bridge:phoneApps:refresh", function(adapterName)
+    if type(adapterName) == "string" and ADAPTERS[adapterName] then
+        if resolveStartedResource(adapterName) then
+            refreshAdapter(adapterName)
+        end
+        return
+    end
+    for _, name in ipairs(ADAPTER_ORDER) do
+        if resolveStartedResource(name) then
+            refreshAdapter(name)
         end
     end
 end)
