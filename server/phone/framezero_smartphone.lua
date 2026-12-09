@@ -27,6 +27,38 @@ framezero.RegisterAdapter("phone", "framezero_smartphone", {
         end, false)
     end,
 
+    getContacts = function(src)
+        return safe(function()
+            local r = res()
+            if r.GetContacts then return r:GetContacts(src) end
+            return nil
+        end, nil)
+    end,
+
+    isFlightMode = function(src)
+        return safe(function()
+            return res():IsFlightMode(src) == true
+        end, false)
+    end,
+
+    sendLocation = function(number, x, y, opts, src)
+        return safe(function()
+            return res():SendLocation(number, x, y, opts, src) == true
+        end, false)
+    end,
+
+    emergencyAlert = function(src, data)
+        return safe(function()
+            return res():EmergencyAlert(src, data) == true
+        end, false)
+    end,
+
+    notifyEveryone = function(data, save)
+        return safe(function()
+            return res():NotifyEveryone(data, save) == true
+        end, false)
+    end,
+
     getSourceByNumber = function(number)
         return safe(function()
             local r = res()
