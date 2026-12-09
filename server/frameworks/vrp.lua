@@ -28,7 +28,7 @@ local NAMES = {
     getBank    = { "getBankMoney", "GetBank", "getBank" },
     giveBank   = { "giveBankMoney", "GiveBank", "addBank" },
     setBank    = { "setBankMoney" },
-    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank", "tryWithdraw" },
+    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank" }, -- "tryWithdraw" NÃO: ele só move banco -> carteira
     revive     = { "Revive" },
     getHunger  = { "getHunger", "GetHunger" },
     getThirst  = { "getThirst", "GetThirst" },
@@ -137,6 +137,7 @@ framezero.RegisterAdapter("framework", "vrp", {
 
     getMoney = function(src, acc)
         local id = uid(src)
+        if not id then return 0 end
         if acc == "bank" then return tonumber(call("getBank", id)) or 0 end
         if cashIsItem() then return amountOf(call("itemAmount", id, Config.Vrp.CashItem)) end
         return tonumber(call("getMoney", id)) or 0
@@ -144,6 +145,7 @@ framezero.RegisterAdapter("framework", "vrp", {
 
     addMoney = function(src, amount, acc)
         local id = uid(src)
+        if not id then return false end
         if acc == "bank" then
             if fn.giveBank then call("giveBank", id, amount) return true end
             if fn.setBank then call("setBank", id, (tonumber(call("getBank", id)) or 0) + amount) return true end
@@ -156,6 +158,7 @@ framezero.RegisterAdapter("framework", "vrp", {
 
     removeMoney = function(src, amount, acc)
         local id = uid(src)
+        if not id then return false end
         if acc == "bank" then
             if fn.payBank then return call("payBank", id, amount) == true end
             local balance = tonumber(call("getBank", id)) or 0
@@ -169,12 +172,16 @@ framezero.RegisterAdapter("framework", "vrp", {
 
     -- Itens
     getItemCount = function(src, item)
-        return amountOf(call("itemAmount", uid(src), item))
+        local id = uid(src)
+        if not id then return 0 end
+        return amountOf(call("itemAmount", id, item))
     end,
 
     canCarry = function(src, item, amount)
         local id = uid(src)
-        if not fn.weight or not fn.maxWeight or not fn.itemWeight then return id ~= nil end
+        if not id then return false end
+        -- Base sem funções de peso: não há como medir, então não bloqueia
+        if not fn.weight or not fn.maxWeight or not fn.itemWeight then return true end
         local weight = tonumber(call("weight", id)) or 0
         local max = tonumber(call("maxWeight", id)) or 0
         local each = tonumber(call("itemWeight", item)) or 0
@@ -189,7 +196,9 @@ framezero.RegisterAdapter("framework", "vrp", {
     end,
 
     removeItem = function(src, item, amount)
-        return call("takeItem", uid(src), item, amount, true) == true
+        local id = uid(src)
+        if not id then return false end
+        return call("takeItem", id, item, amount, true) == true
     end,
 
     getInventory = function(src)
