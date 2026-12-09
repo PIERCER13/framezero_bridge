@@ -42,7 +42,7 @@
 -- Celular próprio
 -- Ensina ao bridge um celular que ele ainda não conhece. Todos os apps FrameZero que usam
 -- framezero.RegisterPhoneApp("auto", ...) passam a aparecer nele, sem mexer em nenhum app.
--- Já vêm configurados: framezero_phone, framezero_tablet, lb-phone, lb-tablet, smartphone (Jester),
+-- Já vêm configurados: framezero_smartphone, framezero_tablet, lb-phone, lb-tablet, smartphone (Jester),
 -- yseries, gksphone, qs-smartphone (também qs-smartphone-pro), sd-phone e sd-tablet.
 --
 -- resources   = nomes possíveis da resource do celular (padrão: o próprio nome)
