@@ -163,50 +163,103 @@ function framezero.Billing.GetPendingInvoices(src)
     return out
 end
 
+local paying = {}
+
+-- A fatura precisa estar na lista de pendentes DESTE jogador (dono confere antes de qualquer cobrança).
+local function ownsInvoice(src, system, invoiceId)
+    local wanted = tostring(invoiceId)
+    for _, inv in ipairs(framezero.Billing.GetPendingInvoices(src)) do
+        if inv.system == system and tostring(inv.id) == wanted then return inv end
+    end
+    return nil
+end
+
+local function firstRow(rows)
+    return type(rows) == "table" and rows[1] or nil
+end
+
+-- Credita a sociedade que emitiu a fatura (quando a tabela diz qual é)
+local function creditIssuer(name, amount, reason)
+    if type(name) ~= "string" or name == "" then return end
+    framezero.Society.AddMoney(name, amount, reason)
+end
+
+-- Cobra o jogador; se o crédito/baixa falhar depois, devolve o dinheiro.
+local function chargeThen(src, amount, finish)
+    if amount <= 0 then return false end
+    if not framezero.API.RemoveMoney(src, amount, "bank") then return false end
+    local ok, done = pcall(finish)
+    if ok and done then return true end
+    framezero.API.AddMoney(src, amount, "bank")
+    return false
+end
+
 function framezero.Billing.PayInvoice(src, invoiceId, system)
     src = tonumber(src)
-    if not src or not invoiceId then return false end
+    if not src or invoiceId == nil then return false end
     local sys = system or framezero.Billing.Detect()
     if not sys then return false end
 
-    if sys == "codem-billingv2" and framezero.IsStarted("codem-billingv2") then
-        return safe(function() exports["codem-billingv2"]:PayBilling(src, invoiceId) return true end, false)
-    elseif sys == "RxBilling" and framezero.IsStarted("RxBilling") then
-        if exports["RxBilling"].PayInvoice then
-            return safe(function() return exports["RxBilling"]:PayInvoice(src, tonumber(invoiceId) or invoiceId) ~= false end, false)
-        end
-    elseif sys == "mBill" and framezero.IsStarted("mBill") then
-        if exports["mBill"].PayBill then
-            return safe(function() return exports["mBill"]:PayBill(src, tonumber(invoiceId) or invoiceId) ~= false end, false)
-        end
-    elseif sys == "bs-bill" and framezero.IsStarted("bs-bill") then
-        return safe(function()
-            if exports["bs-bill"] and exports["bs-bill"].PayBill then
-                return exports["bs-bill"]:PayBill(src, tonumber(invoiceId) or invoiceId) ~= false
-            end
-            return false
-        end, false)
-    elseif sys == "okokBilling" and framezero.IsStarted("okokBilling") and framezero.DB.TableExists("okokbilling") then
+    -- uma cobrança por jogador de cada vez (evita cobrar duas vezes)
+    if paying[src] then return false end
+    paying[src] = true
+    local ok, result = pcall(function()
+        local inv = ownsInvoice(src, sys, invoiceId)
+        if not inv then return false end
+
+        local id = tonumber(invoiceId) or invoiceId
         local cid = framezero.API.GetPlayerId(src)
-        local row = cid and framezero.DB.Query("SELECT * FROM `okokbilling` WHERE `id` = ? AND `receiver_identifier` = ? AND `status` = 'unpaid' LIMIT 1", { tonumber(invoiceId) or invoiceId, cid })[1]
-        if row and framezero.API.RemoveMoney(src, math.floor(tonumber(row.invoice_value) or 0), "bank") then
-            framezero.DB.Execute("UPDATE `okokbilling` SET `status` = 'paid', `paid_date` = NOW() WHERE `id` = ?", { row.id })
-            return true
+        if not cid then return false end
+
+        if sys == "codem-billingv2" then
+            pcall(function() exports["codem-billingv2"]:PayBilling(src, invoiceId) end)
+            -- só vale se a fatura deixou de estar pendente
+            return ownsInvoice(src, sys, invoiceId) == nil
+        elseif sys == "RxBilling" and exports["RxBilling"].PayInvoice then
+            return safe(function() return exports["RxBilling"]:PayInvoice(src, id) ~= false end, false)
+        elseif sys == "mBill" and exports["mBill"].PayBill then
+            return safe(function() return exports["mBill"]:PayBill(src, id) ~= false end, false)
+        elseif sys == "bs-bill" and exports["bs-bill"] and exports["bs-bill"].PayBill then
+            return safe(function() return exports["bs-bill"]:PayBill(src, id) ~= false end, false)
+        elseif sys == "okokBilling" then
+            local row = firstRow(framezero.DB.Query("SELECT * FROM `okokbilling` WHERE `id` = ? AND `receiver_identifier` = ? AND `status` = 'unpaid' LIMIT 1", { id, cid }))
+            if not row then return false end
+            local amount = math.floor(tonumber(row.invoice_value) or 0)
+            return chargeThen(src, amount, function()
+                local aff = framezero.DB.Execute("UPDATE `okokbilling` SET `status` = 'paid', `paid_date` = NOW() WHERE `id` = ? AND `status` = 'unpaid'", { row.id })
+                if (tonumber(aff) or 0) < 1 then return false end
+                creditIssuer(row.society, amount, "okokBilling #" .. tostring(row.id))
+                return true
+            end)
+        elseif sys == "esx_billing" then
+            local row = firstRow(framezero.DB.Query("SELECT * FROM `billing` WHERE `id` = ? AND `identifier` = ? LIMIT 1", { id, cid }))
+            if not row then return false end
+            local amount = math.floor(tonumber(row.amount) or 0)
+            return chargeThen(src, amount, function()
+                local aff = framezero.DB.Execute("DELETE FROM `billing` WHERE `id` = ?", { row.id })
+                if (tonumber(aff) or 0) < 1 then return false end
+                creditIssuer(row.target, amount, "esx_billing #" .. tostring(row.id))
+                return true
+            end)
+        elseif sys == "qb-management" then
+            local row = firstRow(framezero.DB.Query("SELECT * FROM `phone_invoices` WHERE `id` = ? AND `citizenid` = ? LIMIT 1", { id, cid }))
+            if not row then return false end
+            local amount = math.floor(tonumber(row.amount) or 0)
+            return chargeThen(src, amount, function()
+                local aff = framezero.DB.Execute("DELETE FROM `phone_invoices` WHERE `id` = ?", { row.id })
+                if (tonumber(aff) or 0) < 1 then return false end
+                creditIssuer(row.society, amount, "invoice #" .. tostring(row.id))
+                return true
+            end)
         end
-    elseif sys == "esx_billing" and framezero.IsStarted("esx_billing") and framezero.DB.TableExists("billing") then
-        local cid = framezero.API.GetPlayerId(src)
-        local row = cid and framezero.DB.Query("SELECT * FROM `billing` WHERE `id` = ? AND `identifier` = ? LIMIT 1", { tonumber(invoiceId) or invoiceId, cid })[1]
-        if row and framezero.API.RemoveMoney(src, math.floor(tonumber(row.amount) or 0), "bank") then
-            framezero.DB.Execute("DELETE FROM `billing` WHERE `id` = ?", { row.id })
-            return true
-        end
-    elseif sys == "qb-management" and framezero.IsStarted("qb-management") and framezero.DB.TableExists("phone_invoices") then
-        local cid = framezero.API.GetPlayerId(src)
-        local row = cid and framezero.DB.Query("SELECT * FROM `phone_invoices` WHERE `id` = ? AND `citizenid` = ? LIMIT 1", { tonumber(invoiceId) or invoiceId, cid })[1]
-        if row and framezero.API.RemoveMoney(src, math.floor(tonumber(row.amount) or 0), "bank") then
-            framezero.DB.Execute("DELETE FROM `phone_invoices` WHERE `id` = ?", { row.id })
-            return true
-        end
+        return false
+    end)
+    paying[src] = nil
+    if not ok then
+        framezero.Log("error", "PayInvoice: %s", tostring(result))
+        return false
     end
-    return false
+    return result == true
 end
+
+AddEventHandler("playerDropped", function() paying[source] = nil end)
