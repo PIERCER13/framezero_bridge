@@ -187,6 +187,123 @@ registerGenericPhone("sky_phone",   29, "sky_phone")
 registerGenericPhone("af_phone",    29, "af_phone")
 registerGenericPhone("oph3z-phone", 28, "oph3z-phone")
 
+-- tgiann-phone · codem-phone · cylex_phone
+framezero.RegisterAdapter("phone", "tgiann-phone", {
+    priority = 36,
+    detect = function() return framezero.IsRealStarted("tgiann-phone", { "framezero_phone", "framezero_smartphone" }) end,
+    init = function() return true end,
+
+    getNumber = function(src)
+        return safe(function() return exports["tgiann-phone"]:GetPhoneNumber(src) end, nil)
+    end,
+
+    getSourceByNumber = function(number)
+        return safe(function() return exports["tgiann-phone"]:GetSourceByNumber(tostring(number or "")) end, nil)
+    end,
+
+    getContacts = function(src)
+        return safe(function() return exports["tgiann-phone"]:GetContacts(src) end, nil)
+    end,
+
+    isFlightMode = function(src)
+        return safe(function()
+            local num = exports["tgiann-phone"]:GetPhoneNumber(src)
+            return num and exports["tgiann-phone"]:IsFlightModeOn(num) == true or false
+        end, false)
+    end,
+
+    notifyEveryone = function(data, save)
+        return safe(function()
+            exports["tgiann-phone"]:AddNotificationToEveryone(data, save == true)
+            return true
+        end, false)
+    end,
+
+    sendMail = function(number, data)
+        return safe(function()
+            return exports["tgiann-phone"]:SendMail({
+                to = number,
+                from = data.sender or Config.PhoneSender or "FrameZero",
+                subject = data.subject or "FrameZero",
+                message = data.message or "",
+                actions = data.actions,
+            }) == true
+        end, false)
+    end,
+
+    notify = function(src, data)
+        return safe(function()
+            exports["tgiann-phone"]:AddNotification(src, {
+                app = data.app or data.appId or "settings",
+                category = data.category,
+                title = data.title or "FrameZero",
+                message = data.content or data.message or data.body or "",
+                avatarUrl = data.avatarUrl or data.thumbnail or data.image,
+                clickData = data.clickData,
+            })
+            return true
+        end, false)
+    end,
+})
+
+framezero.RegisterAdapter("phone", "codem-phone", {
+    priority = 34,
+    detect = function() return framezero.IsRealStarted("codem-phone", { "framezero_phone", "framezero_smartphone" }) end,
+    init = function() return true end,
+    getNumber = function(src)
+        return safe(function() return exports["codem-phone"]:GetEquippedPhoneNumber(src) end, nil)
+    end,
+    sendMail = function(number, data)
+        return safe(function()
+            return exports["codem-phone"]:SendMail({
+                to = number,
+                from = data.sender or Config.PhoneSender or "FrameZero",
+                subject = data.subject or "FrameZero",
+                message = data.message or "",
+            }) ~= false
+        end, false)
+    end,
+    notify = function(src, data)
+        return safe(function()
+            exports["codem-phone"]:SendNotification(src, {
+                app = data.app or data.appId or "settings",
+                title = data.title or "FrameZero",
+                message = data.content or data.message or data.body or "",
+            })
+            return true
+        end, false)
+    end,
+})
+
+framezero.RegisterAdapter("phone", "cylex_phone", {
+    priority = 28,
+    detect = function() return framezero.IsRealStarted("cylex_phone", { "framezero_phone", "framezero_smartphone" }) end,
+    init = function() return true end,
+    getNumber = function(src)
+        return safe(function() return exports["cylex_phone"]:GetEquippedPhoneNumber(src) end, nil)
+    end,
+    sendMail = function(number, data)
+        return safe(function()
+            return exports["cylex_phone"]:SendMail({
+                to = number,
+                from = data.sender or Config.PhoneSender or "FrameZero",
+                subject = data.subject or "FrameZero",
+                message = data.message or "",
+            }) ~= false
+        end, false)
+    end,
+    notify = function(src, data)
+        return safe(function()
+            exports["cylex_phone"]:SendNotification(src, {
+                app = data.app or data.appId or "settings",
+                title = data.title or "FrameZero",
+                message = data.content or data.message or data.body or "",
+            })
+            return true
+        end, false)
+    end,
+})
+
 -- 3. Namespace auxiliar para Tablets (framezero_tablet · lb-tablet · sd-tablet)
 framezero.Tablet = framezero.Tablet or {}
 
