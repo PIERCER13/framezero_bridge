@@ -134,7 +134,7 @@ end)
 ### Phone 📱
 `GetPhoneNumber(src)` · `GetSourceByPhoneNumber(number)` · `IsInCall(src)` · `SendMail(target, { subject, message, sender })` ·
 `SendMessage(target, message, sender)` (SMS) · `SendPhoneLocation(target, x, y, opts)` · `PhoneNotify(src, { app, title, content })` · `EmergencyPhoneAlert(src, { title, content })`
-> `target` = source **or** number. Supports `framezero_phone`, `lb-phone`, `sd-phone`, `qb-phone`, `smartphone`, `qs-smartphone`, `gksphone`, `npwd`, `yseries`, `roadphone`, `okokPhone`, `high-phone`, `ak47_phone`, `apex_phone`, etc.
+> `target` = source **or** number. Supports `framezero_smartphone`, `lb-phone`, `sd-phone`, `qb-phone`, `smartphone`, `qs-smartphone`, `gksphone`, `npwd`, `yseries`, `roadphone`, `okokPhone`, `high-phone`, `ak47_phone`, `apex_phone`, etc.
 
 ### Phone Apps (client) 📲
 Register your app on every phone the server runs, with one call:
@@ -148,7 +148,7 @@ framezero.RegisterPhoneApp("auto", {
 * `RegisterPhoneApp(phone, spec)` — `"auto"` registers on every started phone; a name (e.g. `"lb-phone"`) registers on that one only. If the phone starts or restarts later, the app is registered again by itself. `spec.overrides = { ["lb-phone"] = { size = 6000 } }` changes the spec for a single phone. `spec.onRegistered(phone, phoneResource)` runs after every successful registration (also when the phone restarts).
 * `UnregisterPhoneApp(phone, appId)` · `SendPhoneAppMessage(appId, payload)` · `PhoneAppNotify(appId, title, text)` (notification banner, returns `true` if a phone showed it) · `SetPhoneOpen(bool)` · `OpenPhone()` · `ClosePhone()` · `IsPhoneOpen()` · `OpenPhoneApp(appId, link)` · `GetActivePhone()` · `IsPhoneStarted(phone)` · `GetStartedPhones()`
 * `RegisterPhoneAdapter(name, def)` — teaches the bridge a phone it does not know. Example in `custom/client.lua` (never overwritten by updates); every app using `"auto"` shows up on it with no change.
-> Ready out of the box: **FrameZero** (`framezero_phone`, `framezero_tablet`) · **LB** (`lb-phone`, `lb-tablet`) · **SD / Samuels Development** (`sd-phone`, `sd-tablet`) · `smartphone` (Jester) · `yseries` / `yflip-phone` · `gksphone` · `qs-smartphone` / `qs-smartphone-pro`.
+> Ready out of the box: **FrameZero** (`framezero_smartphone`, `framezero_tablet`) · **LB** (`lb-phone`, `lb-tablet`) · **SD / Samuels Development** (`sd-phone`, `sd-tablet`) · `smartphone` (Jester) · `yseries` / `yflip-phone` · `gksphone` · `qs-smartphone` / `qs-smartphone-pro`.
 > Ported from official docs, **not tested on a server**: `gfx-phone` · `suty-phone` · `sky_phone` · `oph3z-phone` (the last has no message/notify channel). Not supported by client registration: `sd-computers` (Samuels Development), Pulse, aw_phone (server-only registration; use `RegisterComputerApp` on the server for `sd-computers` / `framezero_computer`), piotreq_phone, JPResources, CodeM mPhone, Apex, OXLYN (no public docs) — add client adapters with `RegisterPhoneAdapter` in `custom/client.lua`.
 
 ### Computers, Tablets, Smartwatch & AirPods 💻⌚🎧
@@ -261,7 +261,7 @@ Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inve
 | **Target** | ox_target · qb-target · qtarget · custom · none |
 | **Progress** | ox_lib · framezero |
 | **Anticheat** | FeloxAC · FiveGuard (Safe Events, VerifyToken & temporary bypasses) · none |
-| **Phone & Tablet** | framezero_phone · framezero_tablet · lb-phone · lb-tablet · sd-phone · sd-tablet · apex_phone · ak47_phone · suty-phone · qb-phone · smartphone · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone · gfx-phone · sky_phone · oph3z-phone |
+| **Phone & Tablet** | framezero_smartphone · framezero_tablet · lb-phone · lb-tablet · sd-phone · sd-tablet · apex_phone · ak47_phone · suty-phone · qb-phone · smartphone · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone · gfx-phone · sky_phone · oph3z-phone |
 | **Computers** | framezero_computer · sd-computers (server-side desktop apps + client controls) |
 | **Wearables & Audio** | framezero_smartwatch · framezero_airpods |
 | **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · framezero_tablet · lb-tablet · sd-tablet · framework fallback |
