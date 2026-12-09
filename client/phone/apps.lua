@@ -100,10 +100,24 @@ local function trimLeadingSlash(path)
     return tostring(path or ""):gsub("^/+", "")
 end
 
-local function resolveNuiUrl(appResource, spec)
-    if spec.nuiUrl and spec.nuiUrl ~= "" then return spec.nuiUrl end
+local function appendHostQuery(url, appResource, spec, hostTag)
+    if not spec or not spec.passHostParams or not hostTag or hostTag == "" then
+        return url
+    end
+    if url:find("host=", 1, true) then
+        return url
+    end
+    local sep = url:find("?", 1, true) and "&" or "?"
+    return ("%s%shost=%s&app=%s&res=%s"):format(url, sep, hostTag, tostring(spec.id or ""), tostring(appResource or ""))
+end
+
+local function resolveNuiUrl(appResource, spec, hostTag)
+    if spec.nuiUrl and spec.nuiUrl ~= "" then
+        return appendHostQuery(spec.nuiUrl, appResource, spec, hostTag)
+    end
     local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
-    return ("https://cfx-nui-%s/%s"):format(appResource, uiPath)
+    local base = ("https://cfx-nui-%s/%s"):format(appResource, uiPath)
+    return appendHostQuery(base, appResource, spec, hostTag)
 end
 
 local function resolveIconUrl(appResource, spec)
@@ -115,8 +129,8 @@ end
 local function registerLbFamily(targetRes, appResource, spec)
     local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
     local uiVal = targetRes == "lb-tablet"
-        and resolveNuiUrl(appResource, spec)
-        or ("%s/%s"):format(appResource, uiPath)
+        and resolveNuiUrl(appResource, spec, targetRes)
+        or appendHostQuery(("%s/%s"):format(appResource, uiPath), appResource, spec, targetRes)
 
     local payload = {
         identifier  = spec.id,
@@ -160,7 +174,7 @@ local function registerSmartphone(appResource, spec)
         id   = spec.id,
         name = spec.name,
         icon = icon,
-        url  = resolveNuiUrl(appResource, spec),
+        url  = resolveNuiUrl(appResource, spec, "smartphone"),
     })
     return true
 end
@@ -176,12 +190,12 @@ local function registerYSeries(targetRes, appResource, spec)
         name        = spec.name,
         description = spec.description or spec.name,
         defaultApp  = spec.defaultApp ~= false,
-        ui          = resolveNuiUrl(appResource, spec),
+        ui          = resolveNuiUrl(appResource, spec, "yseries"),
         icon        = {
             yos      = iconUrl,
             humanoid = iconUrl,
         },
-        allowedJobs  = spec.allowedJobs,
+        allowedJobs  = spec.allowedJobs or spec.job,
         disabledJobs = spec.disabledJobs,
     }
 
@@ -199,7 +213,7 @@ local function unregisterYSeries(targetRes, appId)
 end
 
 local function registerGksPhone(targetRes, appResource, spec)
-    local nuiUrl = resolveNuiUrl(appResource, spec)
+    local nuiUrl = resolveNuiUrl(appResource, spec, "gks")
     local iconUrl = resolveIconUrl(appResource, spec)
     local sizeKb = tonumber(spec.size) or 4200
     local isDefault = spec.defaultApp ~= false
@@ -239,7 +253,7 @@ local function unregisterGksPhone(targetRes, appId)
 end
 
 local function registerQuasar(targetRes, appResource, spec)
-    local nuiUrl = resolveNuiUrl(appResource, spec)
+    local nuiUrl = resolveNuiUrl(appResource, spec, "qs-smartphone")
     local iconUrl = resolveIconUrl(appResource, spec)
     local sizeKb = tonumber(spec.size) or 4200
     local isDefault = spec.defaultApp ~= false
@@ -290,31 +304,50 @@ local function unregisterQuasar(targetRes, appId)
 end
 
 local function registerFzPhone(targetRes, appResource, spec)
+    local background = spec.background or spec.colors or (type(spec.iconColors) == "table" and spec.iconColors.background) or nil
+    local accent = spec.accent or (type(spec.iconColors) == "table" and spec.iconColors.accent) or nil
     local payload = {
-        identifier         = spec.id,
-        name               = spec.name,
-        description        = spec.description or spec.name,
-        developer          = spec.developer or "FrameZero Development",
-        defaultApp         = spec.defaultApp ~= false,
-        game               = spec.game == true,
-        landscape          = spec.landscape == true,
-        size               = spec.size or 4200,
-        price              = spec.price or 0,
-        fixBlur            = spec.fixBlur ~= false,
-        keepOpen           = spec.keepOpen == true,
-        ui                 = resolveNuiUrl(appResource, spec),
-        icon               = resolveIconUrl(appResource, spec),
-        wifi               = spec.wifi,
-        devices            = spec.devices,
-        job                = spec.job or spec.allowedJobs,
-        requires           = spec.requires,
-        uninstallOnJobLoss = spec.uninstallOnJobLoss,
-        widgets            = spec.widgets,
-        lockscreenWidgets  = spec.lockscreenWidgets,
-        images             = spec.images,
-        onOpen             = spec.onOpen,
-        onClose            = spec.onClose,
-        onDelete           = spec.onDelete,
+        identifier             = spec.id,
+        resource               = appResource,
+        name                   = spec.name,
+        subtitle               = spec.subtitle,
+        description            = spec.description or spec.name,
+        developer              = spec.developer or "FrameZero Development",
+        category               = spec.category or (spec.game and "Games" or "Utilities"),
+        version                = spec.version,
+        whatsNew               = spec.whatsNew,
+        age                    = spec.age or spec.ageRating,
+        ageRating              = spec.ageRating or spec.age,
+        rating                 = spec.rating,
+        parentApp              = spec.parentApp or spec.parent,
+        accent                 = accent,
+        background             = background,
+        colors                 = spec.colors or background,
+        iconColors             = spec.iconColors or (background and { background = background, accent = accent } or nil),
+        iconGlyph              = spec.iconGlyph or spec.glyph,
+        notifications          = spec.notifications or spec.notificationCategories,
+        notificationCategories = spec.notificationCategories or spec.notifications,
+        defaultApp             = spec.defaultApp ~= false,
+        game                   = spec.game == true,
+        landscape              = spec.landscape == true,
+        size                   = spec.size or 4200,
+        price                  = spec.price or 0,
+        fixBlur                = spec.fixBlur ~= false,
+        keepOpen               = spec.keepOpen == true,
+        ui                     = resolveNuiUrl(appResource, spec, targetRes),
+        icon                   = resolveIconUrl(appResource, spec),
+        wifi                   = spec.wifi,
+        devices                = spec.devices,
+        job                    = spec.job or spec.allowedJobs,
+        requires               = spec.requires,
+        uninstallOnJobLoss     = spec.uninstallOnJobLoss,
+        widgets                = spec.widgets,
+        lockscreenWidgets      = spec.lockscreenWidgets,
+        images                 = spec.images,
+        onOpen                 = spec.onOpen,
+        onClose                = spec.onClose,
+        onUse                  = spec.onUse,
+        onDelete               = spec.onDelete,
     }
 
     local ok, added, err = pcall(function()
@@ -367,27 +400,52 @@ end
 
 local function registerFzSmartphone(targetRes, appResource, spec)
     local uiPath = trimLeadingSlash(spec.uiPath or spec.ui or "ui/index.html")
+    local rawUi = (spec.nuiUrl and spec.nuiUrl ~= "") and spec.nuiUrl or ("%s/%s"):format(appResource, uiPath)
+    local uiVal = appendHostQuery(rawUi, appResource, spec, targetRes)
     local resolvedId = fzSmartphoneAppId(spec.id)
+    local background = spec.background or spec.colors or (type(spec.iconColors) == "table" and spec.iconColors.background) or nil
+    local accent = spec.accent or (type(spec.iconColors) == "table" and spec.iconColors.accent) or nil
     local ok, added, err = pcall(function()
         return exports[targetRes]:AddCustomApp({
-            identifier   = resolvedId,
-            resource     = appResource,
-            name         = spec.name,
-            subtitle     = spec.subtitle,
-            description  = spec.description or spec.name,
-            developer    = spec.developer or "FrameZero Development",
-            category     = spec.category or (spec.game and "Games" or "Utilities"),
-            ui           = ("%s/%s"):format(appResource, uiPath),
-            icon         = resolveIconUrl(appResource, spec),
-            images       = spec.images,
-            size         = spec.size or 4200,
-            price        = spec.price or 0,
-            fixBlur      = spec.fixBlur ~= false,
-            defaultApp   = spec.defaultApp ~= false,
-            preinstalled = spec.defaultApp ~= false,
-            onOpen       = spec.onOpen,
-            onClose      = spec.onClose,
-            onUse        = spec.onUse,
+            identifier             = resolvedId,
+            resource               = appResource,
+            name                   = spec.name,
+            subtitle               = spec.subtitle,
+            description            = spec.description or spec.name,
+            developer              = spec.developer or "FrameZero Development",
+            category               = spec.category or (spec.game and "Games" or "Utilities"),
+            version                = spec.version,
+            whatsNew               = spec.whatsNew,
+            age                    = spec.age or spec.ageRating,
+            ageRating              = spec.ageRating or spec.age,
+            rating                 = spec.rating,
+            parentApp              = spec.parentApp or spec.parent,
+            accent                 = accent,
+            background             = background,
+            colors                 = spec.colors or background,
+            iconColors             = spec.iconColors or (background and { background = background, accent = accent } or nil),
+            iconGlyph              = spec.iconGlyph or spec.glyph,
+            notifications          = spec.notifications or spec.notificationCategories,
+            notificationCategories = spec.notificationCategories or spec.notifications,
+            ui                     = uiVal,
+            icon                   = resolveIconUrl(appResource, spec),
+            images                 = spec.images,
+            size                   = spec.size or 4200,
+            price                  = spec.price or 0,
+            fixBlur                = spec.fixBlur ~= false,
+            game                   = spec.game == true,
+            landscape              = spec.landscape == true,
+            keepOpen               = spec.keepOpen == true,
+            devices                = spec.devices,
+            wifi                   = spec.wifi,
+            job                    = spec.job or spec.allowedJobs,
+            requires               = spec.requires,
+            defaultApp             = spec.defaultApp ~= false,
+            preinstalled           = spec.defaultApp ~= false,
+            onOpen                 = spec.onOpen,
+            onClose                = spec.onClose,
+            onUse                  = spec.onUse,
+            onDelete               = spec.onDelete,
         })
     end)
     if ok and added ~= false then return true end
@@ -405,7 +463,9 @@ local function fzSmartphoneSendMessage(targetRes, appId, payload)
 end
 
 local function fzSmartphoneNotify(targetRes, appId, title, text)
-    exports[targetRes]:SendCustomAppNotification(fzSmartphoneAppId(appId), {
+    local resolvedId = fzSmartphoneAppId(appId)
+    exports[targetRes]:SendCustomAppNotification(resolvedId, {
+        app     = resolvedId,
         title   = title,
         content = text,
         body    = text,
@@ -450,7 +510,7 @@ local function registerSky(targetRes, appResource, spec)
             name             = spec.name,
             description      = spec.description or spec.name,
             developer        = spec.developer or "FrameZero Development",
-            ui               = resolveNuiUrl(appResource, spec),
+            ui               = resolveNuiUrl(appResource, spec, "sky"),
             icon             = resolveIconUrl(appResource, spec),
             defaultInstalled = spec.defaultApp ~= false,
             category         = spec.game and "games" or "utilities",
@@ -487,7 +547,7 @@ local function registerApex(targetRes, appResource, spec)
             name        = spec.name,
             description = spec.description or spec.name,
             icon        = resolveIconUrl(appResource, spec),
-            url         = resolveNuiUrl(appResource, spec),
+            url         = resolveNuiUrl(appResource, spec, "apex"),
             defaultApp  = spec.defaultApp ~= false,
         })
     end)
@@ -495,16 +555,146 @@ local function registerApex(targetRes, appResource, spec)
     return false, added
 end
 
+local function yseriesSendMessage(targetRes, appId, payload)
+    exports[targetRes]:SendAppMessage(appId, payload)
+end
+
+local function yseriesNotify(targetRes, appId, title, text)
+    if exports[targetRes].SendNotification then
+        exports[targetRes]:SendNotification({ app = appId, title = title, text = text })
+    end
+end
+
+local function buildCodemRedirectHtml(url)
+    return ('<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{width:100%%;height:100%%;margin:0;background:#000}</style></head><body><script>location.replace(%q);</script></body></html>'):format(url)
+end
+
+local function registerTgiann(targetRes, appResource, spec)
+    local background = spec.background or spec.colors or (type(spec.iconColors) == "table" and spec.iconColors.background) or nil
+    local accent = spec.accent or (type(spec.iconColors) == "table" and spec.iconColors.accent) or nil
+    local iconColors = spec.iconColors
+    if not iconColors and (background or accent) then
+        iconColors = { background = background, accent = accent }
+    end
+    local ok, added, reason = pcall(function()
+        return exports[targetRes]:AddPhoneApp({
+            identifier             = spec.id,
+            name                   = spec.name,
+            description            = spec.description or spec.name,
+            developer              = spec.developer or "FrameZero Development",
+            defaultApp             = spec.defaultApp ~= false,
+            size                   = spec.size or 4200,
+            ui                     = resolveNuiUrl(appResource, spec, "tgiann"),
+            icon                   = resolveIconUrl(appResource, spec),
+            iconGlyph              = spec.iconGlyph or spec.glyph,
+            iconColors             = iconColors,
+            price                  = spec.price or 0,
+            fixBlur                = spec.fixBlur ~= false,
+            game                   = spec.game == true,
+            parentApp              = spec.parentApp or spec.parent,
+            category               = spec.category,
+            ageRating              = spec.ageRating or spec.age,
+            notificationCategories = spec.notificationCategories or spec.notifications,
+            onOpen                 = spec.onOpen,
+            onClose                = spec.onClose,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, (ok and reason or added)
+end
+
+local function registerCodem(targetRes, appResource, spec)
+    local uiUrl = resolveNuiUrl(appResource, spec, "codem")
+    local ok, added, reason = pcall(function()
+        return exports[targetRes]:AddCustomApp({
+            identifier   = spec.id,
+            name         = spec.name,
+            icon         = resolveIconUrl(appResource, spec),
+            ui           = buildCodemRedirectHtml(uiUrl),
+            description  = spec.description or spec.name,
+            defaultApp   = spec.defaultApp ~= false,
+            notification = true,
+            job          = spec.job or spec.allowedJobs,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, (ok and reason or added)
+end
+
+local function registerHighPhone(targetRes, appResource, spec)
+    local labelEntry = {
+        label       = spec.name,
+        description = spec.description or spec.name,
+    }
+    local lang = (Config and Config.Locale) or "en"
+    local bg = (type(spec.colors) == "table" and spec.colors[1])
+        or (type(spec.background) == "table" and spec.background[1])
+        or spec.accent
+        or "#1c1c1e"
+    local ok, added = pcall(function()
+        return exports[targetRes]:addApplication(spec.id, {
+            developer   = spec.developer or "FrameZero Development",
+            preAdded    = spec.defaultApp ~= false,
+            removable   = true,
+            inAppStore  = true,
+            size        = (tonumber(spec.size) or 4200) / 1000,
+            icon        = {
+                imageUrl   = resolveIconUrl(appResource, spec),
+                background = bg,
+            },
+            externalUrl = resolveNuiUrl(appResource, spec, "high"),
+        }, {
+            en     = labelEntry,
+            [lang] = labelEntry,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, added
+end
+
+local function registerCylex(targetRes, appResource, spec)
+    local ok, added, reason = pcall(function()
+        return exports[targetRes]:AddCustomApp({
+            appId            = spec.id,
+            label            = spec.name,
+            icon             = resolveIconUrl(appResource, spec),
+            ui               = resolveNuiUrl(appResource, spec, "cylex"),
+            defaultInstalled = spec.defaultApp ~= false,
+        })
+    end)
+    if ok and added ~= false then return true end
+    return false, (ok and reason or added)
+end
+
 local function register17Mov(targetRes, appResource, spec)
     local ok, added = pcall(function()
         local e = exports[targetRes]
+        local uiUrl = resolveNuiUrl(appResource, spec, "17mov")
+        local iconUrl = resolveIconUrl(appResource, spec)
+        if e.AddApplication then
+            e:AddApplication({
+                name           = spec.id,
+                label          = spec.name,
+                ui             = uiUrl,
+                icon           = iconUrl,
+                iconBackground = {
+                    angle  = 135,
+                    colors = spec.colors or spec.background or { "#2c2c2e", "#1c1c1e" },
+                },
+                default      = false,
+                preInstalled = spec.defaultApp ~= false,
+                resourceName = appResource,
+                rating       = tonumber(spec.rating) or 4.8,
+            })
+            return true
+        end
         if e.AddCustomApp then
             return e:AddCustomApp({
                 id          = spec.id,
                 name        = spec.name,
                 description = spec.description or spec.name,
-                icon        = resolveIconUrl(appResource, spec),
-                ui          = resolveNuiUrl(appResource, spec),
+                icon        = iconUrl,
+                ui          = uiUrl,
                 defaultApp  = spec.defaultApp ~= false,
             })
         end
@@ -512,6 +702,26 @@ local function register17Mov(targetRes, appResource, spec)
     end)
     if ok and added ~= false then return true end
     return false, added
+end
+
+local function unregister17Mov(targetRes, appId)
+    pcall(function()
+        local e = exports[targetRes]
+        if e.RemoveApplication then
+            e:RemoveApplication({ name = appId })
+        elseif e.RemoveCustomApp then
+            e:RemoveCustomApp(appId)
+        end
+    end)
+end
+
+local function mov17SendMessage(targetRes, appId, payload)
+    local e = exports[targetRes]
+    if e.SendAppMessage then
+        e:SendAppMessage(appId, payload)
+    elseif e.SendCustomAppMessage then
+        e:SendCustomAppMessage(appId, payload)
+    end
 end
 
 local function removeById(fnName)
@@ -613,7 +823,11 @@ local BUILTIN_ADAPTERS = {
         end,
         keepAlive  = 120000, -- a home do Jester perde os apps custom quando a NUI reinicia
     },
-    { name = "yseries",       resources = { "yseries", "yflip-phone" },           shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerYSeries,   unregister = unregisterYSeries },
+    { name = "yseries",       resources = { "yseries", "yphone", "yflip-phone" }, shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerYSeries,   unregister = unregisterYSeries, sendMessage = yseriesSendMessage, notify = yseriesNotify },
+    { name = "tgiann-phone",  resources = { "tgiann-phone" },                       shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerTgiann,    unregister = removeById("RemovePhoneApp"), sendMessage = function(t, id, p) exports[t]:SendPhoneAppMessage(id, p) end },
+    { name = "codem-phone",   resources = { "codem-phone" },                        shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerCodem,     unregister = removeById("RemoveCustomApp"), sendMessage = function(t, id, p) exports[t]:SendCustomAppMessage(id, p) end },
+    { name = "high-phone",    resources = { "high-phone" },                         shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerHighPhone, unregister = function() end, sendMessage = function(t, id, p) exports[t]:sendAppNui(id, p) end },
+    { name = "cylex_phone",   resources = { "cylex_phone" },                        shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerCylex,     unregister = removeById("RemoveCustomApp"), sendMessage = function(t, id, p) exports[t]:SendCustomNUIMessage(id, p) end },
     { name = "gksphone",      resources = { "gksphone" },                         shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerGksPhone,  unregister = unregisterGksPhone },
     { name = "qs-smartphone", resources = { "qs-smartphone-pro", "qs-smartphone" }, shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerQuasar, unregister = unregisterQuasar },
     {
@@ -631,14 +845,14 @@ local BUILTIN_ADAPTERS = {
         end,
     },
     {
-        name = "sky-phone", resources = { "sky_phone", "af_phone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
+        name = "sky-phone", resources = { "sky_phone", "af_phone" }, shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
         sendMessage = function(targetRes, appId, payload) exports[targetRes]:SendCustomAppMessage(tostring(appId):lower(), payload) end,
         notify = function(targetRes, appId, title, text)
             exports[targetRes]:SendCustomAppNotification(tostring(appId):lower(), { title = title, text = text })
         end,
     },
     {
-        name = "af_phone", resources = { "af_phone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
+        name = "af_phone", resources = { "af_phone" }, shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = registerSky, unregister = removeById("RemoveCustomApp"),
         sendMessage = function(targetRes, appId, payload) exports[targetRes]:SendCustomAppMessage(tostring(appId):lower(), payload) end,
         notify = function(targetRes, appId, title, text)
             exports[targetRes]:SendCustomAppNotification(tostring(appId):lower(), { title = title, text = text })
@@ -659,7 +873,7 @@ local BUILTIN_ADAPTERS = {
             exports[targetRes]:SendNotification(appId, title, text)
         end,
     },
-    { name = "17mov_Phone", resources = { "17mov_Phone" }, register = register17Mov, unregister = removeById("RemoveCustomApp") },
+    { name = "17mov_Phone", resources = { "17mov_Phone" }, shadowProviders = { "framezero_phone", "framezero_smartphone" }, register = register17Mov, unregister = unregister17Mov, sendMessage = mov17SendMessage },
 }
 
 -- Spec do app + ajustes específicos de um celular (spec.overrides["lb-phone"] = { size = 6000 }).
