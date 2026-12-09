@@ -247,6 +247,85 @@ function API.IsPlayerDead()
     return ped ~= 0 and (IsEntityDead(ped) or GetEntityHealth(ped) <= 101)
 end
 
+function API.GetJob()
+    local info = API.Info()
+    local fw = info and info.framework
+    if fw == "qbox" and framezero.IsStarted("qbx_core") then
+        local ok, pd = pcall(function() return exports.qbx_core:GetPlayerData() end)
+        local j = ok and pd and pd.job
+        if j then
+            return {
+                name = j.name,
+                label = j.label or j.name,
+                grade = j.grade and j.grade.level or 0,
+                gradeLabel = j.grade and j.grade.name,
+                isboss = j.isboss == true,
+                onDuty = j.onduty ~= false,
+            }
+        end
+    elseif fw == "qbcore" and framezero.IsStarted("qb-core") then
+        local ok, pd = pcall(function() return exports["qb-core"]:GetCoreObject().Functions.GetPlayerData() end)
+        local j = ok and pd and pd.job
+        if j then
+            return {
+                name = j.name,
+                label = j.label or j.name,
+                grade = j.grade and j.grade.level or 0,
+                gradeLabel = j.grade and j.grade.name,
+                isboss = j.isboss == true,
+                onDuty = j.onduty ~= false,
+            }
+        end
+    elseif fw == "esx" and framezero.IsStarted("es_extended") then
+        local ok, pd = pcall(function() return exports["es_extended"]:getSharedObject().GetPlayerData() end)
+        local j = ok and pd and pd.job
+        if j then
+            return {
+                name = j.name,
+                label = j.label or j.name,
+                grade = tonumber(j.grade) or 0,
+                gradeLabel = j.grade_label,
+                isboss = j.grade_name == "boss",
+                onDuty = j.onDuty ~= false,
+            }
+        end
+    end
+    return API.TriggerCallback("framezero_bridge:clientJob", 4000)
+end
+
+function API.GetNeeds()
+    local hunger, thirst, stress = nil, nil, nil
+    local ls = LocalPlayer and LocalPlayer.state
+    if ls then
+        if tonumber(ls.hunger) then hunger = math.max(0, math.min(100, math.floor(tonumber(ls.hunger)))) end
+        if tonumber(ls.thirst) then thirst = math.max(0, math.min(100, math.floor(tonumber(ls.thirst)))) end
+        if tonumber(ls.stress) then stress = math.max(0, math.min(100, math.floor(tonumber(ls.stress)))) end
+    end
+    local info = API.Info()
+    local fw = info and info.framework
+    if (not hunger or not thirst or not stress) and (fw == "qbcore" or fw == "qbox" or fw == "aicore") and framezero.IsStarted("qb-core") then
+        pcall(function()
+            local QB = exports["qb-core"]:GetCoreObject()
+            local pd = QB and QB.Functions and QB.Functions.GetPlayerData()
+            local meta = pd and pd.metadata
+            if meta then
+                if not hunger and tonumber(meta.hunger) then hunger = math.max(0, math.min(100, math.floor(tonumber(meta.hunger)))) end
+                if not thirst and tonumber(meta.thirst) then thirst = math.max(0, math.min(100, math.floor(tonumber(meta.thirst)))) end
+                if not stress and tonumber(meta.stress) then stress = math.max(0, math.min(100, math.floor(tonumber(meta.stress)))) end
+            end
+        end)
+    end
+    if not hunger or not thirst or not stress then
+        local srv = API.TriggerCallback("framezero_bridge:clientNeeds", 2500)
+        if type(srv) == "table" then
+            if not hunger and tonumber(srv.hunger) then hunger = srv.hunger end
+            if not thirst and tonumber(srv.thirst) then thirst = srv.thirst end
+            if not stress and tonumber(srv.stress) then stress = srv.stress end
+        end
+    end
+    return { hunger = hunger, thirst = thirst, stress = stress }
+end
+
 -- Fechar Inventário Ativo
 function API.CloseInventory()
     if framezero.IsStarted("ox_inventory") and exports["ox_inventory"].closeInventory then
