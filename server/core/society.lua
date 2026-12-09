@@ -25,12 +25,22 @@ local BANKS = { "framezero_banking", "ai-core", "Renewed-Banking", "qb-banking",
 
 -- A tabela society_money só vale quando não há sistema bancário: com um iniciado, a recusa
 -- dele é a resposta. A tabela é conferida antes porque consultar uma inexistente pode travar.
+local tableCache, tableCheckedAt = nil, 0
 local function useTable()
     for _, bank in ipairs(BANKS) do
         if framezero.IsStarted(bank) then return false end
     end
-    return framezero.DB.TableExists("society_money")
+    -- existência da tabela em cache por 60 s (evita um SHOW TABLES a cada chamada)
+    local now = GetGameTimer()
+    if tableCache == nil or now - tableCheckedAt > 60000 then
+        tableCache = framezero.DB.TableExists("society_money")
+        tableCheckedAt = now
+    end
+    return tableCache
 end
+
+-- Uma retirada por sociedade de cada vez: a checagem de saldo e a retirada não se intercalam
+local removing = {}
 
 function framezero.Society.GetMoney(society)
     local job = cleanJob(society)
@@ -168,11 +178,30 @@ function framezero.Society.AddMoney(society, amount, reason)
     return (tonumber(rows) or 0) > 0
 end
 
+local removeMoney
+
 function framezero.Society.RemoveMoney(society, amount, reason)
     amount = framezero.PositiveInt(amount)
     if not amount or amount <= 0 then return false end
     local job = cleanJob(society)
     if job == "" then return false end
+
+    local deadline = GetGameTimer() + 5000
+    while removing[job] do
+        if GetGameTimer() > deadline then return false end
+        Wait(0)
+    end
+    removing[job] = true
+    local ok, res = pcall(removeMoney, society, job, amount, reason)
+    removing[job] = nil
+    if not ok then
+        framezero.Log("error", "Society.RemoveMoney: %s", tostring(res))
+        return false
+    end
+    return res == true
+end
+
+removeMoney = function(society, job, amount, reason)
 
     -- Verifica saldo prévio para nunca negativar
     local current = framezero.Society.GetMoney(society)
