@@ -731,14 +731,14 @@ function API.CloseInventory(src)
 end
 
 -- Registra um item usável de forma unificada
-function API.RegisterUsableItem(item, cb)
+local function registerUsableNow(item, cb, reapply)
     if type(item) ~= "string" or item == "" or type(cb) ~= "function" then return false end
     local inv = framezero.Active.inventory
     if inv and inv.registerUsable then
         local ok = pcall(inv.registerUsable, item, cb)
         if ok then return true end
     end
-    if framezero.IsStarted("ox_inventory") then
+    if framezero.IsStarted("ox_inventory") and not reapply then
         local exportName = "use" .. item:gsub("^%l", string.upper)
         exports(exportName, function(event, _item, inventory, slot, data)
             if event == "usingItem" then
@@ -1184,6 +1184,210 @@ API.RegisterStash = function(id, label, slots, maxWeight, owner) return framezer
 API.StashCount = function(id, item) return framezero.Stashes and framezero.Stashes.Count(id, item) or 0 end
 API.StashAdd = function(id, item, count, metadata) return framezero.Stashes and framezero.Stashes.Add(id, item, count, metadata) or false end
 API.StashRemove = function(id, item, count, metadata) return framezero.Stashes and framezero.Stashes.Remove(id, item, count, metadata) or false end
+
+-- ─────────────────────────────────────────────────────────────────────────────
+-- Extensões (inspiradas no ai-core): dinheiro seguro, ledger, inventário em lote, jobs e contagens
+-- ─────────────────────────────────────────────────────────────────────────────
+
+-- Itens usáveis: guardados e reaplicados quando o inventário/framework reinicia
+local usableRegistry = {}
+
+function API.RegisterUsableItem(item, cb)
+    if type(item) ~= "string" or item == "" or type(cb) ~= "function" then return false end
+    usableRegistry[item] = { cb = cb, res = GetInvokingResource() }
+    return registerUsableNow(item, cb)
+end
+
+local REAPPLY_ON_START = {
+    "ox_inventory", "qs-inventory", "qs-inventory-pro", "snt-inventory", "snt-inventory-pro",
+    "qb-inventory", "ai-inventory", "ai-core", "qb-core", "qbx_core", "es_extended",
+}
+
+AddEventHandler("onServerResourceStart", function(res)
+    if res == framezero.Resource then return end
+    local match = false
+    for _, name in ipairs(REAPPLY_ON_START) do
+        if name == res then match = true break end
+    end
+    if not match then return end
+    CreateThread(function()
+        Wait(2000)
+        for item, entry in pairs(usableRegistry) do
+            pcall(registerUsableNow, item, entry.cb, true)
+        end
+    end)
+end)
+
+-- Dinheiro seguro --------------------------------------------------------------
+-- Referência de conta: { source = 12, account = "bank" } ou { owner = "job"|"gang", id = "police", account = "bank" }
+function API.TransferMoney(from, to, amount, reason, fee)
+    if not isAllowedResource() then return false end
+    return framezero.Transfer.Money(from, to, amount, reason, fee)
+end
+
+-- { rows = { { id, amount, balance, reason, actor, at } }, next = <id> | nil }  (mais novo primeiro)
+function API.GetAccountHistory(ref, query)
+    if not isAllowedResource() then return { rows = {} } end
+    return framezero.Ledger.GetHistory(ref, query)
+end
+
+function API.GetSharedMoney(kind, id, account)
+    return framezero.SharedMoney.Get(kind, id, account)
+end
+
+function API.AddSharedMoney(kind, id, amount, reason, account)
+    if not isAllowedResource() then return false end
+    return framezero.SharedMoney.Add(kind, id, amount, reason, account)
+end
+
+function API.RemoveSharedMoney(kind, id, amount, reason, account)
+    if not isAllowedResource() then return false end
+    return framezero.SharedMoney.Remove(kind, id, amount, reason, account)
+end
+
+-- Inventário em lote ---------------------------------------------------------------
+-- items = { { name = "water", count = 2, metadata = {} }, ... }: valida peso e espaço de todos juntos.
+function API.CanCarryItems(src, items)
+    if not isOnline(src) or type(items) ~= "table" or #items == 0 then return false end
+    src = tonumber(src)
+
+    local list, merged = {}, {}
+    for _, it in ipairs(items) do
+        local name = it.name or it.item
+        local count = framezero.PositiveInt(it.count or it.amount)
+        if type(name) ~= "string" or not count then return false end
+        if it.metadata == nil and merged[name] then
+            merged[name].count = merged[name].count + count
+        else
+            local entry = { name = name, count = count, metadata = it.metadata }
+            list[#list + 1] = entry
+            if it.metadata == nil then merged[name] = entry end
+        end
+    end
+
+    local adapter = framezero.Active.inventory
+    if adapter and adapter.canCarryItems then
+        local ok, res = pcall(adapter.canCarryItems, src, list)
+        if ok and res ~= nil then return res == true end
+    end
+    local fw = framework()
+    if fw and fw.canCarryItems then
+        local ok, res = pcall(fw.canCarryItems, src, list)
+        if ok and res ~= nil then return res == true end
+    end
+
+    -- Alternativa: peso total (quando o inventário informa) + checagem item a item
+    if adapter and adapter.canCarryWeight then
+        local total = 0
+        for _, it in ipairs(list) do total = total + API.GetItemWeight(it.name) * it.count end
+        local ok, res = pcall(adapter.canCarryWeight, src, total)
+        if ok and res == false then return false end
+    end
+    for _, it in ipairs(list) do
+        if not API.CanCarry(src, it.name, it.count, it.metadata) then return false end
+    end
+    return true
+end
+
+-- Grava o inventário do jogador agora (antes de venda, apreensão etc.). cb(true|false).
+function API.SaveInventory(src, cb)
+    local function done(v)
+        if type(cb) == "function" then pcall(cb, v == true) end
+    end
+    if not isOnline(src) then return done(false) end
+    local adapter = framezero.Active.inventory
+    local fn = (adapter and adapter.saveInventory) or (framework() and framework().saveInventory)
+    if not fn then return done(false) end
+    local finished = false
+    local ok = pcall(fn, tonumber(src), function(saved)
+        if finished then return end
+        finished = true
+        done(saved)
+    end)
+    if not ok then return done(false) end
+    SetTimeout(10000, function()
+        if finished then return end
+        finished = true
+        done(false)
+    end)
+end
+
+function API.SetMaxWeight(src, grams)
+    if not isAllowedResource() then return false end
+    grams = tonumber(grams)
+    if not isOnline(src) or not grams or grams <= 0 then return false end
+    return inv("setMaxWeight", tonumber(src), math.floor(grams)) == true
+end
+
+function API.ClearInventory(src)
+    if not isAllowedResource() then return false end
+    if not isOnline(src) then return false end
+    return inv("clearInventory", tonumber(src)) == true
+end
+
+-- Jobs, duty e contagens -------------------------------------------------------------
+-- Lista de jobs do jogador: { { name, label, grade, gradeLabel, onDuty } } (o primeiro é o atual)
+function API.GetJobs(src)
+    if not isOnline(src) then return {} end
+    local list = framework() and framework().getJobs and framezero.Call("framework", "getJobs", tonumber(src))
+    if type(list) == "table" and #list > 0 then return list end
+    local job = API.GetJob(src)
+    return job and { job } or {}
+end
+
+function API.GetOnDutyCount(jobName)
+    if type(jobName) ~= "string" or jobName == "" then return 0 end
+    if framework() and framework().onDutyCount then
+        local n = tonumber(framezero.Call("framework", "onDutyCount", jobName))
+        if n then return n end
+    end
+    local count = 0
+    for _, src in ipairs(API.GetPlayers()) do
+        local job = API.GetJob(src)
+        if job and job.name == jobName and job.onDuty ~= false then count = count + 1 end
+    end
+    return count
+end
+
+-- Mudança na contagem de um item. Só informa onde o inventário avisa (ai-core): ReportsItemCounts()
+-- retorna false nos demais; nesse caso o script precisa manter o próprio fallback.
+local countHandlers = {}
+
+function API.ReportsItemCounts()
+    if not framezero.IsStarted("ai-core") or not exports["ai-core"].ReportsItemCounts then return false end
+    local ok, res = pcall(function() return exports["ai-core"]:ReportsItemCounts() == true end)
+    return ok and res == true
+end
+
+function API.OnItemCount(handler)
+    if type(handler) ~= "function" then return false end
+    countHandlers[#countHandlers + 1] = { cb = handler, res = GetInvokingResource() }
+    return true
+end
+
+AddEventHandler("ai-core:itemCount", function(src, changes)
+    if type(src) ~= "number" or type(changes) ~= "table" or #countHandlers == 0 then return end
+    for _, c in ipairs(changes) do
+        if type(c) == "table" and type(c[1]) == "string" and type(c[2]) == "number" then
+            runCallbacks(countHandlers, "OnItemCount", src, c[1], c[2], tonumber(c[3]) or 0)
+        end
+    end
+end)
+
+AddEventHandler("onResourceStop", function(res)
+    if res == framezero.Resource then return end
+    for i = #countHandlers, 1, -1 do
+        if countHandlers[i].res == res then table.remove(countHandlers, i) end
+    end
+    for item, entry in pairs(usableRegistry) do
+        if entry.res == res then usableRegistry[item] = nil end
+    end
+end)
+
+-- Limitador: true quando ainda cabe na janela. Ex.: API.RateLimit(src, "abrirLoja", 3, 10000)
+function API.RateLimit(src, key, limit, windowMs)
+    return framezero.RateLimit.Allow(src, key, limit, windowMs)
+end
 
 function API.Info()
     return {
