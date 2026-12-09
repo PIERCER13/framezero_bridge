@@ -1,5 +1,5 @@
 -- Adaptador unificado de Faturas / Billing externo para framezero_bridge.
--- Suporta: codem-billingv2, RxBilling, mBill, bs-bill (+ fallback vazio).
+-- Suporta: codem-billingv2, RxBilling, mBill, bs-bill, okokBilling, esx_billing, qb-management (+ fallback vazio).
 
 framezero.Billing = framezero.Billing or {}
 
@@ -8,6 +8,9 @@ local SYSTEMS = {
     "RxBilling",
     "mBill",
     "bs-bill",
+    "okokBilling",
+    "esx_billing",
+    "qb-management",
 }
 
 local function safe(fn, fallback)
@@ -103,6 +106,60 @@ function framezero.Billing.GetPendingInvoices(src)
         end
     end
 
+    if framezero.IsStarted("okokBilling") and framezero.DB.TableExists("okokbilling") then
+        local rows = framezero.DB.Query("SELECT * FROM `okokbilling` WHERE `receiver_identifier` = ? AND `status` = 'unpaid'", { cid }) or {}
+        for _, r in ipairs(rows) do
+            local invId = tostring(r.id or "")
+            local amt = math.floor(tonumber(r.invoice_value) or 0)
+            if invId ~= "" and amt > 0 then
+                out[#out + 1] = {
+                    id     = invId,
+                    system = "okokBilling",
+                    label  = r.society_name or r.author_name or "okokBilling",
+                    amount = amt,
+                    reason = r.notes or r.item or "",
+                    status = "pending",
+                }
+            end
+        end
+    end
+
+    if framezero.IsStarted("esx_billing") and framezero.DB.TableExists("billing") then
+        local rows = framezero.DB.Query("SELECT * FROM `billing` WHERE `identifier` = ?", { cid }) or {}
+        for _, r in ipairs(rows) do
+            local invId = tostring(r.id or "")
+            local amt = math.floor(tonumber(r.amount) or 0)
+            if invId ~= "" and amt > 0 then
+                out[#out + 1] = {
+                    id     = invId,
+                    system = "esx_billing",
+                    label  = r.target or "Billing",
+                    amount = amt,
+                    reason = r.label or "",
+                    status = "pending",
+                }
+            end
+        end
+    end
+
+    if framezero.IsStarted("qb-management") and framezero.DB.TableExists("phone_invoices") then
+        local rows = framezero.DB.Query("SELECT * FROM `phone_invoices` WHERE `citizenid` = ?", { cid }) or {}
+        for _, r in ipairs(rows) do
+            local invId = tostring(r.id or "")
+            local amt = math.floor(tonumber(r.amount) or 0)
+            if invId ~= "" and amt > 0 then
+                out[#out + 1] = {
+                    id     = invId,
+                    system = "qb-management",
+                    label  = r.society or r.sender or "BossMenu",
+                    amount = amt,
+                    reason = r.sendercitizenid or "",
+                    status = "pending",
+                }
+            end
+        end
+    end
+
     return out
 end
 
@@ -129,6 +186,27 @@ function framezero.Billing.PayInvoice(src, invoiceId, system)
             end
             return false
         end, false)
+    elseif sys == "okokBilling" and framezero.IsStarted("okokBilling") and framezero.DB.TableExists("okokbilling") then
+        local cid = framezero.API.GetPlayerId(src)
+        local row = cid and framezero.DB.Query("SELECT * FROM `okokbilling` WHERE `id` = ? AND `receiver_identifier` = ? AND `status` = 'unpaid' LIMIT 1", { tonumber(invoiceId) or invoiceId, cid })[1]
+        if row and framezero.API.RemoveMoney(src, math.floor(tonumber(row.invoice_value) or 0), "bank") then
+            framezero.DB.Execute("UPDATE `okokbilling` SET `status` = 'paid', `paid_date` = NOW() WHERE `id` = ?", { row.id })
+            return true
+        end
+    elseif sys == "esx_billing" and framezero.IsStarted("esx_billing") and framezero.DB.TableExists("billing") then
+        local cid = framezero.API.GetPlayerId(src)
+        local row = cid and framezero.DB.Query("SELECT * FROM `billing` WHERE `id` = ? AND `identifier` = ? LIMIT 1", { tonumber(invoiceId) or invoiceId, cid })[1]
+        if row and framezero.API.RemoveMoney(src, math.floor(tonumber(row.amount) or 0), "bank") then
+            framezero.DB.Execute("DELETE FROM `billing` WHERE `id` = ?", { row.id })
+            return true
+        end
+    elseif sys == "qb-management" and framezero.IsStarted("qb-management") and framezero.DB.TableExists("phone_invoices") then
+        local cid = framezero.API.GetPlayerId(src)
+        local row = cid and framezero.DB.Query("SELECT * FROM `phone_invoices` WHERE `id` = ? AND `citizenid` = ? LIMIT 1", { tonumber(invoiceId) or invoiceId, cid })[1]
+        if row and framezero.API.RemoveMoney(src, math.floor(tonumber(row.amount) or 0), "bank") then
+            framezero.DB.Execute("DELETE FROM `phone_invoices` WHERE `id` = ?", { row.id })
+            return true
+        end
     end
     return false
 end
