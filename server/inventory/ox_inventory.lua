@@ -45,6 +45,22 @@ framezero.RegisterAdapter("inventory", "ox_inventory", {
         return true
     end,
 
+    canCarryWeight = function(src, weight)
+        local ok, res = pcall(function() return ox():CanCarryWeight(src, weight) end)
+        if ok and res ~= nil then return res == true end
+        return nil
+    end,
+
+    setMaxWeight = function(src, grams)
+        local ok = pcall(function() ox():SetMaxWeight(src, grams) end)
+        return ok
+    end,
+
+    clearInventory = function(src)
+        local ok = pcall(function() ox():ClearInventory(src) end)
+        return ok
+    end,
+
     getInventory = function(src)
         local list = {}
         for _, it in pairs(ox():GetInventoryItems(src) or {}) do
