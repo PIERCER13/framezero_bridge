@@ -78,6 +78,32 @@ framezero.RegisterAdapter("phone", "framezero_phone", {
         end, false)
     end,
 
+    getContacts = function(src)
+        return safe(function()
+            local e = fz()
+            if e.getContacts then return e:getContacts(src) end
+            return nil
+        end, nil)
+    end,
+
+    isFlightMode = function(src)
+        return safe(function()
+            local e = fz()
+            if e.isFlightMode then return e:isFlightMode(src) == true end
+            if e.isAirplaneMode then return e:isAirplaneMode(src) == true end
+            return false
+        end, false)
+    end,
+
+    hasPhone = function(src)
+        return safe(function()
+            local e = fz()
+            if e.hasPhone then return e:hasPhone(src) == true end
+            if e.getPhoneNumber then return e:getPhoneNumber(src) ~= nil end
+            return false
+        end, false)
+    end,
+
     emergencyAlert = function(src, data)
         return safe(function()
             local title = data.title and data.title ~= "" and data.title or "Alerta"
