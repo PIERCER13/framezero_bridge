@@ -110,7 +110,35 @@ framezero.RegisterAdapter("vehicles", "qbx_vehicles", {
     end,
 })
 
--- jg-advancedgarages / cd_garage / loaf_garage / okokGarage / op-garages / codem-garage / qb-garages / esx_garage
+-- Normaliza linhas SQL de garagens para uso direto em celulares/valet mantendo os campos brutos.
+local function normalizeGarageRows(rows)
+    local out = {}
+    for _, r in ipairs(type(rows) == "table" and rows or {}) do
+        if type(r) == "table" then
+            local props = nil
+            if type(r.vehicle) == "string" and r.vehicle:sub(1, 1) == "{" then
+                props = framezero.DecodeJson(r.vehicle)
+            elseif type(r.mods) == "string" and r.mods:sub(1, 1) == "{" then
+                props = framezero.DecodeJson(r.mods)
+            end
+            local state = tonumber(r.state)
+            if state == nil then
+                state = (r.stored == 1 or r.stored == true or r.in_garage == 1 or r.in_garage == true) and 1 or 0
+            end
+            r.plate  = tostring(r.plate or r.placa or (props and props.plate) or "")
+            r.model  = tostring(r.model or (props and props.model) or r.vehicle or "")
+            r.garage = tostring(r.garage or r.parking or r.garage_id or r.vehicleGarage or "Garagem")
+            r.state  = state
+            r.fuel   = tonumber(r.fuel or (props and props.fuelLevel)) or 100
+            r.engine = tonumber(r.engine or (props and props.engineHealth)) or 1000
+            r.body   = tonumber(r.body or (props and props.bodyHealth)) or 1000
+            out[#out + 1] = r
+        end
+    end
+    return out
+end
+
+-- jg-advancedgarages / cd_garage / loaf_garage / okokGarage / op-garages / codem-garage / qb-garages / qbx_garages / esx_garage
 local function registerSqlGarage(name, priority, resourceNames, tbl, idCol, modelCol, extraInsert)
     framezero.RegisterAdapter("vehicles", name, {
         priority = priority,
@@ -146,7 +174,7 @@ local function registerSqlGarage(name, priority, resourceNames, tbl, idCol, mode
         end,
         getPlayerVehicles = function(_, id)
             if not framezero.DB.TableExists(tbl) then return {} end
-            return framezero.DB.Query(("SELECT * FROM `%s` WHERE `%s` = ?"):format(tbl, idCol), { id }) or {}
+            return normalizeGarageRows(framezero.DB.Query(("SELECT * FROM `%s` WHERE `%s` = ?"):format(tbl, idCol), { id }) or {})
         end,
     })
 end
@@ -157,6 +185,12 @@ registerSqlGarage("okokGarage",         21, { "okokGarage" },         "player_ve
 registerSqlGarage("op-garages",         21, { "op-garages", "op_garages" }, "player_vehicles", "citizenid", "vehicle")
 registerSqlGarage("codem-garage",       21, { "codem-garage" },       "player_vehicles", "citizenid", "vehicle")
 registerSqlGarage("loaf_garage",        21, { "loaf_garage" },        "owned_vehicles",  "owner",     "vehicle")
+registerSqlGarage("vms_garagesv2",      21, { "vms_garagesv2" },      "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("RxGarages",          21, { "RxGarages" },          "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("qbx_garages",        21, { "qbx_garages" },        "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("mGarage",            20, { "mGarage" },            "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("bs-garages",         20, { "bs-garages" },         "player_vehicles", "citizenid", "vehicle")
+registerSqlGarage("tgiann-realparking", 20, { "tgiann-realparking" }, "player_vehicles", "citizenid", "vehicle")
 registerSqlGarage("qb-garages",         15, { "qb-garages" },         "player_vehicles", "citizenid", "vehicle")
 registerSqlGarage("esx_garage",         14, { "esx_garage" },         "owned_vehicles",  "owner",     "vehicle")
 
@@ -217,61 +251,6 @@ framezero.RegisterAdapter("vehicles", "nn_garages", {
     end,
 
     getPlayerVehicles = function(_, id)
-        return framezero.DB.Query("SELECT * FROM player_vehicles WHERE citizenid = ? OR owner = ?", { id, id }) or {}
+        return normalizeGarageRows(framezero.DB.Query("SELECT * FROM player_vehicles WHERE citizenid = ? OR owner = ?", { id, id }) or {})
     end,
 })
-
--- jg-advancedgarages / cd_garage / loaf_garage / okokGarage / op-garages / codem-garage / qb-garages / esx_garage
-local function registerSqlGarage(name, priority, resourceNames, tbl, idCol, modelCol, extraInsert)
-    framezero.RegisterAdapter("vehicles", name, {
-        priority = priority,
-        detect = function()
-            for _, r in ipairs(resourceNames) do
-                if framezero.IsStarted(r) then return true end
-            end
-            return false
-        end,
-        init = function() return true end,
-        giveVehicle = function(id, model, plate, opts)
-            if extraInsert then
-                local ok, outPlate = extraInsert(id, model, plate, opts)
-                if ok then return true, outPlate or plate end
-            end
-            if framezero.DB.TableExists(tbl) then
-                local garage = opts and opts.garage or Config.VehicleDefaults.Garage
-                framezero.DB.Insert(
-                    ("INSERT INTO `%s` (`%s`, `%s`, `plate`, `garage`, `state`) VALUES (?, ?, ?, ?, 1)"):format(tbl, idCol, modelCol),
-                    { id, model, plate, garage }
-                )
-                return true, plate
-            end
-            return false
-        end,
-        hasVehicle = function(id, model)
-            if not framezero.DB.TableExists(tbl) then return false end
-            return framezero.DB.Scalar(("SELECT 1 FROM `%s` WHERE `%s` = ? AND `%s` = ? LIMIT 1"):format(tbl, idCol, modelCol), { id, model }) ~= nil
-        end,
-        plateExists = function(plate)
-            if not framezero.DB.TableExists(tbl) then return false end
-            return framezero.DB.Scalar(("SELECT 1 FROM `%s` WHERE `plate` = ? LIMIT 1"):format(tbl), { plate:gsub("^%s*(.-)%s*$", "%1") }) ~= nil
-        end,
-        getPlayerVehicles = function(_, id)
-            if not framezero.DB.TableExists(tbl) then return {} end
-            return framezero.DB.Query(("SELECT * FROM `%s` WHERE `%s` = ?"):format(tbl, idCol), { id }) or {}
-        end,
-    })
-end
-
-registerSqlGarage("jg-advancedgarages", 24, { "jg-advancedgarages" }, "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("cd_garage",          23, { "cd_garage" },          "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("okokGarage",         21, { "okokGarage" },         "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("op-garages",         21, { "op-garages", "op_garages" }, "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("codem-garage",       21, { "codem-garage" },       "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("loaf_garage",        21, { "loaf_garage" },        "owned_vehicles",  "owner",     "vehicle")
-registerSqlGarage("qb-garages",         15, { "qb-garages" },         "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("esx_garage",         14, { "esx_garage" },         "owned_vehicles",  "owner",     "vehicle")
-registerSqlGarage("vms_garagesv2",      21, { "vms_garagesv2" },      "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("RxGarages",          21, { "RxGarages" },          "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("mGarage",            20, { "mGarage" },            "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("bs-garages",         20, { "bs-garages" },         "player_vehicles", "citizenid", "vehicle")
-registerSqlGarage("tgiann-realparking", 20, { "tgiann-realparking" }, "player_vehicles", "citizenid", "vehicle")
