@@ -24,7 +24,7 @@ Every FrameZero script talks to your server through **one** unified API, instead
 for every framework, inventory, and notification system. You install the bridge once; the scripts just use the
 global `framezero`. On most servers there is **nothing to configure** — everything in `config/shared.lua` stays `"auto"`.
 
-> Author: **piercer** · Current version: **1.6.1**
+> Author: **piercer** · Current version: **1.8.0**
 
 ## 🚀 Installation
 
@@ -82,16 +82,25 @@ end)
 | `HasPermission(src, perm)` | `bool` (group/job/ACE, per framework) |
 | `GetJob(src)` | `{ name, label, grade, gradeLabel, onDuty }` |
 | `SetDuty(src, onDuty)` | `bool` (updates player on-duty / off-duty status) |
+| `IsBoss(src, jobName)` | `bool` (checks boss/management grade for the job) |
+| `SetJob(target, job, grade)` / `RemoveJob(target, job)` | updates or removes player's job |
+| `GetJobDefinition(jobName)` / `GetAllJobs()` / `GetJobMembers(jobName)` | job grades metadata and member lists |
+| `GetGang(src)` / `HasGang(src, gang, minGrade)` | gang info and membership check |
+| `GetNeeds(src)` | `{ hunger, thirst, stress? }` |
 | `OnPlayerLoaded(cb)` / `OnPlayerUnloaded(cb)` | registers a `(src, id)` callback |
 
-### Money — `account`: `"cash"` (default) · `"bank"` · `"dirty"`
-`GetMoney(src, account)` · `AddMoney(src, amount, account)` · `RemoveMoney(src, amount, account)`
-
-### Society & Gang Accounts 💼
-* `GetSocietyMoney(societyName)` — Retrieves society account balance (`Renewed-Banking`, `qb-banking`, `qb-management`, `esx_addonaccount`, `vRP`).
-* `AddSocietyMoney(societyName, amount)` — Deposits funds into society account.
-* `RemoveSocietyMoney(societyName, amount)` — Withdraws funds from society account.
-* `Add`/`Remove` return `true` only when the balance actually changed. If a banking resource is running and refuses, the result is `false`. Without one (vRP/Creative), the `society_money` table (`society` as unique key, `money`) is used and must already exist.
+### Money, Personal Banking, Billing & Societies 💼
+* **Framework Money (`account`: `"cash"` default · `"bank"` · `"dirty"`):**
+  `GetMoney(src, account)` · `AddMoney(src, amount, account)` · `RemoveMoney(src, amount, account)`
+* **Personal Banking Resources (with framework `"bank"` fallback):**
+  `GetBankBalance(src)` · `AddBankMoney(src, amount, reason)` · `RemoveBankMoney(src, amount, reason)`
+  *(supports `framezero_banking`, `wasabi_banking`, `omes_banking`, `prism_banking`, `tgg-banking`, `okokBanking`, `Renewed-Banking`, `qb-banking`, `fd_banking`, `snipe-banking`, `esx_banking`)*
+* **Billing & Invoices:**
+  `GetPendingInvoices(src)` · `PayInvoice(src, invoiceId, sys)` (`codem-billingv2`, `RxBilling`, `mBill`, `bs-bill`)
+* **Society & Business Accounts:**
+  `GetSocietyMoney(societyName)` · `AddSocietyMoney(societyName, amount, reason)` · `RemoveSocietyMoney(societyName, amount, reason)`
+  * Supports `framezero_banking`, `ai-core`, `Renewed-Banking`, `qb-banking`, `snipe-banking`, `fd_banking`, `qbx_management`, `qb-management`, `okokBanking`, `esx_addonaccount`, and vRP/`society_money` fallback.
+  * `Add`/`Remove` return `true` only when the balance actually changed. Without a dedicated banking resource (vRP/Creative), `society_money` (`society` unique key, `money`) is used if it exists.
 
 ### Items & Stashes — uses the detected inventory (ox, qs, snt, etc.) or the framework's
 * `GetItemCount(src, item, metadata)` · `HasItem(src, item, amount, metadata)` · `CanCarry(src, item, amount, metadata)` · `AddItem(src, item, amount, metadata)` · `RemoveItem(src, item, amount, metadata)` · `GetInventory(src)` · `GetItemLabel(item)` · `GetItemWeight(item)`
@@ -103,14 +112,19 @@ end)
   * `StashAdd(id, item, count, metadata)` — Adds items into the stash.
   * `StashRemove(id, item, count, metadata)` — Removes items from the stash.
 
-### Vehicles & Keys 🔑
-* `GeneratePlate()` — Generates random or prefixed plate.
-* `GiveVehicle(target, model, opts)` — Gives vehicle to player (opts `{ plate?, garage?, type?, keys? }`, automatic key giving enabled by default).
+### Vehicles, Garages & Keys 🔑
+* `GeneratePlate()` — Generates random or prefixed plate (`Config.VehicleDefaults`).
+* `GiveVehicle(target, model, opts)` — Gives vehicle to player (`opts { plate?, garage?, type?, keys? }`, automatic key giving enabled by default).
 * `HasVehicle(target, model)` — Checks vehicle ownership.
-* `GetVehicleOwner(plate)` — Returns unique identifier of owner (`citizenid`, `identifier`, or `user_id`).
-* `GiveVehicleKeys(target, plate)` — Gives vehicle keys to online player (`qb-vehiclekeys`, `qbx_vehiclekeys`, `qs-vehiclekeys`, `wasabi_carlock`, `vRP`).
-* `RemoveVehicleKeys(target, plate)` — Removes vehicle keys from online player.
+* `GetVehicleOwner(plate)` — Returns unique identifier of owner (`citizenid`, `identifier`, `charid`, or `user_id`).
+* `GetPlayerVehicles(target)` — Lists player owned vehicles via the detected garage or SQL backend.
+* `TransferVehicleOwnership(plate, fromOwner, toOwner, toSrc)` — Safely transfers vehicle ownership across ESX, QBCore/Qbox, vRP/Creative, `ox_core`, and `ND_Core`.
+* `GiveVehicleKeys(target, plate)` · `RemoveVehicleKeys(target, plate)` — Grants or revokes vehicle keys (`ai-core`, `qbx_vehiclekeys`, `qb-vehiclekeys`, `qs-vehiclekeys`, `Renewed-Vehiclekeys`, `dusa_vehiclekeys`, `wasabi_carlock`, `mk_vehiclekeys`, `vehicles_keys`, `mono_carkeys`, `nation-garages`, `framezero_garage`, vRP).
 > `target` = online source **or** character id.
+
+### Housing & Jail (Server) 🏠🔒
+* `GetOwnedProperties(src)` · `HasPropertyAccess(src, propId)` — Unified property ownership & access check (`framezero_housing`, `mirtin_homes`, `ps-housing`, `qbx_properties`, `qb-houses`, `qs-housing`, `bcs_housing`, `loaf_housing`, `nolag_properties`, `beta_housing`, `bs-houses`).
+* `CanJail()` · `JailPlayer(target, minutes, reason, officer)` — Unified jail dispatch (`ai-core`, `qbx_prison`, `qb-prison`, `xt-prison`, `p_policejob`, `pickle_prisons`, `tk_jail`, `esx_tk_jail`, `qb-policejob`, `ps-policejob`, `esx_jail`, `esx-qalle-jail`, `rcore_prison`).
 
 ### Interface
 `Notify(src, kind, message, duration)` · `Prompt(src, title, placeholder)` (returns text or nil) ·
@@ -198,15 +212,16 @@ end)
 * `CreatePed(data)` — Spawns a ped with scenario, freeze, invincibility, and cleanup on resource stop.
 * `CreatePedAtPoint(data)` — **Proximity-based smart spawner**: automatically creates the NPC when the player is within range (`distance`) and despawns when leaving, saving memory and FPS.
 
-### Vehicle Keys (Client) 🔑
+### Vehicle Keys & Locks (Client) 🔑
 * `GiveVehicleKeys(plate)` — Grants vehicle keys locally on client.
 * `RemoveVehicleKeys(plate)` — Removes vehicle keys locally on client.
 * `HasVehicleKeys(plate)` — Checks if player has keys for the plate locally.
+* `LockVehicle(veh, locked)` — Locks or unlocks a vehicle entity across supported key systems and fallback natives.
 
-### Interface
+### Interface & Player State
 `Notify(kind, message, duration)` · `Progress(label, duration, opts)` (returns `true` if it completed;
 opts `{ canCancel, disableControls, disableMove, disableCar }`) · `ShowText(text)` · `HideText()` ·
-`CloseInventory()` (closes any open inventory UI)
+`CloseInventory()` (closes any open inventory UI) · `IsRestrained()` · `IsPlayerDead()` · `GetJob()` · `GetNeeds()`
 
 ### Anticheat Compatibility (Client) 🛡️
 Informs the active anticheat before executing minigames, cutscenes, or stealth actions:
@@ -237,18 +252,19 @@ Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inve
 
 | Type | Options |
 |---|---|
-| **Framework** | ESX · QBCore · Qbox · vRP · vRPex · Creative (all versions) · tnet · ndcore · oxcore · standalone |
-| **Inventory & Stashes** | ox_inventory · snt-inventory-pro · snt-inventory · qs-inventory · qs-inventory-pro · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · (framework's) |
-| **Garages & Vehicle Keys** | qb-vehiclekeys · qbx_vehiclekeys · qs-vehiclekeys · wasabi_carlock · nation-garages · qs-advancedgarages · nn_garages · qbx_vehicles · (framework's) |
-| **Societies / Banking** | Renewed-Banking · qb-banking · qb-management · esx_addonaccount · vRP/Creative |
+| **Framework** | ESX · QBCore · Qbox · ai-core · vRP · vRPex · Creative · Enchanted · tnet · ND_Core · ox_core · standalone |
+| **Inventory & Stashes** | ox_inventory · one_inventory · ai-inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory · qs-inventory-pro · snt-inventory · snt-inventory-pro · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · ak47_qb_inventory · mInventory · bs-inventory · qb-inventory · (framework's) |
+| **Garages & Vehicle Keys** | framezero_garage · nation-garages · qs-advancedgarages · jg-advancedgarages · cd_garage · loaf_garage · okokGarage · op-garages · codem-garage · qb-garages · esx_garage · nn_garages · qbx_vehicles · vms_garagesv2 · RxGarages · mGarage · bs-garages · tgiann-realparking · `ai-core` · `qb-vehiclekeys` · `qbx_vehiclekeys` · `qs-vehiclekeys` · `Renewed-Vehiclekeys` · `dusa_vehiclekeys` · `wasabi_carlock` · `mk_vehiclekeys` · `vehicles_keys` · `mono_carkeys` · vRP |
+| **Banking, Societies & Billing** | framezero_banking · wasabi_banking · omes_banking · prism_banking · tgg-banking · okokBanking · Renewed-Banking · qb-banking · fd_banking · snipe-banking · qbx_management · qb-management · esx_addonaccount · esx_banking · codem-billingv2 · RxBilling · mBill · bs-bill · vRP/Creative |
+| **Housing & Jail** | framezero_housing · mirtin_homes · ps-housing · qbx_properties · qb-houses · qs-housing · bcs_housing · loaf_housing · nolag_properties · beta_housing · bs-houses · qbx_prison · qb-prison · xt-prison · p_policejob · pickle_prisons · tk_jail · rcore_prison |
 | **Notification** | ox_lib · okokNotify · mythic_notify · (framework's) |
-| **Target** | ox_target · qb-target · custom · none |
+| **Target** | ox_target · qb-target · qtarget · custom · none |
 | **Progress** | ox_lib · framezero |
 | **Anticheat** | FeloxAC · FiveGuard (Safe Events, VerifyToken & temporary bypasses) · none |
-| **Phone & Tablet** | framezero_phone · framezero_tablet · lb-phone · lb-tablet · sd-phone · sd-tablet · qb-phone · smartphone · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone |
+| **Phone & Tablet** | framezero_phone · framezero_tablet · lb-phone · lb-tablet · sd-phone · sd-tablet · apex_phone · ak47_phone · suty-phone · qb-phone · smartphone · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone · gfx-phone · sky_phone · oph3z-phone |
 | **Computers** | framezero_computer · sd-computers (server-side desktop apps + client controls) |
 | **Wearables & Audio** | framezero_smartwatch · framezero_airpods |
-| **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · framework fallback |
+| **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · framezero_tablet · lb-tablet · sd-tablet · framework fallback |
 | **Doorlock** | ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator |
 | **Minigames** | ps-ui · bl_ui (9 games) · rm_minigames (12 games) · glitch-minigames (8 games) · ox-skillcheck · memorygame · sn-hacking · ran · howdy |
 
@@ -259,9 +275,9 @@ Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inve
 Everything is `"auto"` by default. Main options:
 
 ```lua
-Config.Locale    = "pt-br"   -- log language
+Config.Locale    = "pt-br"   -- pt-br · en · es · fr · de · it · ru · pl · tr · nl · zh-cn
 Config.Debug     = false     -- shows in the console which adapter handled each call
-Config.Framework = "auto"    -- force: esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · standalone
+Config.Framework = "auto"    -- force: aicore · esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · standalone
 Config.Inventory = "auto"
 Config.Vehicles  = "auto"
 Config.Notify    = "auto"
@@ -269,6 +285,7 @@ Config.Target    = "auto"
 Config.Progress  = "auto"
 Config.Dispatch  = "auto"
 Config.Doorlock  = "auto"
+Config.Anticheat = "auto"    -- auto · feloxac · fiveguard · none
 Config.Phone       = "auto"
 Config.PhoneSender = "FrameZero"
 Config.Tablet      = "auto"
@@ -288,9 +305,10 @@ Config.Logger = {
 }
 
 -- Security & API Limits
-Config.MaxMoneyPerCall = 10000000 -- monetary limit per call
-Config.MaxItemPerCall  = 10000    -- item count limit per call
-Config.AllowedResources = nil     -- resource whitelist (nil = open)
+Config.CallbackRateLimit = 20       -- max client -> server callbacks/s per player
+Config.MaxMoneyPerCall   = 10000000 -- monetary limit per call
+Config.MaxItemPerCall    = 10000    -- item count limit per call
+Config.AllowedResources  = nil      -- resource whitelist (nil = open)
 ```
 
 ## 🧱 Modified base? Use `custom/`
