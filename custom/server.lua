@@ -64,11 +64,17 @@ function framezero.API.GetPaypal(userId)
     return tonumber(try(function() return sm():getPaypalBalance(userId) end, 0)) or 0
 end
 function framezero.API.AddPaypal(userId, amount)
+    if not framezero.IsAllowedResource() then return false end
     if not framezero.IsStarted("smartphone") then return false end
+    amount = framezero.PositiveInt(amount)
+    if not amount or (Config.MaxMoneyPerCall and Config.MaxMoneyPerCall > 0 and amount > Config.MaxMoneyPerCall) then return false end
     return try(function() sm():addPaypalBalance(userId, amount); return true end, false)
 end
 function framezero.API.RemovePaypal(userId, amount)
+    if not framezero.IsAllowedResource() then return false end
     if not framezero.IsStarted("smartphone") then return false end
+    amount = framezero.PositiveInt(amount)
+    if not amount or (Config.MaxMoneyPerCall and Config.MaxMoneyPerCall > 0 and amount > Config.MaxMoneyPerCall) then return false end
     return try(function() sm():delPaypalBalance(userId, amount); return true end, false)
 end
 
