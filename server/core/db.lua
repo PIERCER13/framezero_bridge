@@ -14,7 +14,12 @@ end
 
 local function await(run)
     local p = promise.new()
-    run(function(result) p:resolve(result) end)
+    run(function(result, err)
+        if err then
+            return p:reject(err)
+        end
+        p:resolve(result)
+    end)
     return Citizen.Await(p)
 end
 
@@ -26,7 +31,10 @@ local function execute(kind, sql, params)
 
     if driver == "oxmysql" then
         local ox = exports.oxmysql
-        return await(function(cb) ox[kind](ox, sql, params, cb) end)
+        local invoker = GetInvokingResource()
+        if not invoker or invoker == "" then invoker = framezero.Resource end
+        -- Pass invokingResource + isPromise=true so oxmysql passes errors to cb instead of hanging await
+        return await(function(cb) ox[kind](ox, sql, params, cb, invoker, true) end)
 
     elseif driver == "mysql-async" then
         local my = exports["mysql-async"]
@@ -95,16 +103,21 @@ end
 -- Colunas de uma tabela (cache), usado para gravar em tabelas que variam entre bases.
 local columnsCache = {}
 function framezero.DB.Columns(tableName)
-    if columnsCache[tableName] == nil then
-        local rows = framezero.DB.Query(("SHOW COLUMNS FROM `%s`"):format(tableName:gsub("[^%w_]", ""))) or {}
+    local safeName = tostring(tableName or ""):gsub("[^%w_]", "")
+    if safeName == "" then return {} end
+    if columnsCache[safeName] == nil then
+        local ok, rows = pcall(framezero.DB.Query, ("SHOW COLUMNS FROM `%s`"):format(safeName))
+        if not ok or type(rows) ~= "table" then return {} end
         local set = {}
-        for _, row in ipairs(rows) do set[row.Field] = true end
-        columnsCache[tableName] = set
+        for _, row in ipairs(rows) do
+            if row.Field then set[row.Field] = true end
+        end
+        columnsCache[safeName] = set
     end
-    return columnsCache[tableName]
+    return columnsCache[safeName]
 end
 
 function framezero.DB.TableExists(tableName)
-    local row = framezero.DB.Single("SHOW TABLES LIKE ?", { tableName })
-    return row ~= nil
+    local ok, row = pcall(framezero.DB.Single, "SHOW TABLES LIKE ?", { tableName })
+    return ok and row ~= nil
 end
