@@ -30,6 +30,8 @@ local NAMES = {
     setBank    = { "setBankMoney" },
     payBank    = { "tryBankPayment", "PaymentBank", "paymentBank", "tryWithdraw" },
     revive     = { "Revive" },
+    getHunger  = { "getHunger", "GetHunger" },
+    getThirst  = { "getThirst", "GetThirst" },
 }
 
 local warned = {}
