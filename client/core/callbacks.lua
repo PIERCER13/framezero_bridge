@@ -9,6 +9,19 @@ local counter = 0
 
 -- Cliente → servidor
 function framezero.Callback.Await(name, timeoutMs, ...)
+    -- Compatibilidade: aceita tanto (name, timeoutMs, ...) quanto (name, cbFn, ...)
+    local tType = type(timeoutMs)
+    if tType == "function" or (tType == "table" and (rawget(timeoutMs, "__cfx_functionReference") ~= nil or (getmetatable(timeoutMs) and getmetatable(timeoutMs).__call))) then
+        local cbFn = timeoutMs
+        local args = table.pack(...)
+        CreateThread(function()
+            local res = table.pack(framezero.Callback.Await(name, 15000, table.unpack(args, 1, args.n)))
+            pcall(cbFn, table.unpack(res, 1, res.n))
+        end)
+        return
+    end
+
+    local ms = tonumber(timeoutMs) or 15000
     counter = counter + 1
     local requestId = ("c%d:%d"):format(counter, GetGameTimer())
     local p = promise.new()
@@ -16,7 +29,7 @@ function framezero.Callback.Await(name, timeoutMs, ...)
 
     TriggerServerEvent(EVT .. "request", requestId, name, ...)
 
-    SetTimeout(timeoutMs or 15000, function()
+    SetTimeout(ms, function()
         if pending[requestId] then
             pending[requestId] = nil
             p:resolve(nil)
