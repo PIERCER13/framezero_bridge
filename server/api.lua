@@ -81,6 +81,7 @@ function API.GetSource(id)
     if id == nil then return nil end
     return framezero.Call("framework", "getSource", id)
 end
+API.GetPlayerByIdentifier = API.GetSource
 
 function API.GetPlayers()
     return framezero.Call("framework", "getPlayers") or {}
@@ -90,6 +91,7 @@ function API.GetName(src)
     if not isOnline(src) then return nil end
     return framezero.Call("framework", "getName", tonumber(src)) or GetPlayerName(src)
 end
+API.GetPlayerName = API.GetName
 
 function API.HasPermission(src, permission)
     if not isOnline(src) or type(permission) ~= "string" then return false end
