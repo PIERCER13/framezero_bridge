@@ -1257,6 +1257,11 @@ end
 local usableRegistry = {}
 
 function API.RegisterUsableItem(item, cb)
+    -- O callback de outra resource pode chegar como referência chamável do Cfx.
+    if type(cb) == "table" and rawget(cb, "__cfx_functionReference") then
+        local ref = cb
+        cb = function(...) return ref(...) end
+    end
     if type(item) ~= "string" or item == "" or type(cb) ~= "function" then return false end
     usableRegistry[item] = { cb = cb, res = GetInvokingResource() }
     return registerUsableNow(item, cb)
