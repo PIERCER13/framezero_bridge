@@ -47,8 +47,8 @@ client_scripts {
 files {
     "import.lua",
     "web/index.html",
-    "web/style.css",
-    "web/app.js",
+    "web/css/style.css",
+    "web/js/app.js",
 }
 
 dependencies {
