@@ -1492,6 +1492,11 @@ framezero.Callback.Register("framezero_bridge:clientNeeds", function(src)
     return API.GetNeeds(src)
 end)
 
+-- Replicated override for resources using the bridge.
+function API.GetLocale()
+    return GetConvar('framezero_locale', Config.Locale or 'pt-br')
+end
+
 local Public = {}
 for name, fn in pairs(API) do
     if type(fn) == "function" then
