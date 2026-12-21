@@ -1,5 +1,9 @@
--- Comando de autoteste `fzselftest` / Self-test diagnostic command `fzselftest`.
--- Testa os módulos ativos / Tests active modules and reports pass/fail.
+--[[
+    FRAMEZERO BRIDGE - AUTOTESTE / SELF-TEST
+
+    [PT] Comando fzselftest: testa os módulos ativos e reporta PASS/FAIL.
+    [EN] The fzselftest command: tests the active modules and reports PASS/FAIL.
+]]
 
 local function check(label, fn)
     local ok, res = pcall(fn)
