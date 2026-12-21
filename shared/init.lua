@@ -19,6 +19,7 @@ framezero.Modules = framezero.Modules or {}
 local loadedModules = {}
 
 -- Comparação de versões semver (ex.: "1.8.0" >= "1.7.2")
+-- Semver version comparison (e.g. "1.8.0" >= "1.7.2")
 function framezero.CompareVersions(a, b)
     local function parse(v)
         local parts = {}
@@ -46,6 +47,7 @@ function framezero.RequireVersion(minVersion)
 end
 
 -- Lazy loading de módulos opcionais
+-- Lazy loading of optional modules
 function framezero.RegisterModule(name, loader)
     if type(name) == "string" and type(loader) == "function" then
         framezero.Modules[name] = loader
@@ -164,7 +166,7 @@ AddEventHandler("onResourceStop", function(res)
     end
 end)
 
--- Idioma
+-- Idioma / Language
 local function lang()
     return Locales[Config.Locale] or Locales["pt-br"]
 end
@@ -233,6 +235,7 @@ function framezero.SafeCall(fn, fallback)
 end
 
 -- Forçado no convar/config, ou o detectado com maior prioridade (respeitando blacklist).
+-- Forced in the convar/config, or the detected one with the highest priority (respecting the blacklist).
 function framezero.SelectAdapter(kind, forced)
     local list = framezero.Adapters[kind]
     if not list then return nil end
@@ -260,6 +263,7 @@ function framezero.SelectAdapter(kind, forced)
 end
 
 -- Chama um método do adaptador ativo, avisando uma única vez quando ele não existe.
+-- Calls a method of the active adapter, warning only once when it does not exist.
 local warned = {}
 function framezero.Call(kind, method, ...)
     local adapter = framezero.Active[kind]
