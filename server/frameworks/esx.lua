@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK ESX / ESX FRAMEWORK
+
+    [PT] Adaptador do es_extended.
+    [EN] Adapter for es_extended.
+]]
 local ESX
 local ACCOUNTS = { cash = "money", bank = "bank", dirty = "black_money" }
 
