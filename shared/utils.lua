@@ -1,5 +1,9 @@
--- Utilitários compartilhados: moeda, grid/zonas, CDN, cache em memória e locks.
--- Shared utilities: currency, grid/zones, CDN, memory cache and locks.
+--[[
+    FRAMEZERO BRIDGE - UTILITÁRIOS COMPARTILHADOS / SHARED UTILITIES
+
+    [PT] Moeda, grid/zonas, CDN, cache em memória e locks.
+    [EN] Currency, grid/zones, CDN, memory cache and locks.
+]]
 
 framezero = framezero or {}
 framezero.Utils = framezero.Utils or {}
