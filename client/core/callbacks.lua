@@ -6,6 +6,8 @@
 ]]
 -- Cliente → servidor:  framezero.Callback.Await(nome, timeoutMs, ...)
 -- Servidor → cliente:  framezero.Callback.Register(nome, function(...) end)
+-- Client → server:  framezero.Callback.Await(name, timeoutMs, ...)
+-- Server → client:  framezero.Callback.Register(name, function(...) end)
 framezero.Callback = {}
 
 local EVT = framezero.Resource .. ":cb:"
@@ -13,9 +15,10 @@ local handlers = {}
 local pending = {}
 local counter = 0
 
--- Cliente → servidor
+-- Cliente → servidor / Client → server
 function framezero.Callback.Await(name, timeoutMs, ...)
     -- Compatibilidade: aceita tanto (name, timeoutMs, ...) quanto (name, cbFn, ...)
+    -- Compatibility: accepts both (name, timeoutMs, ...) and (name, cbFn, ...)
     local tType = type(timeoutMs)
     if tType == "function" or (tType == "table" and (rawget(timeoutMs, "__cfx_functionReference") ~= nil or (getmetatable(timeoutMs) and getmetatable(timeoutMs).__call))) then
         local cbFn = timeoutMs
@@ -43,6 +46,7 @@ function framezero.Callback.Await(name, timeoutMs, ...)
     end)
 
     -- A promise guarda um valor só: a resposta inteira (vários retornos) vai empacotada
+    -- A promise holds a single value: the whole answer (several returns) is packed together
     local packed = Citizen.Await(p)
     if type(packed) ~= "table" then return nil end
     return table.unpack(packed, 1, packed.n)
@@ -57,6 +61,8 @@ end)
 
 -- Servidor → cliente
 -- O handler pode responder na hora (return) ou depois, com respond(...).
+-- Server → client
+-- The handler can answer right away (return) or later, with respond(...).
 
 function framezero.Callback.Register(name, handler)
     handlers[name] = handler
