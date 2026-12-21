@@ -1,5 +1,5 @@
--- Módulo de Aparência / Roupas (Client).
--- Suporta: illenium-appearance, fivem-appearance, esx_skin, qb-clothing, rcore_clothing, tgiann-clothing, dirk_charCreator.
+-- Módulo de Aparência / Roupas (Client) / Appearance & Clothing module (Client).
+-- Suporta / Supports: illenium-appearance, fivem-appearance, esx_skin, qb-clothing, rcore_clothing, tgiann-clothing, dirk_charCreator.
 
 framezero = framezero or {}
 framezero.Appearance = framezero.Appearance or {}
