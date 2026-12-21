@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK QBCORE / QBOX / QBCORE / QBOX FRAMEWORK
+
+    [PT] Adaptador do qb-core e do qbx_core.
+    [EN] Adapter for qb-core and qbx_core.
+]]
 local function build(name, priority, resource, getCore)
     local Core
 
