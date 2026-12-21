@@ -1,5 +1,5 @@
--- UI complementar: ContextMenu, InputDialog multi-campo, AlertDialog e adapters extras de Notify/TextUI.
--- Inspirado em kairo-bridge, Newb_Bridge, dirk_lib e envi-interact.
+-- UI complementar: ContextMenu, InputDialog multi-campo, AlertDialog e TextUI / Extra UI module.
+-- Providers: ox_lib, jg-textui, okokTextUI, cd_drawtextui, lation_ui, qb-menu, qb-input, envi-interact.
 
 framezero = framezero or {}
 framezero.UIExtra = framezero.UIExtra or {}
@@ -109,7 +109,7 @@ function framezero.UIExtra.ContextMenu(data)
     return false
 end
 
--- InputDialog multi-campo (delega ao ox_lib / lation_ui / qb-input)
+-- InputDialog multi-campo / Multi-field InputDialog (ox_lib / lation_ui / qb-input)
 function framezero.UIExtra.InputDialog(title, rows, opts)
     if framezero.IsStarted("ox_lib") then
         return exports.ox_lib:inputDialog(title or "Input", rows or {}, opts)
@@ -138,7 +138,7 @@ function framezero.UIExtra.InputDialog(title, rows, opts)
     return nil
 end
 
--- AlertDialog: retorna "confirm" ou "cancel"
+-- AlertDialog: retorna "confirm" ou "cancel" / returns "confirm" or "cancel"
 function framezero.UIExtra.AlertDialog(data)
     data = type(data) == "table" and data or {}
     if framezero.IsStarted("ox_lib") then
