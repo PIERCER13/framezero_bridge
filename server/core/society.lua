@@ -1,5 +1,11 @@
--- Módulo de Contas de Sociedades / Empresas / Facções (SocietyMoney)
--- Compatível com Renewed-Banking, qb-banking, qb-management, esx_addonaccount e vRP/Creative.
+--[[
+    FRAMEZERO BRIDGE - SOCIEDADES / EMPRESAS / SOCIETIES & BUSINESSES
+
+    [PT] Contas de sociedades, empresas e facções (SocietyMoney). Compatível com Renewed-Banking,
+         qb-banking, qb-management, esx_addonaccount e vRP/Creative.
+    [EN] Society, business and gang accounts (SocietyMoney). Compatible with Renewed-Banking,
+         qb-banking, qb-management, esx_addonaccount and vRP/Creative.
+]]
 
 framezero = framezero or {}
 framezero.Society = framezero.Society or {}
