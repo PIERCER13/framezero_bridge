@@ -35,6 +35,8 @@ framezero.IsAllowedResource = isAllowedResource
 
 -- Alvo = source online OU id do personagem. Online sem personagem carregado => nil
 -- (nunca usa o número do source como id de personagem).
+-- Target = online source OR character id. Online without a loaded character => nil
+-- (never uses the source number as a character id).
 local function resolveCharId(target)
     if target == nil then return nil end
     if isOnline(target) then return API.GetPlayerId(target) end
@@ -166,6 +168,7 @@ function API.SetDuty(src, onDuty)
 end
 
 -- Chefia no vRP: só grupos listados em Config.Vrp.BossGroups (nome exato, sem adivinhar por pedaço do nome)
+-- Boss in vRP: only groups listed in Config.Vrp.BossGroups (exact name, no guessing by part of the name)
 local function vrpBossGroup(name)
     local low = tostring(name or ""):lower()
     for _, g in ipairs(Config.Vrp.BossGroups or {}) do
@@ -488,6 +491,7 @@ function API.RemoveJob(target, jobName)
         return exports["ai-core"]:RemoveJob(src, jobName) == true
     end
     -- ESX/QBCore têm um job só: não demite quem está em outro job
+    -- ESX/QBCore have a single job: does not fire someone who is in another job
     if jobName and src then
         local cur = API.GetJob(src)
         if not cur or cur.name ~= jobName then return false end
@@ -537,6 +541,7 @@ function API.GetNeeds(src)
 end
 
 -- Gênero do jogador: "Male" ou "Female"
+-- Player gender: "Male" or "Female"
 function API.GetGender(src)
     if not isOnline(src) then return "Male" end
     local fw = framework() and framework().name
@@ -600,7 +605,7 @@ function API.IsPlayerDead(src)
     return false
 end
 
--- Dinheiro
+-- Dinheiro / Money
 function API.GetMoney(src, account)
     if not isOnline(src) then return 0 end
     account = account or "cash"
@@ -730,6 +735,7 @@ function API.GetItemWeight(item)
 end
 
 -- Fecha a interface do inventário do jogador (evita telas sobrepostas ao abrir minigames/hacks)
+-- Closes the player's inventory interface (avoids overlapping screens when opening minigames/hacks)
 function API.CloseInventory(src)
     if not isOnline(src) then return end
     src = tonumber(src)
@@ -758,6 +764,7 @@ function API.CloseInventory(src)
 end
 
 -- Registra um item usável de forma unificada
+-- Registers a usable item in a unified way
 local function registerUsableNow(item, cb, reapply)
     if type(item) ~= "string" or item == "" or type(cb) ~= "function" then return false end
     local inv = framezero.Active.inventory
@@ -803,7 +810,7 @@ local function registerUsableNow(item, cb, reapply)
     return true
 end
 
--- Veículos
+-- Veículos / Vehicles
 local function vehicles(method, ...)
     local adapter = framezero.Active.vehicles
     if adapter and adapter[method] then return adapter[method](...) end
@@ -827,6 +834,7 @@ function API.GeneratePlate()
 end
 
 -- target: source online OU id do personagem. Retorna a placa ou false.
+-- target: online source OR character id. Returns the plate or false.
 function API.GiveVehicle(target, model, opts)
     if not isAllowedResource() then return false end
     if type(model) ~= "string" or model == "" then return false end
@@ -849,6 +857,7 @@ function API.HasVehicle(target, model)
 end
 
 -- Proprietário do veículo pela placa (citizenid, identifier ou user_id)
+-- Vehicle owner by plate (citizenid, identifier or user_id)
 function API.GetVehicleOwner(plate)
     if type(plate) ~= "string" or plate == "" then return nil end
     local trimmed = plate:gsub("^%s*(.-)%s*$", "%1")
@@ -860,6 +869,7 @@ function API.GetVehicleOwner(plate)
         params = { trimmed, padded }
     elseif fw == "vrp" then
         -- vRP/Creative: a placa do veiculo e o registro (registration) do dono.
+        -- vRP/Creative: the vehicle plate is the owner's registration.
         sql = "SELECT user_id FROM vrp_user_identities WHERE registration = ? OR registration = ? LIMIT 1"
         params = { trimmed, padded }
     else
@@ -871,6 +881,7 @@ function API.GetVehicleOwner(plate)
 end
 
 -- Transfere a propriedade de um veículo entre personagens (fromOwner -> toOwner) por placa.
+-- Transfers vehicle ownership between characters (fromOwner -> toOwner) by plate.
 function API.TransferVehicleOwnership(plate, fromOwner, toOwner, toSrc)
     if not isAllowedResource() then return false, "forbidden" end
     if type(plate) ~= "string" or plate == "" or not fromOwner or not toOwner then
@@ -971,6 +982,7 @@ end
 API.NotifyServer = API.Notify
 
 -- Caixa de texto na tela do jogador. Retorna o texto ou nil (cancelou).
+-- Text box on the player's screen. Returns the text or nil (cancelled).
 function API.Prompt(src, title, placeholder)
     if not isOnline(src) then return nil end
     local text = framezero.Callback.AwaitClient(tonumber(src), "prompt", 120000, title, placeholder or "")
@@ -979,6 +991,7 @@ function API.Prompt(src, title, placeholder)
 end
 
 -- Pergunta Sim/Não com teclas (Config.Keys). Retorna true/false.
+-- Yes/No question with keys (Config.Keys). Returns true/false.
 function API.Request(src, message, timeoutSeconds)
     if not isOnline(src) then return false end
     local ms = (tonumber(timeoutSeconds) or 30) * 1000
@@ -994,12 +1007,17 @@ end
 -- Integra com o celular detectado (lb-phone, qb-phone, ...). Se nenhum for
 -- detectado, as funções retornam nil/false (e avisam uma vez no console).
 -- target: source online OU número do telefone (string).
+-- Phone
+-- Integrates with the detected phone (lb-phone, qb-phone, ...). If none is
+-- detected, the functions return nil/false (and warn once in the console).
+-- target: online source OR phone number (string).
 local function phoneCall(method, ...)
     if not framezero.Active.phone then return nil end
     return framezero.Call("phone", method, ...)
 end
 
 -- Número do telefone do jogador (string) ou nil.
+-- Player phone number (string) or nil.
 function API.GetPhoneNumber(src)
     if not isOnline(src) then return nil end
     local n = phoneCall("getNumber", tonumber(src))
@@ -1113,6 +1131,7 @@ function API.PhoneNotifyEveryone(data, save)
 end
 
 -- Registro e controle de Computadores Desktop (Server: framezero_computer, sd-computers)
+-- Registration and control of Desktop Computers (Server: framezero_computer, sd-computers)
 function API.GetActiveComputer()
     return framezero.ComputerApps and framezero.ComputerApps.ActiveResource and framezero.ComputerApps.ActiveResource() or nil
 end
@@ -1177,6 +1196,7 @@ end
 API.RegisterCallback = framezero.Callback.Register
 API.AwaitClient = framezero.Callback.AwaitClient
 -- SQL cru só para resources autorizados (Config.AllowedResources)
+-- Raw SQL only for authorized resources (Config.AllowedResources)
 API.DB = {}
 for name, fn in pairs(framezero.DB) do
     if type(fn) == "function" then
@@ -1192,7 +1212,7 @@ API.SetDoorState = function(doorId, locked, options) return framezero.Doorlock.S
 API.LogDiscord = function(title, message, opts) return framezero.Logger.LogDiscord(title, message, opts) end
 API.Anticheat = framezero.Anticheat
 
--- Chaves de Veículos
+-- Chaves de Veículos / Vehicle Keys
 API.GiveVehicleKeys = function(target, plate) return framezero.VehicleKeys and framezero.VehicleKeys.Give(target, plate) end
 API.RemoveVehicleKeys = function(target, plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(target, plate) end
 API.GetPlayerVehicles = function(target)
@@ -1203,6 +1223,8 @@ end
 
 -- Banking pessoal & Empresarial (Society)
 -- Sem "a and b or c": quando b é false o resultado precisa continuar false (senão a operação roda duas vezes).
+-- Personal & Business Banking (Society)
+-- Without "a and b or c": when b is false the result must stay false (otherwise the operation runs twice).
 API.GetBankBalance = function(src)
     if not isOnline(src) then return 0 end
     if framezero.Banking then return framezero.Banking.GetBalance(src) end
@@ -1238,6 +1260,7 @@ API.PayInvoice = function(src, invoiceId, sys)
 end
 
 -- Propriedades (Housing) · Prisão (Jail) · Tablets · Smartwatch · AirPods
+-- Properties (Housing) · Jail · Tablets · Smartwatch · AirPods
 API.GetOwnedProperties = function(src) return isOnline(src) and (framezero.Housing and framezero.Housing.GetOwnedProperties(src) or {}) or {} end
 API.HasPropertyAccess = function(src, propId) return isOnline(src) and (framezero.Housing and framezero.Housing.HasPropertyAccess(src, propId) or false) or false end
 API.CanJail = function() return framezero.Jail and framezero.Jail.IsAvailable() or false end
@@ -1275,10 +1298,12 @@ end
 -- Extensões: dinheiro seguro, ledger, inventário em lote, jobs e contagens / Extensions: safe money, ledger, batch inventory, jobs and counts
 
 -- Itens usáveis: guardados e reaplicados quando o inventário/framework reinicia
+-- Usable items: stored and reapplied when the inventory/framework restarts
 local usableRegistry = {}
 
 function API.RegisterUsableItem(item, cb)
     -- O callback de outra resource pode chegar como referência chamável do Cfx.
+    -- The callback from another resource may arrive as a callable Cfx reference.
     if type(cb) == "table" and rawget(cb, "__cfx_functionReference") then
         local ref = cb
         cb = function(...) return ref(...) end
@@ -1310,12 +1335,15 @@ end)
 
 -- Dinheiro seguro
 -- Referência de conta: { source = 12, account = "bank" } ou { owner = "job"|"gang", id = "police", account = "bank" }
+-- Shared money
+-- Account reference: { source = 12, account = "bank" } or { owner = "job"|"gang", id = "police", account = "bank" }
 function API.TransferMoney(from, to, amount, reason, fee)
     if not isAllowedResource() then return false end
     return framezero.Transfer.Money(from, to, amount, reason, fee)
 end
 
 -- { rows = { { id, amount, balance, reason, actor, at } }, next = <id> | nil }  (mais novo primeiro)
+-- { rows = { { id, amount, balance, reason, actor, at } }, next = <id> | nil }  (newest first)
 function API.GetAccountHistory(ref, query)
     if not isAllowedResource() then return { rows = {} } end
     return framezero.Ledger.GetHistory(ref, query)
@@ -1337,6 +1365,8 @@ end
 
 -- Inventário em lote
 -- items = { { name = "water", count = 2, metadata = {} }, ... }: valida peso e espaço de todos juntos.
+-- Batch inventory
+-- items = { { name = "water", count = 2, metadata = {} }, ... }: validates weight and space of all together.
 function API.CanCarryItems(src, items)
     if not isOnline(src) or type(items) ~= "table" or #items == 0 then return false end
     src = tonumber(src)
@@ -1367,6 +1397,7 @@ function API.CanCarryItems(src, items)
     end
 
     -- Alternativa: peso total (quando o inventário informa) + checagem item a item
+    -- Alternative: total weight (when the inventory reports it) + item-by-item check
     if adapter and adapter.canCarryWeight then
         local total = 0
         for _, it in ipairs(list) do total = total + API.GetItemWeight(it.name) * it.count end
@@ -1380,6 +1411,7 @@ function API.CanCarryItems(src, items)
 end
 
 -- Grava o inventário do jogador agora (antes de venda, apreensão etc.). cb(true|false).
+-- Saves the player's inventory now (before a sale, seizure, etc.). cb(true|false).
 function API.SaveInventory(src, cb)
     local function done(v)
         if type(cb) == "function" then pcall(cb, v == true) end
@@ -1417,6 +1449,8 @@ end
 
 -- Jobs, duty e contagens
 -- Lista de jobs do jogador: { { name, label, grade, gradeLabel, onDuty } } (o primeiro é o atual)
+-- Jobs, duty and counts
+-- List of the player's jobs: { { name, label, grade, gradeLabel, onDuty } } (the first is the current one)
 function API.GetJobs(src)
     if not isOnline(src) then return {} end
     local list = framework() and framework().getJobs and framezero.Call("framework", "getJobs", tonumber(src))
@@ -1441,6 +1475,8 @@ end
 
 -- Mudança na contagem de um item. Só informa onde o inventário avisa (ai-core): ReportsItemCounts()
 -- retorna false nos demais; nesse caso o script precisa manter o próprio fallback.
+-- Change in an item count. It only reports where the inventory notifies (ai-core): ReportsItemCounts()
+-- returns false on the others; in that case the script must keep its own fallback.
 local countHandlers = {}
 
 function API.ReportsItemCounts()
@@ -1475,11 +1511,13 @@ AddEventHandler("onResourceStop", function(res)
 end)
 
 -- Limitador: true quando ainda cabe na janela. Ex.: API.RateLimit(src, "abrirLoja", 3, 10000)
+-- Limiter: true while there is still room in the window. E.g.: API.RateLimit(src, "openShop", 3, 10000)
 function API.RateLimit(src, key, limit, windowMs)
     return framezero.RateLimit.Allow(src, key, limit, windowMs)
 end
 
 -- Segurança (distanceCheck), Aparência, Clima, Médico, Shops, RegisterItems, Versão e Utilitários
+-- Security (distanceCheck), Appearance, Weather, Medical, Shops, RegisterItems, Version and Utilities
 API.DistanceCheck = function(src, coords, radius, origin) return framezero.Security and framezero.Security.DistanceCheck(src, coords, radius, origin) or false end
 API.GetAppearance = function(src) return framezero.Appearance and framezero.Appearance.Get(src) or nil end
 API.SaveAppearance = function(src, data)
@@ -1643,6 +1681,7 @@ framezero.Callback.Register("framezero_bridge:clientNeeds", function(src)
 end)
 
 -- Replicated override for resources using the bridge.
+-- Override replicado para resources que usam a bridge.
 function API.GetLocale()
     return GetConvar('framezero_locale', Config.Locale or 'pt-br')
 end
@@ -1689,7 +1728,7 @@ for _, ns in ipairs({ "Hooks", "Cooldown", "Cron", "Utils" }) do
     end
 end
 
--- Inicialização
+-- Inicialização / Initialization
 local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "ox_core", "ND_Core", "ai-core", "tnet_core", "nfw", "kora_core", "whip_core", Config.Vrp.Resource }
 
 local function selectAdapter(kind, forced, fallback)
@@ -1716,6 +1755,7 @@ end
 
 CreateThread(function()
     -- Dá tempo para o framework terminar de subir quando a ordem do server.cfg estiver errada
+    -- Gives the framework time to finish starting when the server.cfg order is wrong
     for _ = 1, 50 do
         local starting = false
         for _, res in ipairs(FRAMEWORK_RESOURCES) do
