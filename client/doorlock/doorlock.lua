@@ -4,7 +4,7 @@
     [PT] Controle unificado de portas trancadas no cliente.
     [EN] Unified locked-door control on the client.
 ]]
--- Uso: framezero.SetDoorState(doorId, locked, options)
+-- Uso: framezero.SetDoorState(doorId, locked, options) / Usage: framezero.SetDoorState(doorId, locked, options)
 
 framezero = framezero or {}
 framezero.Doorlock = framezero.Doorlock or {}
