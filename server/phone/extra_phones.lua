@@ -120,6 +120,9 @@ local function registerGenericPhone(name, priority, resName)
     })
 end
 
+-- jpr-phonesystem (via adapter genérico / via generic phone adapter)
+registerGenericPhone("jpr-phonesystem", 29, "jpr-phonesystem")
+
 -- ak47_phone (exports verificados: SendNotification(src, notif), SendSMS(from, to, msg), SendMail(senderId, senderName, senderEmail, receiverId, subject, body, attachments))
 framezero.RegisterAdapter("phone", "ak47_phone", {
     priority = 31,
