@@ -72,6 +72,9 @@ end
 -- Evento vindo do cliente (fallback do client/doorlock). É entrada do jogador:
 -- só atende quem tem um dos jobs de Config.DoorlockClientJobs (vazio = desligado),
 -- com limite de chamadas e argumentos validados.
+-- Event coming from the client (fallback of client/doorlock). It is player input:
+-- it only serves those who have one of the jobs in Config.DoorlockClientJobs (empty = off),
+-- with a call limit and validated arguments.
 RegisterNetEvent("framezero_bridge:server:setDoorState", function(doorId, locked, options)
     local src = source
     if type(doorId) ~= "string" and type(doorId) ~= "number" then return end
@@ -91,5 +94,6 @@ RegisterNetEvent("framezero_bridge:server:setDoorState", function(doorId, locked
     end
 
     -- Só o que a bridge usa: o cliente não escolhe a posição do som/porta
+    -- Only what the bridge uses: the client does not choose the position of the sound/door
     framezero.Doorlock.SetState(doorId, locked, { playSound = type(options) == "table" and options.playSound ~= false })
 end)
