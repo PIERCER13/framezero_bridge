@@ -1,4 +1,11 @@
--- Adaptadores extras de inventário / Extra inventory adapters: wasabi_inventory, devix-inventory, bp_inventory, codem-inventoryv2, hex_4_inventory, jpr-inventory.
+--[[
+    FRAMEZERO BRIDGE - INVENTÁRIOS EXTRAS / EXTRA INVENTORIES
+
+    [PT] Adaptadores para wasabi_inventory, devix-inventory, bp_inventory, codem-inventoryv2,
+         hex_4_inventory e jpr-inventory. Retorna o inventário normalizado.
+    [EN] Adapters for wasabi_inventory, devix-inventory, bp_inventory, codem-inventoryv2,
+         hex_4_inventory and jpr-inventory. Returns the normalized inventory.
+]]
 
 local function safe(fn, fallback)
     local ok, res = pcall(fn)
