@@ -172,6 +172,7 @@ end
 local paying = {}
 
 -- A fatura precisa estar na lista de pendentes DESTE jogador (dono confere antes de qualquer cobrança).
+-- The bill must be in THIS player's pending list (the owner is checked before any charge).
 local function ownsInvoice(src, system, invoiceId)
     local wanted = tostring(invoiceId)
     for _, inv in ipairs(framezero.Billing.GetPendingInvoices(src)) do
@@ -185,12 +186,14 @@ local function firstRow(rows)
 end
 
 -- Credita a sociedade que emitiu a fatura (quando a tabela diz qual é)
+-- Credits the society that issued the bill (when the table says which one)
 local function creditIssuer(name, amount, reason)
     if type(name) ~= "string" or name == "" then return end
     framezero.Society.AddMoney(name, amount, reason)
 end
 
 -- Cobra o jogador; se o crédito/baixa falhar depois, devolve o dinheiro.
+-- Charges the player; if the credit/settlement fails afterwards, the money is returned.
 local function chargeThen(src, amount, finish)
     if amount <= 0 then return false end
     if not framezero.API.RemoveMoney(src, amount, "bank") then return false end
@@ -206,7 +209,7 @@ function framezero.Billing.PayInvoice(src, invoiceId, system)
     local sys = system or framezero.Billing.Detect()
     if not sys then return false end
 
-    -- uma cobrança por jogador de cada vez (evita cobrar duas vezes)
+    -- uma cobrança por jogador de cada vez (evita cobrar duas vezes) / one charge per player at a time (avoids charging twice)
     if paying[src] then return false end
     paying[src] = true
     local ok, result = pcall(function()
@@ -219,7 +222,7 @@ function framezero.Billing.PayInvoice(src, invoiceId, system)
 
         if sys == "codem-billingv2" then
             pcall(function() exports["codem-billingv2"]:PayBilling(src, invoiceId) end)
-            -- só vale se a fatura deixou de estar pendente
+            -- só vale se a fatura deixou de estar pendente / only valid if the bill is no longer pending
             return ownsInvoice(src, sys, invoiceId) == nil
         elseif sys == "RxBilling" and exports["RxBilling"].PayInvoice then
             return safe(function() return exports["RxBilling"]:PayInvoice(src, id) ~= false end, false)
