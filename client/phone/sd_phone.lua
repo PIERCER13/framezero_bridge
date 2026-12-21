@@ -1,4 +1,9 @@
--- Adaptadores client-side independentes para sd-phone e sd-tablet (Samuels Development).
+--[[
+    FRAMEZERO BRIDGE - SD-PHONE (CLIENTE) / SD-PHONE (CLIENT)
+
+    [PT] Adaptadores client-side independentes para sd-phone e sd-tablet (Samuels Development).
+    [EN] Standalone client-side adapters for sd-phone and sd-tablet (Samuels Development).
+]]
 
 local function cleanPath(path)
     return tostring(path or ""):gsub("^/+", "")
