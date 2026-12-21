@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - COMO ADICIONAR OUTRO CELULAR / HOW TO ADD ANOTHER PHONE
+
+    [PT] A bridge escolhe sozinha o celular com maior priority cujo detect() é true. Implemente só os
+         métodos que o seu celular tiver.
+    [EN] The bridge picks the phone with the highest priority whose detect() is true. Implement only the
+         methods your phone has.
+]]
 -- COMO ADICIONAR OUTRO CELULAR (smartphone, smartphone-apps, gksphone,
 -- qs-smartphone, roadphone, high-phone, yflip-phone, renewed-phone...).
 --
