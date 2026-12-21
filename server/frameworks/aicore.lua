@@ -205,6 +205,7 @@ framezero.RegisterAdapter("framework", "aicore", {
     end,
 
     -- Multi-job: todos os jobs do personagem (o atual primeiro)
+    -- Multi-job: all of the character's jobs (the current one first)
     getJobs = function(src)
         local ok, jobs = pcall(function() return core():GetJobs(src) end)
         if not ok or type(jobs) ~= "table" then return nil end
