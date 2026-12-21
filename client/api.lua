@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - API DO CLIENTE / CLIENT API
+
+    [PT] API pública do cliente. Toda função pode ser trocada em custom/client.lua via framezero.Custom.
+    [EN] Public client API. Every function can be overridden in custom/client.lua through
+         framezero.Custom.
+]]
 -- local framezero = exports.framezero_bridge:GetFramezero()
 -- if framezero.Progress("Fabricando munição", 5000) then ... end
 --
