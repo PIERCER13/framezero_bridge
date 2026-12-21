@@ -1511,7 +1511,47 @@ API.RequireVersion = framezero.RequireVersion
 API.OnSettings = framezero.OnSettings
 API.SetSetting = framezero.SetSetting
 API.Utils = framezero.Utils
+API.Hooks = framezero.Hooks
+API.Cooldown = framezero.Cooldown
 API.Require = framezero.Require
+
+-- Voz e Som 3D / Voice and 3D Sound
+API.SetCallChannel = function(src, ch) return framezero.Voice and framezero.Voice.SetCallChannel(src, ch) or false end
+API.SetRadioChannel = function(src, ch) return framezero.Voice and framezero.Voice.SetRadioChannel(src, ch) or false end
+API.SetVoiceMute = function(src, muted) return framezero.Voice and framezero.Voice.SetMute(src, muted) or false end
+API.PlaySound3D = function(target, name, vol, coords, dist) return framezero.Sound and framezero.Sound.Play(target, name, vol, coords, dist) or false end
+API.PlaySoundWithin = function(coords, radius, name, vol) return framezero.Sound and framezero.Sound.PlayWithin(coords, radius, name, vol) or false end
+
+-- Coins, Leveling/XP e Prefs / Coins, Leveling/XP and Prefs
+API.GetCoins = function(src) return framezero.Coins and framezero.Coins.Get(src) or 0 end
+API.AddCoins = function(src, amt)
+    if not isAllowedResource() then return false end
+    return framezero.Coins and framezero.Coins.Add(src, amt) or false
+end
+API.RemoveCoins = function(src, amt)
+    if not isAllowedResource() then return false end
+    return framezero.Coins and framezero.Coins.Remove(src, amt) or false
+end
+API.GetXP = function(src, skill) return framezero.Leveling and framezero.Leveling.GetXP(src, skill) or 0 end
+API.GetLevel = function(src, skill, step) return framezero.Leveling and framezero.Leveling.GetLevel(src, skill, step) or 1 end
+API.AddXP = function(src, amt, skill)
+    if not isAllowedResource() then return false end
+    return framezero.Leveling and framezero.Leveling.AddXP(src, amt, skill) or false
+end
+API.GetPref = function(src, key, def) return framezero.Prefs and framezero.Prefs.Get(src, key, def) or def end
+API.SetPref = function(src, key, val) return framezero.Prefs and framezero.Prefs.Set(src, key, val) or false end
+
+-- Daily, Payout, Logger extras & Cron / Daily, Payout, Logger providers & Cron
+API.CanClaimDaily = function(src, key, cd) return framezero.Daily and framezero.Daily.CanClaim(src, key, cd) or false, 0 end
+API.MarkDailyClaimed = function(src, key) return framezero.Daily and framezero.Daily.MarkClaimed(src, key) or false end
+API.GivePayout = function(src, reward)
+    if not isAllowedResource() then return false end
+    return framezero.Payout and framezero.Payout.Give(src, reward) or false
+end
+API.LogFivemanage = function(event, msg, meta) return framezero.Logger and framezero.Logger.Fivemanage and framezero.Logger.Fivemanage(event, msg, meta) or false end
+API.LogDatadog = function(event, msg, tags) return framezero.Logger and framezero.Logger.Datadog and framezero.Logger.Datadog(event, msg, tags) or false end
+API.LogLoki = function(event, msg, labels) return framezero.Logger and framezero.Logger.Loki and framezero.Logger.Loki(event, msg, labels) or false end
+API.Cron = framezero.Cron
 
 function API.Info()
     return {
