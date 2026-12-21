@@ -1,5 +1,9 @@
--- sd-phone & sd-tablet (Samuels Development)
--- Documentação e compatibilidade mantidas para servidores utilizando o ecossistema SD (sd-phone / sd-tablet).
+--[[
+    FRAMEZERO BRIDGE - SD-PHONE E SD-TABLET / SD-PHONE & SD-TABLET
+
+    [PT] Compatibilidade com o ecossistema SD (sd-phone e sd-tablet, Samuels Development).
+    [EN] Compatibility with the SD ecosystem (sd-phone and sd-tablet, Samuels Development).
+]]
 
 local safe = framezero.SafeCall
 local sd = function() return exports["sd-phone"] end
