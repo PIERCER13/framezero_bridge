@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - PORTAS (CLIENTE) / DOORLOCK (CLIENT)
+
+    [PT] Controle unificado de portas trancadas no cliente.
+    [EN] Unified locked-door control on the client.
+]]
 -- Uso: framezero.SetDoorState(doorId, locked, options)
 
 framezero = framezero or {}
