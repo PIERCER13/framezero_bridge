@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - PERSONALIZAÇÃO (CLIENTE) / CUSTOMIZATION (CLIENT)
+
+    [PT] Sobrescreva aqui funções do cliente. Este arquivo nunca é substituído pelas atualizações da
+         bridge.
+    [EN] Override client functions here. This file is never replaced by bridge updates.
+]]
 -- Este arquivo nunca é substituído pelas atualizações da bridge.
 -- Funções: Notify · Progress · ShowText · HideText · AddSphere
 -- AddModel · RemoveTarget · TriggerCallback · OnPlayerLoaded
