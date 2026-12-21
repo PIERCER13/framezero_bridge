@@ -1,5 +1,11 @@
--- Módulo unificado de Combustível (Fuel) / Unified Fuel module.
--- Suporta / Supports: ox_fuel, cdn-fuel, ps-fuel, LegacyFuel, lc_fuel, Renewed-Fuel, ti_fuel, nd_fuel, lj-fuel, rcore_fuel, okokGasStation + fallback statebag/native.
+--[[
+    FRAMEZERO BRIDGE - COMBUSTÍVEL / FUEL
+
+    [PT] Combustível unificado. Suporta ox_fuel, cdn-fuel, ps-fuel, LegacyFuel, lc_fuel, Renewed-Fuel,
+         ti_fuel, nd_fuel, lj-fuel, rcore_fuel e okokGasStation, com fallback nativo.
+    [EN] Unified fuel. Supports ox_fuel, cdn-fuel, ps-fuel, LegacyFuel, lc_fuel, Renewed-Fuel, ti_fuel,
+         nd_fuel, lj-fuel, rcore_fuel and okokGasStation, with a native fallback.
+]]
 
 framezero = framezero or {}
 framezero.Fuel = framezero.Fuel or {}
