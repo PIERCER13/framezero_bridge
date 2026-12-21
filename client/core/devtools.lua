@@ -19,9 +19,7 @@ local function round(n, places)
     return math.floor(n * m + 0.5) / m
 end
 
--- =====================================================================
 -- Gizmo
--- =====================================================================
 
 --- Edita uma entidade / Edits an entity. Retorna { coords, rotation } ou nil se cancelado / Returns { coords, rotation } or nil if cancelled.
 --- Usa object_gizmo quando existe; senão, edição por teclado / Uses object_gizmo when present; otherwise keyboard editing:
@@ -77,9 +75,7 @@ function framezero.Gizmo.Edit(entity, opts)
     return nil
 end
 
--- =====================================================================
 -- ZoneCreator
--- =====================================================================
 
 --- Desenha uma zona ponto a ponto / Draws a zone point by point.
 --- E adiciona ponto (onde a câmera mira, ou no jogador) | Backspace desfaz | Enter termina | X cancela
@@ -143,9 +139,7 @@ if Config.Debug == true then
     end, false)
 end
 
--- =====================================================================
 -- Shells
--- =====================================================================
 
 local shells = {}
 
