@@ -274,6 +274,43 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 
 ---
 
+## 📤 Exports
+
+Além do `import.lua`, toda função pública da API também é um **export direto**. Scripts em Lua, JavaScript e C# chamam a bridge sem importar nada:
+
+```lua
+exports.framezero_bridge:AddItem(source, "water", 2)   -- servidor
+exports.framezero_bridge:Notify("success", "Pronto!")  -- cliente
+local version = exports.framezero_bridge:GetVersion()
+```
+
+```js
+exports.framezero_bridge.AddItem(source, "water", 2);
+```
+
+* `GetFramezero()` devolve o objeto completo da API (é o que o `import.lua` usa) e `IsReady()` informa se a bridge terminou de detectar o framework.
+* Toda função listada em **API de Servidor** é exportada no servidor, e toda função de **API de Cliente** no cliente, com o próprio nome.
+* Funções dentro de namespaces são exportadas como `NamespaceFuncao`: `CronEvery` · `CronAt` · `CronCancel` · `HooksRegister` · `HooksRun` · `CooldownSet` · `CooldownGetRemaining` · `CooldownIsActive` · `CooldownClear` · `UtilsFormatCurrency` · `UtilsCdnUrl` · `UtilsGetGridCell` · `UtilsGetNearbyCells` · `UtilsCreateCache` · `UtilsIsLocked` · `UtilsWithLock`.
+* O resource que chama vale como invocador, então `Config.AllowedResources` continua protegendo dinheiro, itens, jobs, SQL e as demais chamadas sensíveis. Os overrides feitos em `custom/` por `framezero.Custom` também valem para os exports.
+
+---
+
+## 🧾 Mais funções da API
+
+**Servidor**
+* **Jogadores:** `GetPlayerByIdentifier(id)` (alias de `GetSource`) · `GetPlayerName(src)` (alias de `GetName`) · `NotifyServer(...)` (alias de `Notify`) · `GetLocale()` · `GetVersion()`.
+* **Dinheiro:** `TransferMoney(from, to, amount, reason, fee)` · `GetAccountHistory(ref, query)` → `{ rows = { { id, amount, balance, reason, actor, at } }, next }` (mais novo primeiro) · `GetSharedMoney(kind, id, account)` · `AddSharedMoney(kind, id, amount, reason, account)` · `RemoveSharedMoney(kind, id, amount, reason, account)` (`kind` é `"job"` para a sociedade do job).
+* **Inventário:** `GetSlot(src, slot)` · `SetItemMetadata(src, slot, metadata)` · `CanCarryItems(src, { { name, count, metadata } })` (confere peso e espaço de todos os itens juntos) · `SaveInventory(src, cb)` · `SetMaxWeight(src, gramas)` · `ClearInventory(src)`.
+* **Jobs:** `GetJobs(src)` → `{ { name, label, grade, gradeLabel, onDuty } }` (o primeiro é o atual) · `GetOnDutyCount(jobName)`.
+* **Contagem de itens (ai-core):** `ReportsItemCounts()` · `OnItemCount(handler)`.
+* **Celular:** `HasPhone(src)` · `GetPhoneContacts(src)` · `IsPhoneFlightMode(src)` · `PhoneNotifyEveryone(data, save)`.
+* **Segurança:** `RateLimit(src, key, limit, windowMs)` → `true` enquanto o jogador estiver dentro do limite.
+
+**Cliente**
+* `StartHack(...)` (alias de `Minigame`) · `AddBlipForCoords` · `AddBlipForEntity` · `AddBlipForRadius` · `AddBlipForArea` · `StopSound3D(id)` · `GetPhoneAppsDebug()` · `GetLocale()` · `GetVersion()`.
+
+---
+
 ## 🧰 Sistemas suportados (detecção automática)
 
 | Tipo | Opções |
@@ -338,6 +375,63 @@ Config.AllowedResources  = nil      -- whitelist de resources (nil = liberado)
 Config.DoorlockClientJobs = {}      -- jobs que podem usar o evento de porta (vazio = evento desligado)
 Config.Vrp.BossGroups    = {}       -- grupos vRP que contam como chefia (nome exato)
 ```
+
+## 🛠️ Comandos, convars e banco de dados
+
+**Comandos de console**
+
+| Comando | Onde | O que faz |
+|---|---|---|
+| `fzstatus` | console do servidor ou admin in-game (ACE `command.fzstatus`) | Mostra versão, framework (e variante do vRP), inventário, veículos, notificação, celular, tablet, computador, dispatch, doorlock, aparência, clima, médico, idioma e estado do debug. |
+| `fzselftest` | console do servidor ou admin in-game (ACE `command.fzselftest`) | Testa Ready, Framework, Utils, CompareVersions, GetPlayers, Info, RateLimit, o banco, as migrations e o provider de grupos, e mostra PASS/FAIL. |
+| `/fzzone` | cliente, só com `Config.Debug = true` | Abre o criador de zonas: `E` adiciona ponto, `Backspace` desfaz, `Enter` termina (mínimo 3 pontos), `X` cancela. O resultado vai para a área de transferência. |
+
+**Convars** (`server.cfg`)
+
+| Convar | Uso |
+|---|---|
+| `framezero_locale` | Troca o `Config.Locale` em tempo de execução. |
+| `framezero_anticheat` | Anticheat a usar quando `Config.Anticheat` não está definido (`auto`, `feloxac`, `fiveguard`, `none`). |
+| `framezero_bridge:debug` | `true` liga o debug para todos os resources. |
+| `framezero_bridge:<resource>:debug` | `true` ou `false` liga ou desliga o debug de um resource. |
+| `framezero_bridge:provider:<side>:<kind>:force` | Força um provider (`<side>` = `server` ou `client`; também vale `framezero_bridge:provider:<kind>:force` para os dois). |
+| `framezero_bridge:provider:<side>:<kind>:disabled` | Lista, separada por vírgula, de providers a ignorar. |
+| `framezero_fivemanage_key` | Chave de API do `LogFivemanage`. |
+| `framezero_datadog_key` · `framezero_datadog_site` | Chave de API e site (padrão `datadoghq.com`) do `LogDatadog`. |
+| `framezero_loki_url` | URL base do Loki para o `LogLoki`. |
+
+**Tabelas do banco** (criadas sozinhas quando há driver de banco rodando: `oxmysql`, `mysql-async` ou `ghmattimysql`)
+
+| Tabela | Conteúdo |
+|---|---|
+| `framezero_migrations` | Quais migrations já foram aplicadas (`name`, `applied_at`). |
+| `framezero_coins` | Coins por personagem (`owner`, `amount`). |
+| `framezero_xp` | XP por personagem e habilidade (`owner`, `skill`, `xp`). |
+| `framezero_prefs` | Preferências do servidor por personagem (`owner`, `pref_key`, `pref_value` em JSON). |
+| `framezero_daily` | Resgates diários (`owner`, `claim_key`, `claimed_at`). |
+| `framezero_ledger` | Extrato de transferências e dinheiro compartilhado (`owner_type`, `owner_id`, `account`, `amount`, `balance`, `reason`, `actor`, `at`). Linhas antigas são apagadas após `Config.Ledger.keepDays` dias. |
+
+`owner` é o id do personagem devolvido por `GetPlayerId`. Sem banco, ou com `Config.Persistence.Enabled = false`, coins, XP, preferências e resgates diários ficam só em memória como antes. Seus scripts podem criar tabelas com segurança usando `ApplyMigration(name, statements)`.
+
+---
+
+## 🗂️ Estrutura do projeto
+
+```
+framezero_bridge/
+├── fxmanifest.lua
+├── import.lua            -- shared_script "@framezero_bridge/import.lua"
+├── types.lua             -- anotações LuaLS (autocomplete no VS Code)
+├── config/shared.lua     -- todas as configurações
+├── custom/               -- seus overrides, nunca substituídos pelas atualizações
+├── locales/              -- pt-br · en · es · fr · de · it · ru · pl · tr · nl · zh-cn
+├── shared/               -- núcleo, utils, hooks e cooldown
+├── server/               -- api, módulos core, frameworks, inventário, veículos, celular, dispatch, doorlock, anticheat
+├── client/               -- api, módulos core, frameworks, veículos, celular, dispatch, doorlock, minigames, streaming, anticheat
+└── web/                  -- NUI usada pela interface nativa
+```
+
+---
 
 ## 🧱 Base modificada? Use `custom/`
 
