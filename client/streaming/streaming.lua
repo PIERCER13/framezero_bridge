@@ -7,7 +7,7 @@
 framezero = framezero or {}
 framezero.Streaming = framezero.Streaming or {}
 
--- 1. Await com timeout
+-- 1. Await com timeout / 1. Await with timeout
 function framezero.AwaitLoad(checkFn, errorMsg, timeoutMs)
     timeoutMs = timeoutMs or 5000
     local deadline = GetGameTimer() + timeoutMs
@@ -19,7 +19,7 @@ function framezero.AwaitLoad(checkFn, errorMsg, timeoutMs)
     return false
 end
 
--- 2. Carregar Model
+-- 2. Carregar Model / 2. Load Model
 function framezero.LoadModel(model, timeoutMs)
     local hash = type(model) == "number" and model or GetHashKey(model)
     if not IsModelInCdimage(hash) or not IsModelValid(hash) then
@@ -31,7 +31,7 @@ function framezero.LoadModel(model, timeoutMs)
     return ok and hash or false
 end
 
--- 3. Carregar Dicionário de Animação
+-- 3. Carregar Dicionário de Animação / 3. Load Animation Dictionary
 function framezero.LoadAnim(dict, timeoutMs)
     if not DoesAnimDictExist(dict) then
         framezero.Log("warn", "Dicionário de animação não existe: %s", tostring(dict))
@@ -42,14 +42,14 @@ function framezero.LoadAnim(dict, timeoutMs)
     return ok and dict or false
 end
 
--- 4. Carregar Particle FX
+-- 4. Carregar Particle FX / 4. Load Particle FX
 function framezero.LoadPtfx(asset, timeoutMs)
     RequestNamedPtfxAsset(asset)
     local ok = framezero.AwaitLoad(function() return HasNamedPtfxAssetLoaded(asset) end, ("Timeout carregando partícula %s"):format(asset), timeoutMs or 5000)
     return ok and asset or false
 end
 
--- 5. Imagem do item (URL nui://)
+-- 5. Imagem do item (URL nui://) / 5. Item image (nui:// URL)
 local INVENTORY_PATHS = {
     { res = "ox_inventory",      fmt = "nui://ox_inventory/web/images/%s.png" },
     { res = "snt-inventory-pro", fmt = "nui://snt-inventory-pro/web/assets/images/%s.png" },
@@ -86,7 +86,7 @@ local function applyPedOptions(ped, data)
     if data.targetOptions then
         local opts = data.targetOptions
         if opts.options then
-            -- Suporte direto a options do target
+            -- Suporte direto a options do target / Direct support for target options
             framezero.API.AddModel("ped_" .. tostring(ped), { data.model }, opts.options)
         end
     end
@@ -109,6 +109,7 @@ end
 --- Cria um Ped que só existe na memória quando o jogador está perto.
 -- Economiza FPS, memória de streaming e entidades na rede.
 -- data = { model, coords = vec4, distance = 40.0, scenario?, freeze?, targetOptions? }
+-- Saves FPS, streaming memory and networked entities.
 function framezero.CreatePedAtPoint(data)
     data = data or {}
     local id = #pointPeds + 1
@@ -120,7 +121,7 @@ function framezero.CreatePedAtPoint(data)
     return id
 end
 
--- Thread de streaming por distância para peds at point
+-- Thread de streaming por distância para peds at point / Distance streaming thread for peds at point
 CreateThread(function()
     while true do
         local sleep = 1000
@@ -147,7 +148,7 @@ CreateThread(function()
     end
 end)
 
--- Limpeza ao parar a resource
+-- Limpeza ao parar a resource / Cleanup when the resource stops
 AddEventHandler("onResourceStop", function(res)
     if res == GetCurrentResourceName() then
         for _, ped in ipairs(spawnedPeds) do
