@@ -104,6 +104,31 @@ framezero.RegisterAdapter("inventory", "corex-inventory", guard({
     getItemWeight = function() return 0 end,
 }))
 
+-- core_inventory (exports de servidor addItem, removeItem, getItemCount, canCarry e getInventory, conforme a documentação)
+-- core_inventory (server exports addItem, removeItem, getItemCount, canCarry and getInventory, as in the documentation)
+framezero.RegisterAdapter("inventory", "core_inventory", guard({
+    priority = 22,
+    detect = function() return framezero.IsStarted("core_inventory") end,
+    init = function() return true end,
+    getItemCount = function(src, item)
+        return tonumber(safe(function() return exports["core_inventory"]:getItemCount(src, item) end, 0)) or 0
+    end,
+    canCarry = function(src, item, amount)
+        return safe(function() return exports["core_inventory"]:canCarry(src, item, amount) end, true) ~= false
+    end,
+    addItem = function(src, item, amount, metadata)
+        return tri(function() return exports["core_inventory"]:addItem(src, item, amount, metadata) end)
+    end,
+    removeItem = function(src, item, amount)
+        return tri(function() return exports["core_inventory"]:removeItem(src, item, amount) end)
+    end,
+    getInventory = function(src)
+        return normalize(safe(function() return exports["core_inventory"]:getInventory(src) end, {}))
+    end,
+    getItemLabel = function(item) return item end,
+    getItemWeight = function() return 0 end,
+}))
+
 -- devix-inventory
 framezero.RegisterAdapter("inventory", "devix-inventory", guard({
     priority = 21,
