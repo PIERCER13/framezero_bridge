@@ -1,4 +1,9 @@
--- npwd
+--[[
+    FRAMEZERO BRIDGE - CELULAR NPWD / NPWD PHONE
+
+    [PT] Adaptador do npwd.
+    [EN] Adapter for npwd.
+]]
 
 local function safe(fn, fb)
     local ok, r = pcall(fn)
