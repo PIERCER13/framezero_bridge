@@ -1,5 +1,9 @@
--- Módulo de Licenças / Licenses module (Server).
--- Suporta / Supports: esx_license, QBCore/Qbox metadata.licences, vRP.
+--[[
+    FRAMEZERO BRIDGE - LICENÇAS / LICENSES
+
+    [PT] Licenças unificadas. Suporta esx_license, QBCore/Qbox metadata.licences e vRP.
+    [EN] Unified licenses. Supports esx_license, QBCore/Qbox metadata.licences and vRP.
+]]
 
 framezero = framezero or {}
 framezero.License = framezero.License or {}
