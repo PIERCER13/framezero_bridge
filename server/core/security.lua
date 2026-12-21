@@ -1,4 +1,9 @@
--- Helpers de segurança no servidor / Server-side security helpers (distanceCheck + console alert).
+--[[
+    FRAMEZERO BRIDGE - SEGURANÇA (SERVIDOR) / SECURITY (SERVER)
+
+    [PT] Helpers de segurança: distanceCheck e alerta no console.
+    [EN] Security helpers: distanceCheck and console alert.
+]]
 
 framezero = framezero or {}
 framezero.Security = framezero.Security or {}
