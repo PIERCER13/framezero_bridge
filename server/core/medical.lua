@@ -84,7 +84,7 @@ function framezero.Medical.OnPlayerRevive(cb)
     return true
 end
 
--- Normaliza eventos vindos do cliente (baseevents / fivemevents / bridge)
+-- Normaliza eventos vindos do cliente (baseevents / bridge)
 RegisterNetEvent("baseevents:onPlayerDied", function(killerType, pos)
     local src = source
     for _, h in ipairs(deathHandlers) do pcall(h.cb, src, { killerType = killerType, coords = pos }) end
