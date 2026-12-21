@@ -1,4 +1,9 @@
--- Anexar props a ossos do ped com limpeza automática / Attach props to ped bones with auto-cleanup (Client).
+--[[
+    FRAMEZERO BRIDGE - ANEXAR PROPS (CLIENTE) / ATTACH PROPS (CLIENT)
+
+    [PT] Anexa props a ossos do ped com limpeza automática ao parar o resource.
+    [EN] Attaches props to ped bones with automatic cleanup when the resource stops.
+]]
 
 framezero = framezero or {}
 framezero.Attach = framezero.Attach or {}
