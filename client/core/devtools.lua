@@ -47,10 +47,10 @@ function framezero.Gizmo.Edit(entity, opts)
 
     while not confirmed and not cancelled and DoesEntityExist(entity) do
         local fwd = GetEntityForwardVector(entity)
-        if IsControlPressed(0, 172) then coords = coords + vector3(fwd.x, fwd.y, 0.0) * step end   -- cima
-        if IsControlPressed(0, 173) then coords = coords - vector3(fwd.x, fwd.y, 0.0) * step end   -- baixo
-        if IsControlPressed(0, 174) then coords = coords + vector3(-fwd.y, fwd.x, 0.0) * step end  -- esquerda
-        if IsControlPressed(0, 175) then coords = coords - vector3(-fwd.y, fwd.x, 0.0) * step end  -- direita
+        if IsControlPressed(0, 172) then coords = coords + vector3(fwd.x, fwd.y, 0.0) * step end   -- cima / up
+        if IsControlPressed(0, 173) then coords = coords - vector3(fwd.x, fwd.y, 0.0) * step end   -- baixo / down
+        if IsControlPressed(0, 174) then coords = coords + vector3(-fwd.y, fwd.x, 0.0) * step end  -- esquerda / left
+        if IsControlPressed(0, 175) then coords = coords - vector3(-fwd.y, fwd.x, 0.0) * step end  -- direita / right
         if IsControlPressed(0, 10) then coords = coords + vector3(0.0, 0.0, step) end              -- PageUp
         if IsControlPressed(0, 11) then coords = coords - vector3(0.0, 0.0, step) end              -- PageDown
         if IsControlPressed(0, 15) or IsControlPressed(0, 241) then heading = heading + 2.0 end
