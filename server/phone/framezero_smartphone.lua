@@ -1,4 +1,9 @@
--- Adaptador oficial do framezero_smartphone na framezero_bridge (server-side).
+--[[
+    FRAMEZERO BRIDGE - FRAMEZERO SMARTPHONE / FRAMEZERO SMARTPHONE
+
+    [PT] Adaptador oficial do framezero_smartphone (servidor).
+    [EN] Official adapter for framezero_smartphone (server).
+]]
 
 local safe = framezero.SafeCall
 local function res()
