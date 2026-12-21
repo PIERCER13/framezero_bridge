@@ -10,6 +10,7 @@
 --   framezero.RegisterComputerApp(spec)
 --   framezero.UnregisterComputerApp(appId)
 --   framezero.SendComputerAppMessage(target, appId, action, data)
+-- Central registry of custom apps for framezero_computer (server-side).
 
 framezero.ComputerApps = framezero.ComputerApps or {}
 
