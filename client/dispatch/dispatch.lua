@@ -256,6 +256,28 @@ function framezero.ClientDispatch(data)
         return true
     end
 
+    -- 4.12 codem-dispatchv2 / dusa_dispatch / emergencydispatch / l2s-dispatch / piotreq_gpt
+    if framezero.IsStarted("codem-dispatchv2") then
+        pcall(function() exports["codem-dispatchv2"]:CustomDispatch({ type = payload.code, header = payload.title, text = payload.message, code = payload.code, coords = payload.coords }) end)
+        return true
+    end
+    if framezero.IsStarted("dusa_dispatch") then
+        pcall(function() exports["dusa_dispatch"]:CustomDispatch({ title = payload.title, code = payload.code, message = payload.message, coords = payload.coords }) end)
+        return true
+    end
+    if framezero.IsStarted("emergencydispatch") then
+        TriggerServerEvent("emergencydispatch:emergencycall:new", payload.jobs[1] or "police", payload.title .. " - " .. payload.message, payload.coords, true)
+        return true
+    end
+    if framezero.IsStarted("l2s-dispatch") then
+        TriggerServerEvent("l2s-dispatch:server:AddNotification", { departments = payload.jobs, title = payload.title, message = payload.message, coords = payload.coords, code = payload.code })
+        return true
+    end
+    if framezero.IsStarted("piotreq_gpt") then
+        TriggerServerEvent("piotreq_gpt:server:addAlert", { title = payload.title, code = payload.code, message = payload.message, coords = payload.coords })
+        return true
+    end
+
     -- 5. Fallback geral pelo servidor da bridge
     TriggerServerEvent("framezero_bridge:server:dispatch", payload)
     return true
