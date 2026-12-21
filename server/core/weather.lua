@@ -1,5 +1,11 @@
--- Módulo de Clima & Tempo (Weather/Time - Server) / Weather & Time module (Server).
--- Suporta / Supports: av_weather, cd_easytime, qb-weathersync, Renewed-Weathersync, vSync.
+--[[
+    FRAMEZERO BRIDGE - CLIMA E HORA (SERVIDOR) / WEATHER & TIME (SERVER)
+
+    [PT] Clima e hora unificados. Suporta av_weather, cd_easytime, qb-weathersync, Renewed-Weathersync e
+         vSync.
+    [EN] Unified weather and time. Supports av_weather, cd_easytime, qb-weathersync, Renewed-Weathersync
+         and vSync.
+]]
 
 framezero = framezero or {}
 framezero.Weather = framezero.Weather or {}
