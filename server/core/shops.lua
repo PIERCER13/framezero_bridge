@@ -1,6 +1,11 @@
--- Shops server-authoritative / Server-authoritative shops.
--- Valida loja, item, quantidade (1-1000), estoque, grupo/job, saldo, CanCarry e faz refund em falha.
--- Validates shop, item, count (1-1000), stock, job/group, balance, CanCarry and refunds on failure.
+--[[
+    FRAMEZERO BRIDGE - LOJAS / SHOPS
+
+    [PT] Lojas com autoridade no servidor: valida loja, item, quantidade (1-1000), estoque, grupo, saldo
+         e CanCarry, com refund em falha.
+    [EN] Server-authoritative shops: validates shop, item, count (1-1000), stock, group, balance and
+         CanCarry, with a refund on failure.
+]]
 
 framezero = framezero or {}
 framezero.Shops = framezero.Shops or {}
