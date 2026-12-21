@@ -1,5 +1,9 @@
--- Menu Radial unificado / Unified Radial Menu module (Client).
--- Suporta / Supports: ox_lib, qb-radialmenu.
+--[[
+    FRAMEZERO BRIDGE - MENU RADIAL / RADIAL MENU
+
+    [PT] Menu radial unificado. Suporta ox_lib e qb-radialmenu.
+    [EN] Unified radial menu. Supports ox_lib and qb-radialmenu.
+]]
 
 framezero = framezero or {}
 framezero.Radial = framezero.Radial or {}
