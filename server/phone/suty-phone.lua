@@ -1,4 +1,9 @@
--- suty-phone adapter (server-side)
+--[[
+    FRAMEZERO BRIDGE - CELULAR SUTY-PHONE / SUTY-PHONE
+
+    [PT] Adaptador do suty-phone (servidor).
+    [EN] Adapter for suty-phone (server).
+]]
 local function safe(fn, fb)
     local ok, res = pcall(fn)
     if ok and res ~= nil then return res end
