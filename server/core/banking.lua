@@ -1,6 +1,13 @@
--- Adaptador unificado de Banking pessoal multi-resource (com fallback no dinheiro de banco do framework).
--- Suporta: framezero_banking, wasabi_banking, omes_banking, prism_banking, tgg-banking,
---          okokBanking, Renewed-Banking, qb-banking, ps-banking, fd_banking, snipe-banking, esx_banking.
+--[[
+    FRAMEZERO BRIDGE - BANCO PESSOAL / PERSONAL BANKING
+
+    [PT] Adaptador unificado de banco pessoal, com fallback no dinheiro de banco do framework. Suporta
+         framezero_banking, wasabi_banking, omes_banking, prism_banking, tgg-banking, okokBanking,
+         Renewed-Banking, qb-banking, ps-banking, fd_banking, snipe-banking e esx_banking.
+    [EN] Unified personal banking adapter, with fallback to the framework bank money. Supports
+         framezero_banking, wasabi_banking, omes_banking, prism_banking, tgg-banking, okokBanking,
+         Renewed-Banking, qb-banking, ps-banking, fd_banking, snipe-banking and esx_banking.
+]]
 
 framezero.Banking = framezero.Banking or {}
 
