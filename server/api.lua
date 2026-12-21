@@ -1553,6 +1553,18 @@ API.LogDatadog = function(event, msg, tags) return framezero.Logger and framezer
 API.LogLoki = function(event, msg, labels) return framezero.Logger and framezero.Logger.Loki and framezero.Logger.Loki(event, msg, labels) or false end
 API.Cron = framezero.Cron
 
+-- Licenças & Sorteio de Loot / Licenses & Loot Roller
+API.HasLicense = function(src, licenseType) return framezero.License and framezero.License.Has(src, licenseType) or false end
+API.AddLicense = function(src, licenseType)
+    if not isAllowedResource() then return false end
+    return framezero.License and framezero.License.Add(src, licenseType) or false
+end
+API.RemoveLicense = function(src, licenseType)
+    if not isAllowedResource() then return false end
+    return framezero.License and framezero.License.Remove(src, licenseType) or false
+end
+API.RollLoot = function(lootTable, rolls) return framezero.Loot and framezero.Loot.Roll(lootTable, rolls) or {} end
+
 function API.Info()
     return {
         version = framezero.Version,
@@ -1613,7 +1625,7 @@ exports("GetFramezero", function() return Public end)
 exports("IsReady", function() return framezero.Ready end)
 
 -- Inicialização
-local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "ox_core", "ND_Core", "ai-core", "tnet_core", Config.Vrp.Resource }
+local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "ox_core", "ND_Core", "ai-core", "tnet_core", "kora_core", "whip_core", Config.Vrp.Resource }
 
 local function selectAdapter(kind, forced, fallback)
     if forced == "framework" then return nil end
