@@ -16,7 +16,7 @@ function framezero.Client.Info()
     return framezero.Client.info
 end
 
--- Notificação
+-- Notificação / Notification
 local VRP_STYLES = {
     vrpex     = { success = "sucesso", error = "negado", warning = "aviso", info = "importante" },
     creative  = { success = "verde", error = "vermelho", warning = "amarelo", info = "azul" },
@@ -51,7 +51,7 @@ function framezero.Client.Notify(kind, message, duration)
     end
 end
 
--- Jogador carregado
+-- Jogador carregado / Player loaded
 local function playerLoaded()
     if framezero.Client.isLoaded then return end
     framezero.Client.isLoaded = true
@@ -72,6 +72,7 @@ RegisterNetEvent("framezero_bridge:client:notify", function(kind, message, durat
 end)
 
 -- Bridge reiniciada com o jogador já dentro do servidor
+-- Bridge restarted with the player already inside the server
 CreateThread(function()
     Wait(2000)
     if NetworkIsPlayerActive(PlayerId()) and DoesEntityExist(PlayerPedId()) then playerLoaded() end
