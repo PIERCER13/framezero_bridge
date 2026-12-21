@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - SLOTS E METADADOS / SLOTS & METADATA
+
+    [PT] Itens por slot, metadados, baú, fome/sede e lista de itens. Inventários sem metadados (ESX,
+         vRP, standalone) devolvem nil em GetSlots e false em SupportsMetadata.
+    [EN] Items per slot, metadata, stash, hunger/thirst and item list. Inventories without metadata
+         (ESX, vRP, standalone) return nil from GetSlots and false from SupportsMetadata.
+]]
 -- Itens por slot, metadados, baú, fome/sede e lista de itens.
 -- Cada adaptador de inventário ganha aqui getSlots / addToSlot / removeFromSlot / setMetadata.
 -- Inventários sem metadados por item (padrão do ESX, do vRP e standalone) não têm getSlots:
