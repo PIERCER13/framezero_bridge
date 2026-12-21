@@ -13,6 +13,34 @@ local function safe(fn, fallback)
     return fallback
 end
 
+-- Resultado em 3 estados / Three-state result: true = ok, false = falhou, nil = o export não devolveu nada
+local function tri(fn)
+    local ok, res = pcall(fn)
+    if not ok or res == false then return false end
+    if res == nil then return nil end
+    return true
+end
+
+-- Quando o export não devolve nada, confirma pela contagem do item em vez de assumir falha.
+-- When the export returns nothing, confirms through the item count instead of assuming failure.
+local function guard(def)
+    local count, rawAdd, rawRemove = def.getItemCount, def.addItem, def.removeItem
+    if not (count and rawAdd and rawRemove) then return def end
+    def.addItem = function(src, item, amount, ...)
+        local before = tonumber(count(src, item)) or 0
+        local res = rawAdd(src, item, amount, ...)
+        if res ~= nil then return res end
+        return (tonumber(count(src, item)) or 0) >= before + (tonumber(amount) or 0)
+    end
+    def.removeItem = function(src, item, amount, ...)
+        local before = tonumber(count(src, item)) or 0
+        local res = rawRemove(src, item, amount, ...)
+        if res ~= nil then return res end
+        return (tonumber(count(src, item)) or 0) <= before - (tonumber(amount) or 0)
+    end
+    return def
+end
+
 -- Normaliza para {name,label,amount,slot,metadata} / Normalizes to the bridge's standard item list (same as others.lua)
 local function normalize(items)
     local list = {}
@@ -28,7 +56,7 @@ local function normalize(items)
 end
 
 -- wasabi_inventory
-framezero.RegisterAdapter("inventory", "wasabi_inventory", {
+framezero.RegisterAdapter("inventory", "wasabi_inventory", guard({
     priority = 22,
     detect = function() return framezero.IsStarted("wasabi_inventory") end,
     init = function() return true end,
@@ -39,20 +67,20 @@ framezero.RegisterAdapter("inventory", "wasabi_inventory", {
         return safe(function() return exports.wasabi_inventory:CanCarryItem(src, item, amount) end, true) ~= false
     end,
     addItem = function(src, item, amount, metadata)
-        return safe(function() return exports.wasabi_inventory:AddItem(src, item, amount, metadata) end, false) ~= false
+        return tri(function() return exports.wasabi_inventory:AddItem(src, item, amount, metadata) end)
     end,
     removeItem = function(src, item, amount, metadata)
-        return safe(function() return exports.wasabi_inventory:RemoveItem(src, item, amount, metadata) end, false) ~= false
+        return tri(function() return exports.wasabi_inventory:RemoveItem(src, item, amount, metadata) end)
     end,
     getInventory = function(src)
         return normalize(safe(function() return exports.wasabi_inventory:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
-})
+}))
 
 -- devix-inventory
-framezero.RegisterAdapter("inventory", "devix-inventory", {
+framezero.RegisterAdapter("inventory", "devix-inventory", guard({
     priority = 21,
     detect = function() return framezero.IsStarted("devix-inventory") end,
     init = function() return true end,
@@ -63,20 +91,20 @@ framezero.RegisterAdapter("inventory", "devix-inventory", {
         return safe(function() return exports["devix-inventory"]:CanCarryItem(src, item, amount) end, true) ~= false
     end,
     addItem = function(src, item, amount, metadata)
-        return safe(function() return exports["devix-inventory"]:AddItem(src, item, amount, metadata) end, false) ~= false
+        return tri(function() return exports["devix-inventory"]:AddItem(src, item, amount, metadata) end)
     end,
     removeItem = function(src, item, amount)
-        return safe(function() return exports["devix-inventory"]:RemoveItem(src, item, amount) end, false) ~= false
+        return tri(function() return exports["devix-inventory"]:RemoveItem(src, item, amount) end)
     end,
     getInventory = function(src)
         return normalize(safe(function() return exports["devix-inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
-})
+}))
 
 -- bp_inventory
-framezero.RegisterAdapter("inventory", "bp_inventory", {
+framezero.RegisterAdapter("inventory", "bp_inventory", guard({
     priority = 21,
     detect = function() return framezero.IsStarted("bp_inventory") end,
     init = function() return true end,
@@ -87,20 +115,20 @@ framezero.RegisterAdapter("inventory", "bp_inventory", {
         return safe(function() return exports["bp_inventory"]:CanCarryItem(src, item, amount) end, true) ~= false
     end,
     addItem = function(src, item, amount, metadata)
-        return safe(function() return exports["bp_inventory"]:AddItem(src, item, amount, metadata) end, false) ~= false
+        return tri(function() return exports["bp_inventory"]:AddItem(src, item, amount, metadata) end)
     end,
     removeItem = function(src, item, amount)
-        return safe(function() return exports["bp_inventory"]:RemoveItem(src, item, amount) end, false) ~= false
+        return tri(function() return exports["bp_inventory"]:RemoveItem(src, item, amount) end)
     end,
     getInventory = function(src)
         return normalize(safe(function() return exports["bp_inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
-})
+}))
 
 -- codem-inventoryv2
-framezero.RegisterAdapter("inventory", "codem-inventoryv2", {
+framezero.RegisterAdapter("inventory", "codem-inventoryv2", guard({
     priority = 22,
     detect = function() return framezero.IsStarted("codem-inventoryv2") end,
     init = function() return true end,
@@ -109,20 +137,20 @@ framezero.RegisterAdapter("inventory", "codem-inventoryv2", {
     end,
     canCarry = function() return true end,
     addItem = function(src, item, amount, metadata)
-        return safe(function() return exports["codem-inventoryv2"]:AddItem(src, item, amount, nil, metadata) end, false) ~= false
+        return tri(function() return exports["codem-inventoryv2"]:AddItem(src, item, amount, nil, metadata) end)
     end,
     removeItem = function(src, item, amount)
-        return safe(function() return exports["codem-inventoryv2"]:RemoveItem(src, item, amount) end, false) ~= false
+        return tri(function() return exports["codem-inventoryv2"]:RemoveItem(src, item, amount) end)
     end,
     getInventory = function(src)
         return normalize(safe(function() return exports["codem-inventoryv2"]:GetInventory(nil, src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
-})
+}))
 
 -- hex_4_inventory
-framezero.RegisterAdapter("inventory", "hex_4_inventory", {
+framezero.RegisterAdapter("inventory", "hex_4_inventory", guard({
     priority = 21,
     detect = function() return framezero.IsStarted("hex_4_inventory") end,
     init = function() return true end,
@@ -133,20 +161,20 @@ framezero.RegisterAdapter("inventory", "hex_4_inventory", {
         return safe(function() return exports["hex_4_inventory"]:CanCarryItem(src, item, amount) end, true) ~= false
     end,
     addItem = function(src, item, amount, metadata)
-        return safe(function() return exports["hex_4_inventory"]:AddItem(src, item, amount, metadata) end, false) ~= false
+        return tri(function() return exports["hex_4_inventory"]:AddItem(src, item, amount, metadata) end)
     end,
     removeItem = function(src, item, amount)
-        return safe(function() return exports["hex_4_inventory"]:RemoveItem(src, item, amount) end, false) ~= false
+        return tri(function() return exports["hex_4_inventory"]:RemoveItem(src, item, amount) end)
     end,
     getInventory = function(src)
         return normalize(safe(function() return exports["hex_4_inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
-})
+}))
 
 -- jpr-inventory
-framezero.RegisterAdapter("inventory", "jpr-inventory", {
+framezero.RegisterAdapter("inventory", "jpr-inventory", guard({
     priority = 21,
     detect = function() return framezero.IsStarted("jpr-inventory") end,
     init = function() return true end,
@@ -156,14 +184,14 @@ framezero.RegisterAdapter("inventory", "jpr-inventory", {
     end,
     canCarry = function() return true end,
     addItem = function(src, item, amount, metadata)
-        return safe(function() return exports["jpr-inventory"]:AddItem(src, item, amount, nil, metadata) end, false) ~= false
+        return tri(function() return exports["jpr-inventory"]:AddItem(src, item, amount, nil, metadata) end)
     end,
     removeItem = function(src, item, amount)
-        return safe(function() return exports["jpr-inventory"]:RemoveItem(src, item, amount) end, false) ~= false
+        return tri(function() return exports["jpr-inventory"]:RemoveItem(src, item, amount) end)
     end,
     getInventory = function(src)
         return normalize(safe(function() return exports["jpr-inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
-})
+}))
