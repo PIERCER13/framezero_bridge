@@ -429,12 +429,39 @@ API.Raycast = function(dist, flags, ignore) return framezero.World and framezero
 API.PlaceObject = function(model, opts) return framezero.World and framezero.World.PlaceObject(model, opts) end
 API.CreateDuiSurface = function(url, w, h, txd, txn) return framezero.World and framezero.World.CreateDuiSurface(url, w, h, txd, txn) end
 
--- Versão, Hot-Reload e Utilitários
+-- Versão, Hot-Reload e Utilitários / Version, Hot-Reload and Utilities
 API.RequireVersion = framezero.RequireVersion
 API.OnSettings = framezero.OnSettings
 API.SetSetting = framezero.SetSetting
 API.Utils = framezero.Utils
+API.Hooks = framezero.Hooks
+API.Cooldown = framezero.Cooldown
 API.Require = framezero.Require
+
+-- Voz, Emotes, Som 3D e Menu Radial / Voice, Emotes, 3D Sound and Radial Menu
+API.SetCallChannel = function(ch) return framezero.Voice and framezero.Voice.SetCallChannel(ch) or false end
+API.SetRadioChannel = function(ch) return framezero.Voice and framezero.Voice.SetRadioChannel(ch) or false end
+API.GetVoiceRange = function() return framezero.Voice and framezero.Voice.GetVoiceRange() or nil end
+API.SetVoiceMute = function(muted) return framezero.Voice and framezero.Voice.SetMute(muted) or false end
+API.PlayEmote = function(name) return framezero.Emotes and framezero.Emotes.Play(name) or false end
+API.CancelEmote = function() return framezero.Emotes and framezero.Emotes.Cancel() or false end
+API.PlaySound3D = function(name, vol, coords, dist) return framezero.Sound and framezero.Sound.Play(name, vol, coords, dist) or false end
+API.StopSound3D = function(id) return framezero.Sound and framezero.Sound.Stop(id) or false end
+API.AddRadialItem = function(id, item) return framezero.Radial and framezero.Radial.Add(id, item) or false end
+API.RemoveRadialItem = function(id) return framezero.Radial and framezero.Radial.Remove(id) or false end
+
+-- Helpers extras & Prefs (KVP) / Extra helpers & client prefs (KVP)
+API.GetCamDirection = function() return framezero.Helpers and framezero.Helpers.GetCamDirection() end
+API.GetClosestEntity = function(pool, coords, maxDist) return framezero.Helpers and framezero.Helpers.GetClosestEntity(pool, coords, maxDist) end
+API.GetClosestVehiclesInfo = function(coords, radius) return framezero.Helpers and framezero.Helpers.GetClosestVehiclesInfo(coords, radius) or {} end
+API.ShowScaleformMessage = function(title, sub, dur) return framezero.Helpers and framezero.Helpers.ShowScaleformMessage(title, sub, dur) or false end
+API.PlayCutscene = function(name, dur) return framezero.Helpers and framezero.Helpers.PlayCutscene(name, dur) or false end
+API.GetPedHeadshot = function(ped, timeout) return framezero.Helpers and framezero.Helpers.GetPedHeadshot(ped, timeout) end
+API.DrawKeyHints = function(hints) return framezero.Helpers and framezero.Helpers.DrawKeyHints(hints) end
+API.CopyToClipboard = function(text) return framezero.Helpers and framezero.Helpers.CopyToClipboard(text) or false end
+API.GetPref = function(key, def) return framezero.Prefs and framezero.Prefs.Get(key, def) or def end
+API.SetPref = function(key, val) return framezero.Prefs and framezero.Prefs.Set(key, val) or false end
+API.DeletePref = function(key) return framezero.Prefs and framezero.Prefs.Delete(key) or false end
 
 local safe = framezero.SafeCall
 
