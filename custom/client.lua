@@ -8,12 +8,17 @@
 -- Este arquivo nunca é substituído pelas atualizações da bridge.
 -- Funções: Notify · Progress · ShowText · HideText · AddSphere
 -- AddModel · RemoveTarget · TriggerCallback · OnPlayerLoaded
+-- This file is never replaced by bridge updates.
 
 -- Target próprio
 -- Usa o seu sistema de interação em todos os scripts FrameZero.
 -- Com isto definido, Config.Target "auto" já escolhe o seu.
+-- Own target
+-- Uses your interaction system in every FrameZero script.
+-- With this defined, Config.Target "auto" already picks yours.
 --
 -- options = lista de { label, icon, distance, onSelect = function(entity) end, canInteract = function(entity) end }
+-- options = list of { label, icon, distance, onSelect = function(entity) end, canInteract = function(entity) end }
 --
 -- framezero.CustomTarget = {
 --     addSphere = function(id, coords, radius, options)
@@ -33,7 +38,7 @@
 --     end,
 -- }
 
--- Notificação própria
+-- Notificação própria / Own notification
 --
 -- framezero.Custom.Notify = function(kind, message, duration)
 --     exports["minha_notify"]:Show(kind, message, duration)
@@ -41,6 +46,8 @@
 
 -- Barra de progresso própria
 -- Precisa retornar true quando completar e false quando cancelar.
+-- Own progress bar
+-- Must return true when it completes and false when it is cancelled.
 --
 -- framezero.Custom.Progress = function(label, duration, opts)
 --     return exports["meu_progress"]:Start(label, duration)
@@ -51,6 +58,11 @@
 -- framezero.RegisterPhoneApp("auto", ...) passam a aparecer nele, sem mexer em nenhum app.
 -- Já vêm configurados: framezero_smartphone, framezero_tablet, lb-phone, lb-tablet, smartphone (Jester),
 -- yseries, gksphone, qs-smartphone (também qs-smartphone-pro), sd-phone e sd-tablet.
+-- Own phone
+-- Teaches the bridge a phone it does not know yet. Every FrameZero app that uses
+-- framezero.RegisterPhoneApp("auto", ...) starts to appear on it, without touching any app.
+-- Already configured: framezero_smartphone, framezero_tablet, lb-phone, lb-tablet, smartphone (Jester),
+-- yseries, gksphone, qs-smartphone (also qs-smartphone-pro), sd-phone and sd-tablet.
 --
 -- resources   = nomes possíveis da resource do celular (padrão: o próprio nome)
 -- register    = recebe a resource do celular, a resource do app e o spec do app. Retorne true se registrou.
@@ -62,6 +74,13 @@
 -- notify      = mostra um banner de notificação do app: function(phoneRes, appId, title, text) (opcional)
 -- keepAlive   = em milissegundos; reenvia o registro de tempos em tempos, para celulares
 --               que esquecem os apps ao reiniciar a interface (opcional)
+-- resources   = possible names of the phone resource (default: its own name)
+-- register    = receives the phone resource, the app resource and the app spec. Return true if it registered.
+-- unregister  = receives the phone resource and the app id (optional)
+-- sendMessage = sends a message from the app to its interface (optional)
+-- notify      = shows an app notification banner: function(phoneRes, appId, title, text) (optional)
+-- keepAlive   = in milliseconds; resends the registration from time to time, for phones
+--               that forget the apps when the interface restarts (optional)
 --
 -- framezero.PhoneApps.RegisterAdapter("meu-celular", {
 --     resources = { "meu-celular", "meu-celular-pro" },
