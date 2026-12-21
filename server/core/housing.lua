@@ -1,6 +1,11 @@
--- Adaptador unificado de Propriedades / Moradias.
--- Suporta: framezero_housing, mirtin_homes, ps-housing, qb-houses, qbx_properties,
---          qs-housing, bcs_housing, loaf_housing, nolag_properties.
+--[[
+    FRAMEZERO BRIDGE - PROPRIEDADES / MORADIAS / HOUSING & PROPERTIES
+
+    [PT] Adaptador unificado de moradias. Suporta framezero_housing, mirtin_homes, ps-housing,
+         qb-houses, qbx_properties, qs-housing, bcs_housing, loaf_housing e nolag_properties.
+    [EN] Unified housing adapter. Supports framezero_housing, mirtin_homes, ps-housing, qb-houses,
+         qbx_properties, qs-housing, bcs_housing, loaf_housing and nolag_properties.
+]]
 
 framezero.Housing = framezero.Housing or {}
 
