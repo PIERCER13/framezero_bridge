@@ -7,6 +7,7 @@
 -- Permite chamada com callback ou síncrona dentro de thread/corrotina:
 --   local sucesso = framezero.Minigame("ps-circle", 2, 10)
 --   framezero.Minigame("ps-circle", function(sucesso) ... end, 2, 10)
+-- Allows a callback call or a synchronous call inside a thread/coroutine:
 
 framezero = framezero or {}
 framezero.Minigame = framezero.Minigame or {}
@@ -93,6 +94,7 @@ local GAMES = {
 
 --- Executa um minigame por nome.
 -- Suporta chamada síncrona (se omitir o callback) ou com função de callback.
+-- Supports a synchronous call (if the callback is omitted) or a callback function.
 function framezero.ExecuteMinigame(gameType, ...)
     local args = { ... }
     local callback
@@ -120,7 +122,7 @@ function framezero.ExecuteMinigame(gameType, ...)
         return
     end
 
-    -- Chamada síncrona
+    -- Chamada síncrona / Synchronous call
     local done = false
     local result = false
     handler(function(res)
