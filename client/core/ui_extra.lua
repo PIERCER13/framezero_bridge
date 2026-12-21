@@ -1,5 +1,11 @@
--- UI complementar: ContextMenu, InputDialog multi-campo, AlertDialog e TextUI / Extra UI module.
--- Providers: ox_lib, jg-textui, okokTextUI, cd_drawtextui, lation_ui, qb-menu, qb-input, envi-interact.
+--[[
+    FRAMEZERO BRIDGE - INTERFACE COMPLEMENTAR / EXTRA UI
+
+    [PT] ContextMenu, InputDialog multicampo, AlertDialog e TextUI. Providers: ox_lib, jg-textui,
+         okokTextUI, cd_drawtextui, lation_ui, qb-menu, qb-input e envi-interact.
+    [EN] ContextMenu, multi-field InputDialog, AlertDialog and TextUI. Providers: ox_lib, jg-textui,
+         okokTextUI, cd_drawtextui, lation_ui, qb-menu, qb-input and envi-interact.
+]]
 
 framezero = framezero or {}
 framezero.UIExtra = framezero.UIExtra or {}
