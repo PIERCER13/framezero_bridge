@@ -476,6 +476,12 @@ API.ReleaseCleanup = function(res) return framezero.Cleanup and framezero.Cleanu
 API.StartCloseup = function(ent, opts) return framezero.Closeup and framezero.Closeup.Start(ent, opts) or false end
 API.StopCloseup = function(easeTime) return framezero.Closeup and framezero.Closeup.Stop(easeTime) or false end
 
+-- BossMenu & Attach / BossMenu & Prop Attach
+API.OpenBossMenu = function(jobName) return framezero.BossMenu and framezero.BossMenu.Open(jobName) or false end
+API.AttachProp = function(ped, model, bone, pos, rot, opts) return framezero.Attach and framezero.Attach.Prop(ped, model, bone, pos, rot, opts) end
+API.DetachProp = function(id) return framezero.Attach and framezero.Attach.Detach(id) or false end
+API.ClearAttachedProps = function() return framezero.Attach and framezero.Attach.ClearAll() end
+
 local safe = framezero.SafeCall
 
 -- Ecossistema de Dispositivos (Client): Celular · Tablet · Computador · Smartwatch · AirPods
