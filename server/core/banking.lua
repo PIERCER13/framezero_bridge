@@ -18,6 +18,7 @@ local PROVIDERS = {
     "prism_banking",
     "pefcl",
     "wow_banking",
+    "nn_banking",
     "tgg-banking",
     "okokBanking",
     "Renewed-Banking",
@@ -47,7 +48,7 @@ end
 -- The bridge only reads the balance from providers it can also write to (WRITABLE).
 -- The others (okokBanking, Renewed, qb-banking...) use the framework's own bank money,
 -- which is where they keep the personal balance. This way reading and writing never point to different accounts.
-local WRITABLE = { framezero_banking = true, wasabi_banking = true, omes_banking = true, prism_banking = true, pefcl = true, wow_banking = true }
+local WRITABLE = { framezero_banking = true, wasabi_banking = true, omes_banking = true, prism_banking = true, pefcl = true, wow_banking = true, nn_banking = true }
 
 local function overLimit(amount)
     return Config.MaxMoneyPerCall and Config.MaxMoneyPerCall > 0 and amount > Config.MaxMoneyPerCall
@@ -73,6 +74,10 @@ function framezero.Banking.GetBalance(src)
         if type(bal) == "number" then return bal end
     elseif provider == "wow_banking" and cid then
         local bal = safe(function() return exports["wow_banking"]:GetAccountBalance(cid) end, nil)
+        if type(bal) == "number" then return bal end
+    elseif provider == "nn_banking" then
+        -- GetBalance(source, seletorDeConta): sem seletor usa a conta padrão / GetBalance(source, accountSelector): no selector uses the default account
+        local bal = safe(function() return exports["nn_banking"]:GetBalance(src) end, nil)
         if type(bal) == "number" then return bal end
     elseif provider == "prism_banking" then
         local accs = safe(function() return exports["prism_banking"]:GetBankAccounts(src) end, nil)
@@ -111,6 +116,12 @@ function framezero.Banking.AddMoney(src, amount, reason)
         local before = framezero.Banking.GetBalance(src)
         local ok = pcall(function() exports["pefcl"]:addBankBalance(src, { amount = amount, message = desc }) end)
         if ok and framezero.Banking.GetBalance(src) >= before + amount then return true end
+    elseif provider == "nn_banking" then
+        -- AddMoney(source, amount, reason, accountSelector) devolve success, saldo|erro / returns success, balance|error
+        local before = framezero.Banking.GetBalance(src)
+        local ok, res = pcall(function() return exports["nn_banking"]:AddMoney(src, amount, desc) end)
+        if ok and res == true then return true end
+        if ok and res == nil and framezero.Banking.GetBalance(src) >= before + amount then return true end
     elseif provider == "wow_banking" and cid then
         -- Sem retorno documentado: confirma pela diferença de saldo / No documented return value: confirms through the balance difference
         local before = framezero.Banking.GetBalance(src)
@@ -153,6 +164,11 @@ function framezero.Banking.RemoveMoney(src, amount, reason)
         local before = framezero.Banking.GetBalance(src)
         local ok = pcall(function() exports["pefcl"]:removeBankBalance(src, { amount = amount, message = desc }) end)
         if ok and framezero.Banking.GetBalance(src) <= before - amount then return true end
+    elseif provider == "nn_banking" then
+        local before = framezero.Banking.GetBalance(src)
+        local ok, res = pcall(function() return exports["nn_banking"]:RemoveMoney(src, amount, desc) end)
+        if ok and res == true then return true end
+        if ok and res == nil and framezero.Banking.GetBalance(src) <= before - amount then return true end
     elseif provider == "wow_banking" and cid then
         local before = framezero.Banking.GetBalance(src)
         local ok = pcall(function() exports["wow_banking"]:RemoveMoney(cid, amount) end)
