@@ -1,6 +1,13 @@
--- Um adaptador só para toda a família vRP. Cada operação tem uma
--- lista de nomes possíveis; vale o primeiro que existe nesta base
--- (ver server/core/vrp.lua).
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK VRP / VRP FRAMEWORK
+
+    [PT] Um adaptador só para toda a família vRP (vRP, vRPex, Creative, Network, Enchanted). Cada
+         operação tem uma lista de nomes possíveis; vale o primeiro que existe na base. Veja
+         server/core/vrp.lua.
+    [EN] A single adapter for the whole vRP family (vRP, vRPex, Creative, Network, Enchanted). Each
+         operation has a list of possible names; the first one that exists on the base wins. See
+         server/core/vrp.lua.
+]]
 
 local vRP, vRPclient
 local fn = {}       -- operação → nome da função nesta base
