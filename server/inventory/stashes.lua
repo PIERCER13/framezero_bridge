@@ -18,6 +18,8 @@ end
 
 -- Registro guardado: stashes registrados ficam na memória da bridge e são reaplicados quando o
 -- inventário (re)inicia, pois a maioria dos inventários perde os baús registrados ao reiniciar.
+-- Stored registry: registered stashes stay in the bridge memory and are reapplied when the
+-- inventory (re)starts, since most inventories lose registered stashes on restart.
 framezero.Stashes.registry = framezero.Stashes.registry or {}
 
 local INVENTORY_RESOURCES = {
@@ -77,6 +79,7 @@ function framezero.Stashes.Register(id, label, slots, weight, groups, coords)
 end
 
 -- Reaplica todos os stashes quando um inventário inicia (ou reinicia).
+-- Reapplies all stashes when an inventory starts (or restarts).
 AddEventHandler("onServerResourceStart", function(res)
     local isInventory = false
     for _, name in ipairs(INVENTORY_RESOURCES) do
@@ -84,7 +87,7 @@ AddEventHandler("onServerResourceStart", function(res)
     end
     if not isInventory then return end
     CreateThread(function()
-        Wait(1500) -- deixa o inventário terminar de subir
+        Wait(1500) -- deixa o inventário terminar de subir / lets the inventory finish starting
         local count = 0
         for _, s in pairs(framezero.Stashes.registry) do
             applyStash(s.id, s.label, s.slots, s.weight, s.groups, s.coords)
