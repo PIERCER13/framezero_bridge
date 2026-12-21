@@ -10,9 +10,14 @@
 -- A interface Proxy do vRP responde a QUALQUER nome de função, então
 -- "if vRP.Passport then" nunca falha. Por isso a bridge lê os arquivos
 -- do resource vrp e anota quais funções realmente existem.
+-- The vRP Proxy interface answers to ANY function name, so
+-- "if vRP.Passport then" never fails. That is why the bridge reads the files
+-- of the vrp resource and records which functions really exist.
 --
 -- Também carrega a lib/utils.lua do vrp em tempo de execução: não é
 -- preciso editar o fxmanifest com "@vrp/lib/utils.lua".
+-- It also loads vrp's lib/utils.lua at runtime: there is no
+-- need to edit the fxmanifest with "@vrp/lib/utils.lua".
 
 framezero.Vrp = {}
 
@@ -46,6 +51,7 @@ function framezero.Vrp.Scan()
     local files = manifestFiles(resource)
     for _, file in ipairs(FALLBACK_FILES) do files[#files + 1] = file end
     -- Manifestos com curinga ("modules/*.lua") não dá para listar: informe os arquivos em Config.Vrp.ExtraFiles
+    -- Manifests with wildcards ("modules/*.lua") cannot be listed: provide the files in Config.Vrp.ExtraFiles
     for _, file in ipairs(Config.Vrp.ExtraFiles or {}) do files[#files + 1] = file end
 
     local seen = {}
@@ -67,6 +73,7 @@ function framezero.Vrp.Has(name)
 end
 
 -- Primeiro nome da lista que existe nesta base
+-- First name in the list that exists in this base
 function framezero.Vrp.Pick(...)
     for i = 1, select("#", ...) do
         local name = select(i, ...)
