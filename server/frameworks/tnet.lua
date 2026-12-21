@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK TNET / TNET FRAMEWORK
+
+    [PT] Adaptador da base brasileira tnet.
+    [EN] Adapter for the Brazilian tnet base.
+]]
 local tNet
 
 local function character(src)
