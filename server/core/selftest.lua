@@ -45,6 +45,13 @@ RegisterCommand("fzselftest", function(src)
         return framezero.DB.Scalar("SELECT 1", {}) ~= nil
     end)
 
+    add("Persistence (migrations)", function()
+        -- Sem banco ou desligada conta como OK / No database or disabled counts as OK
+        if not framezero.Migrations or not framezero.Migrations.PersistenceEnabled() or not framezero.DB.HasDriver() then return true end
+        return framezero.Migrations.EnsureCore() == true
+    end)
+    add("Groups provider", function() return type(framezero.Groups.GetName()) == "string" end)
+
     local header = ("=== FRAMEZERO SELFTEST: %d PASS / %d FAIL ==="):format(passed, failed)
     print("^3[framezero]^0 " .. header)
     if not isConsole then TriggerClientEvent("chat:addMessage", src, { args = { "[fzselftest]", header } }) end
