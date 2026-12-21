@@ -271,6 +271,35 @@ function framezero.ClientDispatch(data)
         if ok then return true end
     end
 
+    -- 4.10c nn_dispatch (SendAlert) e kq_link (SendDispatchMessage), conforme as docs oficiais
+    -- 4.10c nn_dispatch (SendAlert) and kq_link (SendDispatchMessage), as in the official docs
+    if framezero.IsStarted("nn_dispatch") and exports["nn_dispatch"].SendAlert then
+        local ok = pcall(function()
+            exports["nn_dispatch"]:SendAlert({
+                title = payload.title,
+                message = payload.message,
+                code = payload.code,
+                jobs = payload.jobs,
+                coords = vector3(payload.coords.x, payload.coords.y, payload.coords.z or 0.0),
+                blip = { sprite = payload.sprite or 161, colour = payload.color or 1 },
+            })
+        end)
+        if ok then return true end
+    end
+    if framezero.IsStarted("kq_link") and exports["kq_link"].SendDispatchMessage then
+        local ok = pcall(function()
+            exports["kq_link"]:SendDispatchMessage({
+                coords = vector3(payload.coords.x, payload.coords.y, payload.coords.z or 0.0),
+                jobs = payload.jobs,
+                message = payload.title or payload.message,
+                description = payload.message,
+                code = payload.code,
+                blip = { sprite = payload.sprite or 161, color = payload.color or 1, scale = 1.0 },
+            })
+        end)
+        if ok then return true end
+    end
+
     -- 4.11 fd_dispatch / kartik-mdt / redutzu-mdt / wasabi_mdt / bub_mdt
     if framezero.IsStarted("fd_dispatch") then
         TriggerServerEvent("fd_dispatch:server:addAlert", payload)
