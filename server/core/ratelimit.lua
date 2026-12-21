@@ -23,7 +23,7 @@ function framezero.RateLimit.Allow(src, key, limit, windowMs)
         list = {}
         buckets[id] = list
     end
-    -- descarta o que saiu da janela
+    -- descarta o que saiu da janela / drops what left the window
     local first = 1
     while list[first] and now - list[first] >= windowMs do first = first + 1 end
     if first > 1 then
