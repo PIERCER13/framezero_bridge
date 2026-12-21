@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - APPS DE CELULAR (CLIENTE) / PHONE APPS (CLIENT)
+
+    [PT] Registro centralizado de apps customizados nos celulares e tablets suportados.
+    [EN] Centralized registry of custom apps on the supported phones and tablets.
+]]
 -- Registro centralizado de apps customizados nos celulares/tablets do FiveM.
 --
 -- Celulares já configurados: framezero_smartphone · framezero_tablet · lb-phone · lb-tablet · smartphone (Jester)
