@@ -9,11 +9,12 @@ framezero.Vrp = {}
 
 local defined
 local FALLBACK_FILES = {
-    "base.lua", "modules/base.lua", "modules/player.lua", "modules/players.lua", "modules/user.lua",
+    "base.lua", "modules/base.lua", "modules/core.lua", "modules/player.lua", "modules/players.lua", "modules/user.lua",
     "modules/inventory.lua", "modules/items.lua", "modules/money.lua", "modules/bank.lua",
-    "modules/group.lua", "modules/groups.lua", "modules/identity.lua", "modules/survival.lua",
+    "modules/group.lua", "modules/groups.lua", "modules/identity.lua", "modules/identitys.lua", "modules/survival.lua",
     "modules/vehicles.lua", "modules/garages.lua", "modules/connect.lua", "modules/prepare.lua",
     "modules/player_state.lua", "modules/basic_items.lua", "modules/salary.lua", "modules/misc.lua",
+    "server-side/core.lua", "server/core.lua", "server-side/server.lua",
 }
 
 local function manifestFiles(resource)
@@ -70,10 +71,17 @@ function framezero.Vrp.Count()
     return n
 end
 
--- creative-modern (Passport) · creative (userSource/userList) · vrpex (getUserId)
+-- Detecta a variante brasileira / Detects Brazilian vRP base flavor:
+-- creative-network (Passport + PaymentBank/GenerateItem/Identity) · creative-modern (Passport) · creative (userSource/userList) · nyo-vrpex · vrpex
 function framezero.Vrp.Flavor()
-    if framezero.Vrp.Has("Passport") then return "creative-modern" end
+    if framezero.Vrp.Has("Passport") then
+        if framezero.Vrp.Has("GenerateItem") or framezero.Vrp.Has("PaymentBank") or framezero.Vrp.Has("Identities") then
+            return "creative-network"
+        end
+        return "creative-modern"
+    end
     if framezero.Vrp.Has("userSource") or framezero.Vrp.Has("userList") then return "creative" end
+    if framezero.IsStarted("nyo_modules") then return "nyo-vrpex" end
     return "vrpex"
 end
 
