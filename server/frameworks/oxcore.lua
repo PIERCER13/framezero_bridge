@@ -86,6 +86,7 @@ framezero.RegisterAdapter("framework", "oxcore", {
     end,
 
     -- Dinheiro em carteira = item "money" do ox_inventory
+    -- Cash in wallet = "money" item of ox_inventory
     getMoney = function(src, acc)
         if acc == "cash" then return exports.ox_inventory:GetItemCount(src, "money") or 0 end
         local p = player(src)
