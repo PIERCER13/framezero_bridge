@@ -1,4 +1,9 @@
--- okokPhone
+--[[
+    FRAMEZERO BRIDGE - CELULAR OKOKPHONE / OKOKPHONE
+
+    [PT] Adaptador do okokPhone.
+    [EN] Adapter for okokPhone.
+]]
 
 local function safe(fn, fb)
     local ok, r = pcall(fn)
