@@ -13,6 +13,7 @@ framezero.RegisterAdapter("vehicles", "nation-garages", {
     init = function() return true end,
 
     -- O nation-garages gera a própria placa; devolvemos a que ele criou.
+    -- nation-garages generates its own plate; we return the one it created.
     giveVehicle = function(id, model, plate, opts)
         local data = nation():addUserVehicle(model, tonumber(id) or id, { plate = plate, type = opts.type })
         return data ~= nil, data and data.plate or plate
@@ -117,6 +118,7 @@ framezero.RegisterAdapter("vehicles", "qbx_vehicles", {
 })
 
 -- Normaliza linhas SQL de garagens para uso direto em celulares/valet mantendo os campos brutos.
+-- Normalizes garage SQL rows for direct use in phones/valet while keeping the raw fields.
 local function normalizeGarageRows(rows)
     local out = {}
     for _, r in ipairs(type(rows) == "table" and rows or {}) do
