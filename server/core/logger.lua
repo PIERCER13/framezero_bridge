@@ -1,7 +1,7 @@
 -- Logger avançado com suporte a Discord Webhook (com buffer/batching anti-rate limit),
 
 framezero = framezero or {}
-framezero.Logger = {}
+framezero.Logger = framezero.Logger or {}
 
 local cfg = {
     discord = {
