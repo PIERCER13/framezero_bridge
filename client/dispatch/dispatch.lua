@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - DISPATCH (CLIENTE) / DISPATCH (CLIENT)
+
+    [PT] Permite que scripts de assalto, drogas e perseguição acionem a polícia com facilidade nos
+         dispatches suportados.
+    [EN] Lets robbery, drug and chase scripts alert the police easily across the supported dispatches.
+]]
 -- Permite que scripts de assalto, drogas, perseguição acionem a polícia com facilidade.
 -- Uso: framezero.Dispatch({ code = "10-90", title = "Assalto a Loja", message = "Disparo de alarme", coords = vec3(...) })
 
