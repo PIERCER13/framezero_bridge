@@ -22,12 +22,32 @@ local VRP_STYLES = {
     creative  = { success = "verde", error = "vermelho", warning = "amarelo", info = "azul" },
 }
 
+-- Notificações que só têm export de cliente (17mov_Hud e gs-notify, conforme as docs)
+-- Notifications that only have a client export (17mov_Hud and gs-notify, as in the docs)
+local function providerNotify(name, kind, message, duration)
+    if name == "17mov_Hud" then
+        exports["17mov_Hud"]:ShowNotification(message, kind)
+        return true
+    elseif name == "gs-notify" then
+        exports["gs-notify"]:Notify(nil, { type = kind, message = message, duration = duration })
+        return true
+    end
+    return false
+end
+
+RegisterNetEvent("framezero_bridge:client:notifyProvider", function(name, kind, message, duration)
+    if type(name) ~= "string" or type(message) ~= "string" then return end
+    pcall(providerNotify, name, framezero.NotifyType(kind), message, tonumber(duration) or 5000)
+end)
+
 function framezero.Client.Notify(kind, message, duration)
     kind, duration = framezero.NotifyType(kind), tonumber(duration) or 5000
     local info = framezero.Client.Info()
 
     if info.notify == "ox_lib" then
         exports.ox_lib:notify({ description = message, type = kind == "info" and "inform" or kind, duration = duration })
+    elseif (info.notify == "17mov_Hud" or info.notify == "gs-notify") and pcall(providerNotify, info.notify, kind, message, duration) then
+        return
     elseif info.framework == "esx" then
         TriggerEvent("esx:showNotification", message, kind == "warning" and "info" or kind, duration)
     elseif info.framework == "qbcore" or info.framework == "qbox" or info.framework == "aicore" then
