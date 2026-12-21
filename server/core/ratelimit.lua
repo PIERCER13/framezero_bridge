@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - LIMITADOR DE TAXA / RATE LIMITER
+
+    [PT] Janela deslizante para eventos de rede e ações sensíveis.
+    [EN] Sliding window for network events and sensitive actions.
+]]
 -- Limitador simples (janela deslizante) para eventos de rede e ações sensíveis.
 -- Uso: if not framezero.RateLimit.Allow(src, "meuEvento", 5, 10000) then return end
 --      (máx. 5 chamadas a cada 10 s por jogador/chave)
