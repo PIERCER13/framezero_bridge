@@ -112,7 +112,7 @@ local function refresh()
     end
 end
 
--- API Pública do Anticheat
+-- API Pública do Anticheat / Public Anticheat API
 local AC = {}
 
 function AC.GetName()
