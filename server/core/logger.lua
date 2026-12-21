@@ -5,6 +5,7 @@
     [EN] Advanced logger with Discord Webhook, using a buffer and batching against rate limits.
 ]]
 -- Logger avançado com suporte a Discord Webhook (com buffer/batching anti-rate limit),
+-- Advanced logger with Discord Webhook support (with buffer/batching against rate limits),
 
 framezero = framezero or {}
 framezero.Logger = framezero.Logger or {}
@@ -15,7 +16,7 @@ local cfg = {
         name = Config.Logger and Config.Logger.discord and Config.Logger.discord.name or "FrameZero",
         avatar = Config.Logger and Config.Logger.discord and Config.Logger.discord.avatar or "",
         color = Config.Logger and Config.Logger.discord and Config.Logger.discord.color or 3447003,
-        flushInterval = Config.Logger and Config.Logger.discord and Config.Logger.discord.flushInterval or 15, -- segundos
+        flushInterval = Config.Logger and Config.Logger.discord and Config.Logger.discord.flushInterval or 15, -- segundos / seconds
     },
 }
 
@@ -41,6 +42,7 @@ local function flushDiscord()
     if not url or url == "" then return end
 
     -- Agrupa em lotes de até 10 embeds (limite do Discord por mensagem)
+    -- Groups into batches of up to 10 embeds (Discord limit per message)
     local batch = {}
     for _, entry in ipairs(entries) do
         batch[#batch + 1] = {
