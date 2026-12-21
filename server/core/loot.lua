@@ -1,4 +1,9 @@
--- Sorteio de loot por chance/peso / Weighted & chance-based loot table roller (Server).
+--[[
+    FRAMEZERO BRIDGE - SORTEIO DE LOOT / LOOT ROLLER
+
+    [PT] Sorteio de itens por tabela de chance ou peso, para assaltos, caixas e drops.
+    [EN] Item rolling from chance-based or weighted tables, for robberies, crates and drops.
+]]
 
 framezero = framezero or {}
 framezero.Loot = framezero.Loot or {}
