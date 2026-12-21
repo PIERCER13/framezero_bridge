@@ -1,4 +1,11 @@
--- Adaptadores adicionais de celulares, tablets e relógios (apex_phone, ak47_phone, 17mov_Phone, gfx-phone, sky_phone, af_phone, oph3z-phone, framezero_tablet, lb-tablet, framezero_smartwatch).
+--[[
+    FRAMEZERO BRIDGE - CELULARES EXTRAS / EXTRA PHONES
+
+    [PT] Adaptadores adicionais de celulares, tablets e relógios (apex_phone, ak47_phone, 17mov_Phone,
+         gfx-phone, sky_phone, af_phone, oph3z-phone, jpr-phonesystem e outros).
+    [EN] Additional phone, tablet and watch adapters (apex_phone, ak47_phone, 17mov_Phone, gfx-phone,
+         sky_phone, af_phone, oph3z-phone, jpr-phonesystem and others).
+]]
 
 local function safe(fn, fb)
     local ok, res = pcall(fn)
