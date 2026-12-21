@@ -6,12 +6,13 @@ local vRP, vRPclient
 local fn = {}       -- operação → nome da função nesta base
 local flavor
 
--- Nomes conhecidos de cada operação, do vRP clássico ao Creative mais novo
+-- Nomes conhecidos de cada operação, do vRP clássico ao Creative Network/SummerZ/Enchanted/Nyo
+-- Known function names per operation, from classic vRP to Creative Network/SummerZ/Enchanted/Nyo
 local NAMES = {
-    id         = { "getUserId", "Passport" },
-    source     = { "getUserSource", "userSource", "Source" },
-    users      = { "getUsers", "userList", "Players" },
-    identity   = { "getUserIdentity", "userIdentity", "Identity" },
+    id         = { "getUserId", "Passport", "UserId" },
+    source     = { "getUserSource", "userSource", "Source", "UserSource", "getSource" },
+    users      = { "getUsers", "userList", "Players", "UserList" },
+    identity   = { "getUserIdentity", "userIdentity", "Identity", "Identities", "getUserInfos" },
     permission = { "hasPermission", "HasPermission", "HasGroup", "hasGroup" },
     jobGroup   = { "getUserGroupByType" },
     itemAmount = { "getInventoryItemAmount", "itemAmount", "ItemAmount", "InventoryItemAmount" },
@@ -28,8 +29,8 @@ local NAMES = {
     getBank    = { "getBankMoney", "GetBank", "getBank" },
     giveBank   = { "giveBankMoney", "GiveBank", "addBank" },
     setBank    = { "setBankMoney" },
-    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank" }, -- "tryWithdraw" NÃO: ele só move banco -> carteira
-    revive     = { "Revive" },
+    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank", "RemoveBank" }, -- "tryWithdraw" NÃO: ele só move banco -> carteira
+    revive     = { "Revive", "revivePlayer" },
     getHunger  = { "getHunger", "GetHunger" },
     getThirst  = { "getThirst", "GetThirst" },
 }
@@ -76,9 +77,10 @@ framezero.RegisterAdapter("framework", "vrp", {
         -- vRP · vRPex
         AddEventHandler("vRP:playerSpawn", function(_, src, first) if first then framezero.Internal.PlayerLoaded(src) end end)
         AddEventHandler("vRP:playerLeave", function(_, src) framezero.Internal.PlayerUnloaded(src) end)
-        -- Creative
+        -- Creative / SummerZ / Enchanted
         AddEventHandler("Connect", function(_, src) framezero.Internal.PlayerLoaded(src) end)
         AddEventHandler("Disconnect", function(_, src) framezero.Internal.PlayerUnloaded(src) end)
+        AddEventHandler("CharacterLoaded", function(src) if tonumber(src) then framezero.Internal.PlayerLoaded(tonumber(src)) end end)
         return fn.id ~= nil
     end,
 
