@@ -22,6 +22,7 @@ local function wrapDb()
     if dbProxy then return dbProxy end
     dbProxy = setmetatable({
         -- Roda o callback localmente na thread do próprio resource para evitar yield cross-resource
+        -- Runs the callback locally in the resource's own thread to avoid a cross-resource yield
         Ready = function(cb)
             if type(cb) ~= "function" then return false end
             CreateThread(function()
@@ -42,6 +43,7 @@ local function wrapDb()
 end
 
 -- Carrega a API na primeira vez que alguma função é usada
+-- Loads the API the first time any function is used
 framezero = setmetatable({}, {
     __index = function(_, key)
         if key == "DB" and IsDuplicityVersion() then
@@ -50,6 +52,8 @@ framezero = setmetatable({}, {
         local value = load()[key]
         -- Uma função vinda por export chega como tabela chamável: sem isto,
         -- type(framezero.X) == "function" dá falso nos scripts que usam a bridge
+        -- A function that comes through an export arrives as a callable table: without this,
+        -- type(framezero.X) == "function" is false in the scripts that use the bridge
         if type(value) == "table" and rawget(value, "__cfx_functionReference") then
             return function(...) return value(...) end
         end
@@ -58,6 +62,7 @@ framezero = setmetatable({}, {
 })
 
 -- Espera a bridge terminar de detectar o framework (use dentro de uma thread)
+-- Waits for the bridge to finish detecting the framework (use inside a thread)
 function framezero.WaitReady(timeoutMs)
     local deadline = GetGameTimer() + (timeoutMs or 15000)
     while GetGameTimer() < deadline do
