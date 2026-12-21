@@ -137,6 +137,15 @@
 ---@field LogDatadog fun(event: string, message: string, tags?: string[]): boolean
 ---@field LogLoki fun(event: string, message: string, labels?: table): boolean
 ---@field Cron { Every: fun(seconds: number, cb: fun()): number|nil, At: fun(hour: number, minute: number, cb: fun()): number|nil, Cancel: fun(id: number): boolean }
+-- Licenças, BossMenu, Attach & Loot / Licenses, BossMenu, Attach & Loot
+---@field HasLicense fun(src: number, licenseType: string): boolean
+---@field AddLicense fun(src: number, licenseType: string): boolean
+---@field RemoveLicense fun(src: number, licenseType: string): boolean
+---@field OpenBossMenu fun(jobName?: string): boolean
+---@field AttachProp fun(ped?: number, model: string|number, bone?: number, pos?: vector3, rot?: vector3, opts?: table): number|nil, number|nil
+---@field DetachProp fun(id: number): boolean
+---@field ClearAttachedProps fun(): nil
+---@field RollLoot fun(lootTable: table[], rolls?: number): { name: string, amount: number, metadata?: table }[]
 
 ---@type FramezeroAPI
 framezero = framezero
