@@ -1,5 +1,5 @@
 -- Ferramentas de mundo/dev: Blips, Raycast, Prop Placer e DUI Surface.
--- Inspirado em vx_lib, dirk_lib, Newb_Bridge e mt_lib.
+-- World/dev tools: Blips, Raycast, Prop Placer and DUI Surface.
 
 framezero = framezero or {}
 framezero.World = framezero.World or {}
@@ -55,7 +55,7 @@ function framezero.World.RemoveBlip(blip)
     if blip then createdBlips[blip] = nil end
 end
 
--- Raycast da câmera do jogador
+-- Raycast da câmera do jogador / Player camera raycast
 function framezero.World.Raycast(distance, flags, ignoreEntity)
     distance = tonumber(distance) or 10.0
     flags = tonumber(flags) or -1
@@ -69,7 +69,7 @@ function framezero.World.Raycast(distance, flags, ignoreEntity)
     return hit == 1, endCoords, entityHit, surfaceNormal
 end
 
--- Posicionador simples de prop (E/Enter confirma, Backspace/ESC cancela, Q/E ou Scroll gira)
+-- Posicionador simples de prop / Simple prop placer (E/Enter confirm, Backspace/ESC cancel, Scroll rotate)
 function framezero.World.PlaceObject(model, opts)
     opts = type(opts) == "table" and opts or {}
     local hash = type(model) == "number" and model or joaat(model)
