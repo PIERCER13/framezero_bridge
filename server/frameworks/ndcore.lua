@@ -91,6 +91,7 @@ framezero.RegisterAdapter("framework", "ndcore", {
     end,
 
     -- ND usa ox_inventory: os itens ficam com o adaptador do ox
+    -- ND uses ox_inventory: the items stay with the ox adapter
 
     notify = function(src, kind, message, duration)
         if framezero.IsStarted("ox_lib") then
