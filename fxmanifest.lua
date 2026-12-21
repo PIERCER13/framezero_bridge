@@ -13,6 +13,8 @@ shared_scripts {
     "config/shared.lua",
     "locales/*.lua",
     "shared/init.lua",
+    "shared/utils.lua", -- Utils (moeda, cache, locks) / Utils (currency, cache, locks)
+    "shared/hooks.lua", -- Hooks & Cooldown
 }
 
 server_scripts {
