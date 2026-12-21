@@ -1,4 +1,9 @@
--- Adaptadores extras de framework FiveM / Extra FiveM framework adapters: kora_core, whip_core.
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORKS EXTRAS / EXTRA FRAMEWORKS
+
+    [PT] Adaptadores extras de framework FiveM: kora_core e whip_core.
+    [EN] Extra FiveM framework adapters: kora_core and whip_core.
+]]
 
 local function safe(fn, fb)
     local ok, res = pcall(fn)
