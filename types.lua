@@ -24,7 +24,7 @@
 ---@field Utils FramezeroUtils
 ---@field Require fun(name: string): any
 ---@field Info fun(): table
--- Jogador & Permissões
+-- Jogador & Permissões / Player & Permissions
 ---@field GetPlayerId fun(src: number): string|nil
 ---@field GetSource fun(id: string|number): number|nil
 ---@field GetPlayers fun(): number[]
@@ -36,7 +36,7 @@
 ---@field SetJob fun(target: number|string, job: string, grade?: number): boolean
 ---@field SetDuty fun(src: number, onDuty: boolean): boolean
 ---@field IsBoss fun(src: number, jobName?: string): boolean
--- Dinheiro & Inventário
+-- Dinheiro & Inventário / Money & Inventory
 ---@field GetMoney fun(src: number, account?: "cash"|"bank"|"dirty"): number
 ---@field AddMoney fun(src: number, amount: number, account?: "cash"|"bank"|"dirty"): boolean
 ---@field RemoveMoney fun(src: number, amount: number, account?: "cash"|"bank"|"dirty"): boolean
@@ -51,10 +51,10 @@
 ---@field RegisterShop fun(id: string, def: table): boolean
 ---@field OpenShop fun(src: number, id: string): boolean, string|nil
 ---@field BuyFromShop fun(src: number, shopId: string, itemName: string, count: number, account?: "cash"|"bank"|"dirty"): boolean, string|nil
--- Segurança
+-- Segurança / Security
 ---@field DistanceCheck fun(src: number, coords: vector3|table, maxDistance: number, origin?: string): boolean, number|nil
 ---@field RateLimit fun(src: number, key: string, limit: number, windowMs: number): boolean
--- Veículos, Fuel & Props
+-- Veículos, Fuel & Props / Vehicles, Fuel & Props
 ---@field GetFuel fun(veh: number): number
 ---@field SetFuel fun(veh: number, amount: number): boolean
 ---@field GetFuelName fun(): string
@@ -66,7 +66,7 @@
 ---@field RemoveVehicleKeys fun(targetOrPlate: number|string, plate?: string): boolean
 ---@field HasVehicleKeys fun(plate: string): boolean
 ---@field LockVehicle fun(veh: number, locked: boolean): boolean
--- Aparência, Clima, Médico
+-- Aparência, Clima, Médico / Appearance, Weather, Medical
 ---@field GetAppearance fun(target?: number): table|nil
 ---@field SetAppearance fun(data: table, ped?: number): boolean
 ---@field SaveAppearance fun(src: number, data: table): boolean
