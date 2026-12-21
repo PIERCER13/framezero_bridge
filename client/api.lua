@@ -489,6 +489,18 @@ API.AttachProp = function(ped, model, bone, pos, rot, opts) return framezero.Att
 API.DetachProp = function(id) return framezero.Attach and framezero.Attach.Detach(id) or false end
 API.ClearAttachedProps = function() return framezero.Attach and framezero.Attach.ClearAll() end
 
+-- Barras de tempo, Diálogo NPC e Ferramentas de dev / Timer bars, NPC dialogue and Dev tools
+API.SetTimerBar = function(id, opts) return framezero.TimerBars and framezero.TimerBars.Set(id, opts) or false end
+API.RemoveTimerBar = function(id) return framezero.TimerBars and framezero.TimerBars.Remove(id) or false end
+API.ClearTimerBars = function() return framezero.TimerBars and framezero.TimerBars.Clear() or false end
+API.OpenDialogue = function(npc, data) return framezero.Dialogue and framezero.Dialogue.Open(npc, data) or false end
+API.CloseDialogue = function() return framezero.Dialogue and framezero.Dialogue.Close() or false end
+API.EditGizmo = function(entity, opts) return framezero.Gizmo and framezero.Gizmo.Edit(entity, opts) end
+API.StartZoneCreator = function(opts) return framezero.ZoneCreator and framezero.ZoneCreator.Start(opts) end
+API.SpawnShell = function(model, coords, heading) return framezero.Shells and framezero.Shells.Spawn(model, coords, heading) end
+API.EnterShell = function(shell, offset) return framezero.Shells and framezero.Shells.Enter(shell, offset) or false end
+API.RemoveShell = function(shell) return framezero.Shells and framezero.Shells.Remove(shell) or false end
+
 local safe = framezero.SafeCall
 
 -- Ecossistema de Dispositivos (Client): Celular · Tablet · Computador · Smartwatch · AirPods
