@@ -260,7 +260,10 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 * **Segurança & DX:** `DistanceCheck(src, coords, maxDistance, origin)` · `RequireVersion(minVer)` · `OnSettings(keys, cb, opts)` · `SetSetting(key, val)` · `Require(moduleName)` · `Utils` (`FormatCurrency`, `CdnUrl`, `GetGridCell`, `GetNearbyCells`, `CreateCache`, `WithLock`).
 * **Mundo / Dev tools (client):** `AddBlipForCoords/Entity/Radius/Area` · `RemoveBlip` · `Raycast` · `PlaceObject` · `CreateDuiSurface`.
 * **Anticheat extra (client):** `Anticheat.Explosion(type)` · `Anticheat.Particle(dict, name)`.
-* **Diagnóstico & Tipos:** comando `fzstatus` (console ou ACE `command.fzstatus`) e arquivo `types.lua` para autocomplete LuaLS no VS Code.
+* **Diagnóstico & Tipos:** comando `fzstatus` (console ou ACE `command.fzstatus`), `fzselftest` (autoteste dos módulos) e arquivo `types.lua` para autocomplete LuaLS no VS Code.
+* **Voz, Emotes, Som 3D & Radial:** `SetCallChannel` · `SetRadioChannel` · `GetVoiceRange` · `SetVoiceMute` (`pma-voice`, `saltychat`, `mumble-voip`) | `PlayEmote` · `CancelEmote` (`rpemotes`, `dpemotes`, `scully_emotemenu`) | `PlaySound3D` · `PlaySoundWithin` (`xsound`, `interact-sound`) | `AddRadialItem` · `RemoveRadialItem` (`ox_lib`, `qb-radialmenu`).
+* **Helpers extras, Hooks & Cooldown:** `GetCamDirection` · `GetClosestEntity` · `GetClosestVehiclesInfo` · `ShowScaleformMessage` · `PlayCutscene` · `GetPedHeadshot` · `DrawKeyHints` · `CopyToClipboard` | `Hooks` (`Register`/`Run`) | `Cooldown` (`Set`/`GetRemaining`/`IsActive`/`Clear`).
+* **Progressão & Preferências:** `GetCoins`/`AddCoins`/`RemoveCoins` · `GetXP`/`GetLevel`/`AddXP` · `GetPref`/`SetPref`/`DeletePref` (KVP no cliente, memória/override no servidor).
 * **Convars de override/blacklist:** `setr framezero_bridge:provider:<side>:<kind>:force <nome>`, `...:disabled <a,b>` e `setr framezero_bridge:<resource>:debug true`.
 
 ---
