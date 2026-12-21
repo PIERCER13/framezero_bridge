@@ -22,7 +22,7 @@ local function strings()
     }
 end
 
--- Prompt (caixa de texto)
+-- Prompt (caixa de texto) / Prompt (text box)
 local promptRespond
 
 framezero.Callback.Register("prompt", function(respond, title, placeholder)
@@ -44,7 +44,7 @@ end
 RegisterNUICallback("prompt:submit", function(data, cb) closePrompt(data and data.value) cb({}) end)
 RegisterNUICallback("prompt:cancel", function(_, cb) closePrompt(nil) cb({}) end)
 
--- Request (Sim/Não com teclas)
+-- Request (Sim/Não com teclas) / Request (Yes/No with keys)
 local requestRespond
 
 local function closeRequest(accepted)
@@ -66,16 +66,18 @@ framezero.Callback.Register("request", function(respond, message, timeoutMs)
 end)
 
 -- Nomes de comando únicos por sessão para não colidir com outros resources
+-- Command names unique per session so they do not collide with other resources
 local suffix = tostring(math.random(10000, 99999))
 RegisterCommand("+fz_accept_" .. suffix, function() closeRequest(true) end, false)
 RegisterCommand("+fz_decline_" .. suffix, function() closeRequest(false) end, false)
 RegisterKeyMapping("+fz_accept_" .. suffix, framezero.L("keymap_accept"), "keyboard", Config.Keys.Accept)
 RegisterKeyMapping("+fz_decline_" .. suffix, framezero.L("keymap_decline"), "keyboard", Config.Keys.Decline)
 
--- Progresso
+-- Progresso / Progress
 local progressActive = false
 
 -- Retorna true se completou, false se cancelou (X ou morte)
+-- Returns true if it completed, false if it was cancelled (X or death)
 function framezero.UI.Progress(label, duration, opts)
     if progressActive then return false end
     opts = opts or {}
@@ -86,9 +88,9 @@ function framezero.UI.Progress(label, duration, opts)
     SetTimeout(duration, function() finished = true end)
     while not finished and not cancelled do
         if opts.disableControls ~= false then
-            DisableControlAction(0, 24, true)  -- atacar
-            DisableControlAction(0, 25, true)  -- mirar
-            DisableControlAction(0, 21, true)  -- correr
+            DisableControlAction(0, 24, true)  -- atacar / attack
+            DisableControlAction(0, 25, true)  -- mirar / aim
+            DisableControlAction(0, 21, true)  -- correr / run
         end
         if opts.canCancel and IsControlJustPressed(0, 73) then cancelled = true end   -- X
         if IsEntityDead(PlayerPedId()) then cancelled = true end
@@ -100,7 +102,7 @@ function framezero.UI.Progress(label, duration, opts)
     return not cancelled
 end
 
--- Texto de ajuda e notificação
+-- Texto de ajuda e notificação / Help text and notification
 function framezero.UI.ShowText(text)
     SendNUIMessage({ action = "text:show", text = text })
 end
