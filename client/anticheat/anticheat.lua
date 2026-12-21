@@ -11,6 +11,8 @@ framezero = framezero or {}
 framezero.Anticheat = framezero.Anticheat or {}
 
 local ADAPTERS = {
+    -- FIREAC: as liberações são feitas pelo servidor; aqui só reconhece o nome / FIREAC: bypasses are done by the server; here it only recognizes the name
+    fireac = { resource = "FIREAC" },
     -- FeloxAC (https://feloxac.com/docs#exports)
     feloxac = {
         resource = "FeloxAC",
