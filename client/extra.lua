@@ -8,6 +8,8 @@
 ]]
 -- Trava do inventário e opções de target (zonas, jogadores e entidades).
 -- Target aceito aqui: ox_target, qb-target (ou o forçado em Config.Target).
+-- Inventory lock and target options (zones, players and entities).
+-- Target accepted here: ox_target, qb-target (or the one forced in Config.Target).
 --
 -- option: { label, icon?, distance?, onSelect = function(entity, serverId), canInteract? = function(entity) }
 
@@ -36,7 +38,7 @@ end
 
 publish("GetTargetName", targetName)
 
--- Inventário
+-- Inventário / Inventory
 
 publish("SetInventoryBusy", function(busy)
     busy = busy == true
@@ -53,7 +55,7 @@ publish("SetInventoryBusy", function(busy)
     end
 end)
 
--- Conversões
+-- Conversões / Conversions
 
 local function serverIdOf(entity)
     if not entity or entity == 0 or not IsPedAPlayer(entity) then return nil end
@@ -107,7 +109,7 @@ local function oxNames(id, options)
     return names
 end
 
--- Zonas
+-- Zonas / Zones
 
 local zones = {}
 
@@ -144,7 +146,7 @@ end)
 
 publish("RemoveTargetZone", removeZone)
 
--- Opções em todos os jogadores
+-- Opções em todos os jogadores / Options on all players
 
 local players = {}
 
@@ -172,7 +174,7 @@ publish("RemoveTargetPlayer", function(id)
     end
 end)
 
--- Entidades locais (não sincronizadas)
+-- Entidades locais (não sincronizadas) / Local entities (not synced)
 
 local entities = {}
 
