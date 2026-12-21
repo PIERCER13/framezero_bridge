@@ -274,6 +274,43 @@ Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inve
 
 ---
 
+## 📤 Exports
+
+Besides `import.lua`, every public API function is also a **direct export**. Lua, JavaScript and C# scripts can call the bridge without importing anything:
+
+```lua
+exports.framezero_bridge:AddItem(source, "water", 2)   -- server
+exports.framezero_bridge:Notify("success", "Done!")    -- client
+local version = exports.framezero_bridge:GetVersion()
+```
+
+```js
+exports.framezero_bridge.AddItem(source, "water", 2);
+```
+
+* `GetFramezero()` returns the whole API object (this is what `import.lua` uses) and `IsReady()` tells whether the bridge finished detecting the framework.
+* Every function listed in **Server API** is exported on the server, and every function in **Client API** on the client, under its own name.
+* Functions inside namespaces are exported as `NamespaceFunction`: `CronEvery` · `CronAt` · `CronCancel` · `HooksRegister` · `HooksRun` · `CooldownSet` · `CooldownGetRemaining` · `CooldownIsActive` · `CooldownClear` · `UtilsFormatCurrency` · `UtilsCdnUrl` · `UtilsGetGridCell` · `UtilsGetNearbyCells` · `UtilsCreateCache` · `UtilsIsLocked` · `UtilsWithLock`.
+* The calling resource is the invoker, so `Config.AllowedResources` keeps protecting money, items, jobs, SQL and the other sensitive calls. Overrides made in `custom/` through `framezero.Custom` also apply to exports.
+
+---
+
+## 🧾 More API functions
+
+**Server**
+* **Players:** `GetPlayerByIdentifier(id)` (alias of `GetSource`) · `GetPlayerName(src)` (alias of `GetName`) · `NotifyServer(...)` (alias of `Notify`) · `GetLocale()` · `GetVersion()`.
+* **Money:** `TransferMoney(from, to, amount, reason, fee)` · `GetAccountHistory(ref, query)` → `{ rows = { { id, amount, balance, reason, actor, at } }, next }` (newest first) · `GetSharedMoney(kind, id, account)` · `AddSharedMoney(kind, id, amount, reason, account)` · `RemoveSharedMoney(kind, id, amount, reason, account)` (`kind` is `"job"` for the job society).
+* **Inventory:** `GetSlot(src, slot)` · `SetItemMetadata(src, slot, metadata)` · `CanCarryItems(src, { { name, count, metadata } })` (checks weight and space of all items together) · `SaveInventory(src, cb)` · `SetMaxWeight(src, grams)` · `ClearInventory(src)`.
+* **Jobs:** `GetJobs(src)` → `{ { name, label, grade, gradeLabel, onDuty } }` (the first is the current one) · `GetOnDutyCount(jobName)`.
+* **Item counts (ai-core):** `ReportsItemCounts()` · `OnItemCount(handler)`.
+* **Phone:** `HasPhone(src)` · `GetPhoneContacts(src)` · `IsPhoneFlightMode(src)` · `PhoneNotifyEveryone(data, save)`.
+* **Security:** `RateLimit(src, key, limit, windowMs)` → `true` while the player is within the limit.
+
+**Client**
+* `StartHack(...)` (alias of `Minigame`) · `AddBlipForCoords` · `AddBlipForEntity` · `AddBlipForRadius` · `AddBlipForArea` · `StopSound3D(id)` · `GetPhoneAppsDebug()` · `GetLocale()` · `GetVersion()`.
+
+---
+
 ## 🧰 Supported systems (auto-detected)
 
 | Type | Options |
@@ -338,6 +375,63 @@ Config.AllowedResources  = nil      -- resource whitelist (nil = open)
 Config.DoorlockClientJobs = {}      -- jobs allowed to use the door net event (empty = event off)
 Config.Vrp.BossGroups    = {}       -- vRP groups that count as boss (exact names)
 ```
+
+## 🛠️ Commands, convars and database
+
+**Console commands**
+
+| Command | Where | What it does |
+|---|---|---|
+| `fzstatus` | server console or in-game admin (ACE `command.fzstatus`) | Prints version, framework (and vRP flavor), inventory, vehicles, notify, phone, tablet, computer, dispatch, doorlock, appearance, weather, medical, locale and debug state. |
+| `fzselftest` | server console or in-game admin (ACE `command.fzselftest`) | Tests Ready, Framework, Utils, CompareVersions, GetPlayers, Info, RateLimit, the database, the migrations and the groups provider, and prints PASS/FAIL. |
+| `/fzzone` | client, only when `Config.Debug = true` | Starts the zone creator: `E` adds a point, `Backspace` undoes, `Enter` finishes (at least 3 points), `X` cancels. The result is copied to the clipboard. |
+
+**Convars** (`server.cfg`)
+
+| Convar | Use |
+|---|---|
+| `framezero_locale` | Overrides `Config.Locale` at runtime. |
+| `framezero_anticheat` | Anticheat to use when `Config.Anticheat` is not set (`auto`, `feloxac`, `fiveguard`, `none`). |
+| `framezero_bridge:debug` | `true` turns debug on for every resource. |
+| `framezero_bridge:<resource>:debug` | `true` or `false` turns debug on or off for one resource. |
+| `framezero_bridge:provider:<side>:<kind>:force` | Forces a provider (`<side>` = `server` or `client`; also `framezero_bridge:provider:<kind>:force` for both). |
+| `framezero_bridge:provider:<side>:<kind>:disabled` | Comma-separated list of providers to ignore. |
+| `framezero_fivemanage_key` | API key for `LogFivemanage`. |
+| `framezero_datadog_key` · `framezero_datadog_site` | API key and site (default `datadoghq.com`) for `LogDatadog`. |
+| `framezero_loki_url` | Base URL of Loki for `LogLoki`. |
+
+**Database tables** (created automatically when a database driver is running: `oxmysql`, `mysql-async` or `ghmattimysql`)
+
+| Table | Content |
+|---|---|
+| `framezero_migrations` | Which migrations were already applied (`name`, `applied_at`). |
+| `framezero_coins` | Coins per character (`owner`, `amount`). |
+| `framezero_xp` | XP per character and skill (`owner`, `skill`, `xp`). |
+| `framezero_prefs` | Server-side preferences per character (`owner`, `pref_key`, `pref_value` as JSON). |
+| `framezero_daily` | Daily claims (`owner`, `claim_key`, `claimed_at`). |
+| `framezero_ledger` | Statement of transfers and shared money (`owner_type`, `owner_id`, `account`, `amount`, `balance`, `reason`, `actor`, `at`). Old rows are deleted after `Config.Ledger.keepDays` days. |
+
+`owner` is the character id returned by `GetPlayerId`. Without a database, or with `Config.Persistence.Enabled = false`, coins, XP, preferences and daily claims stay in memory like before. Your own scripts can create tables safely with `ApplyMigration(name, statements)`.
+
+---
+
+## 🗂️ Project structure
+
+```
+framezero_bridge/
+├── fxmanifest.lua
+├── import.lua            -- shared_script "@framezero_bridge/import.lua"
+├── types.lua             -- LuaLS annotations (autocomplete in VS Code)
+├── config/shared.lua     -- all settings
+├── custom/               -- your overrides, never replaced by updates
+├── locales/              -- pt-br · en · es · fr · de · it · ru · pl · tr · nl · zh-cn
+├── shared/               -- core, utils, hooks and cooldown
+├── server/               -- api, core modules, frameworks, inventory, vehicles, phone, dispatch, doorlock, anticheat
+├── client/               -- api, core modules, frameworks, vehicles, phone, dispatch, doorlock, minigames, streaming, anticheat
+└── web/                  -- NUI used by the native interface
+```
+
+---
 
 ## 🧱 Modified base? Use `custom/`
 
