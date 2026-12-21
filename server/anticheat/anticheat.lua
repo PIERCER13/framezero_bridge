@@ -32,6 +32,22 @@ local ADAPTERS = {
             return ac:kickPlayer(playerId, reason, details)
         end,
     },
+    -- FIREAC (exports FIREAC_CHANGE_TEMP_WHITELIST, FIREAC_CHECK_TEMP_WHITELIST e BanPlayer, conforme o README oficial)
+    -- FIREAC (FIREAC_CHANGE_TEMP_WHITELIST, FIREAC_CHECK_TEMP_WHITELIST and BanPlayer exports, as in the official README)
+    fireac = {
+        resource = "FIREAC",
+        teleport = function(ac, playerId) ac:FIREAC_CHANGE_TEMP_WHITELIST(playerId, true, 5000) end,
+        pedModel = function(ac, playerId) ac:FIREAC_CHANGE_TEMP_WHITELIST(playerId, true, 5000) end,
+        heal = function(ac, playerId) ac:FIREAC_CHANGE_TEMP_WHITELIST(playerId, true, 5000) end,
+        hasBypass = function(ac, playerId) return ac:FIREAC_CHECK_TEMP_WHITELIST(playerId) == true end,
+        ban = function(ac, playerId, reason)
+            return ac:BanPlayer(playerId, reason or "FrameZero", "FrameZero")
+        end,
+        kick = function(_, playerId, reason)
+            DropPlayer(tostring(playerId), reason or "Kicked by server")
+            return true
+        end,
+    },
     -- FiveGuard (https://fiveguard.net/docs/)
     fiveguard = {
         resource = "fiveguard",
