@@ -1,4 +1,9 @@
--- Limpeza segura de entidades, props e blips por resource / Safe per-resource cleanup of entities, props & blips.
+--[[
+    FRAMEZERO BRIDGE - LIMPEZA POR RESOURCE / PER-RESOURCE CLEANUP
+
+    [PT] Limpeza segura de entidades, props e blips rastreados por resource.
+    [EN] Safe cleanup of entities, props and blips tracked per resource.
+]]
 
 framezero = framezero or {}
 framezero.Cleanup = framezero.Cleanup or {}
