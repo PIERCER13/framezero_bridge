@@ -15,12 +15,14 @@ local function started(resource) return GetResourceState(resource) == "started" 
 
 local function targetName()
     local setting = Config.Target
-    if setting == "ox_target" or setting == "qb-target" then
+    if setting == "ox_target" or setting == "qb-target" or setting == "tgiann-target" or setting == "sleepless_interact" then
         return started(setting) and setting or nil
     end
     if setting == "none" then return nil end
     return (started("ox_target") and "ox_target")
         or (started("qb-target") and "qb-target")
+        or (started("tgiann-target") and "tgiann-target")
+        or (started("sleepless_interact") and "sleepless_interact")
         or nil
 end
 
