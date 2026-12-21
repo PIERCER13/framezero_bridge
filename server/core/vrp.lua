@@ -1,3 +1,12 @@
+--[[
+    FRAMEZERO BRIDGE - SCANNER DO VRP / VRP SCANNER
+
+    [PT] O Proxy do vRP responde a qualquer nome de função, então a bridge lê os arquivos do resource
+         vrp e anota quais funções realmente existem. Também carrega lib/utils.lua do vrp em tempo de
+         execução.
+    [EN] The vRP Proxy answers to ANY function name, so the bridge reads the vrp resource files and
+         records which functions really exist. It also loads the vrp lib/utils.lua at runtime.
+]]
 -- A interface Proxy do vRP responde a QUALQUER nome de função, então
 -- "if vRP.Passport then" nunca falha. Por isso a bridge lê os arquivos
 -- do resource vrp e anota quais funções realmente existem.
