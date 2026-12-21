@@ -1,5 +1,9 @@
--- Comando de diagnóstico `fzstatus` / Diagnostic command `fzstatus`.
--- Console do servidor ou admin in-game com ACE / Server console or in-game admin with ACE `command.fzstatus`.
+--[[
+    FRAMEZERO BRIDGE - DIAGNÓSTICO / DIAGNOSTICS
+
+    [PT] Comando fzstatus, pelo console do servidor ou por admin in-game com ACE command.fzstatus.
+    [EN] The fzstatus command, from the server console or in-game admin with ACE command.fzstatus.
+]]
 
 RegisterCommand("fzstatus", function(src)
     local isConsole = src == 0
