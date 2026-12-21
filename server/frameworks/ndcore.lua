@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK ND_CORE / ND_CORE FRAMEWORK
+
+    [PT] Adaptador do ND_Core.
+    [EN] Adapter for ND_Core.
+]]
 local function player(src)
     return exports["ND_Core"]:getPlayer(src)
 end
