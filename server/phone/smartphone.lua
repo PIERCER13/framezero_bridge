@@ -1,4 +1,9 @@
--- smartphone (jesters-lab)
+--[[
+    FRAMEZERO BRIDGE - CELULAR SMARTPHONE / SMARTPHONE
+
+    [PT] Adaptador do smartphone (jesters-lab).
+    [EN] Adapter for smartphone (jesters-lab).
+]]
 
 framezero.RegisterAdapter("phone", "smartphone", {
     priority = 20, -- abaixo do lb-phone (30)
