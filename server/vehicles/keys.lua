@@ -83,7 +83,40 @@ function framezero.VehicleKeys.Give(src, plate)
         return true
     end
 
-    if framezero.IsStarted("mk_vehiclekeys") or framezero.IsStarted("vehicles_keys") or framezero.IsStarted("mono_carkeys") then
+    if framezero.IsStarted("MrNewbVehicleKeys") then
+        safe(function() exports.MrNewbVehicleKeys:GiveKeysByPlate(src, plate) end)
+        return true
+    end
+
+    if framezero.IsStarted("ak47_vehiclekeys") then
+        safe(function() exports["ak47_vehiclekeys"]:GiveKey(src, plate) end)
+        return true
+    end
+
+    if framezero.IsStarted("jg-vehiclekeys") then
+        safe(function() exports["jg-vehiclekeys"]:GiveKeys(src, plate) end)
+        return true
+    end
+
+    if framezero.IsStarted("t1ger_keys") then
+        safe(function() exports["t1ger_keys"]:UpdateKeysToDatabase(plate, true) end)
+        TriggerClientEvent("framezero_bridge:client:giveVehicleKeys", src, plate)
+        return true
+    end
+
+    if framezero.IsStarted("0r-vehiclekeys") then
+        safe(function() exports["0r-vehiclekeys"]:GiveKeys(src, plate) end)
+        return true
+    end
+
+    if framezero.IsStarted("fivecode_carkeys") then
+        safe(function() exports["fivecode_carkeys"]:GiveKey(src, plate) end)
+        return true
+    end
+
+    if framezero.IsStarted("mk_vehiclekeys") or framezero.IsStarted("vehicles_keys") or framezero.IsStarted("mono_carkeys")
+        or framezero.IsStarted("tgiann-hotwire") or framezero.IsStarted("cd_garage") or framezero.IsStarted("okokGarage")
+        or framezero.IsStarted("mVehicle") then
         TriggerClientEvent("framezero_bridge:client:giveVehicleKeys", src, plate)
         return true
     end
