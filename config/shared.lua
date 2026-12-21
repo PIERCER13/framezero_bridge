@@ -25,7 +25,7 @@ Config.Vehicles  = "auto"       -- auto · framework · framezero_garage · nati
 Config.Notify    = "auto"       -- auto · framework · ox_lib · okokNotify · mythic_notify · wasabi_notify · brutal_notify · codem-notification · vms_notifyv2 · lation_ui · t-notify
 Config.TextUI    = "auto"       -- auto · ox_lib · jg-textui · okokTextUI · cd_drawtextui · lation_ui · framezero
 Config.Menu      = "auto"       -- auto · ox_lib · qb-menu · lation_ui · envi-interact · none
-Config.Target    = "auto"       -- auto · ox_target · qb-target · qtarget · tgiann-target · sleepless_interact · interact · core_focus · envi-interact · custom (em custom/client.lua) · none
+Config.Target    = "auto"       -- auto · ox_target · qb-target · qtarget · tgiann-target · sleepless_interact · interact · core_focus · envi-interact · custom (em custom/client.lua / in custom/client.lua) · none
 Config.Progress  = "auto"       -- auto · ox_lib · framezero
 Config.Dispatch  = "auto"       -- auto · cd_dispatch · cd_dispatch3d · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · codem-dispatch · fd_dispatch · kartik-mdt · redutzu-mdt · wasabi_mdt · bub_mdt · style_chamados · lb-tablet · framezero_tablet · sd-tablet · framework · none
 Config.Doorlock  = "auto"       -- auto · ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator · rcore_doorlock · none
@@ -62,14 +62,14 @@ Config.Logger = {
 -- The bridge inspects vrp files to detect available functions (getUserId, Passport, HasGroup...).
 Config.Vrp = {
     Resource    = "vrp",
-    NotifyStyle = "auto",       -- auto · vrpex ("sucesso") · creative ("verde") · enchanted (título + cor)
+    NotifyStyle = "auto",       -- auto · vrpex ("sucesso") · creative ("verde") · enchanted (título + cor) / auto · vrpex ("sucesso") · creative ("verde") · enchanted (title + color)
     CashItem    = "dollars",    -- Creative guarda o dinheiro como item / Creative stores cash as an item
     -- Grupos que contam como chefia em IsBoss (nome exato). Vazio = só quem tem uma permissão de chefia.
     -- Groups that count as boss in IsBoss (exact name). Empty = only players with a boss permission.
-    BossGroups  = {},           -- ex.: { "ChefePolicia", "DonoMecanica" }
+    BossGroups  = {},           -- ex.: { "ChefePolicia", "DonoMecanica" } / e.g.: { "PoliceChief", "MechanicOwner" }
     -- Arquivos do vrp a ler além dos conhecidos (manifestos com "*" não são expandidos).
     -- Extra vrp files to scan (manifest globs are not expanded).
-    ExtraFiles  = {},           -- ex.: { "modules/garage.lua" }
+    ExtraFiles  = {},           -- ex.: { "modules/garage.lua" } / e.g.: { "modules/garage.lua" }
 }
 
 -- Dinheiro sujo / Dirty money
@@ -85,7 +85,7 @@ Config.DirtyMoney = {
 Config.VehicleDefaults = {
     Garage      = "pillboxgarage",  -- QBCore · Qbox
     Type        = "car",            -- ESX
-    PlatePrefix = "",               -- Ex.: "FZ" -> FZ123456
+    PlatePrefix = "",               -- Ex.: "FZ" -> FZ123456 / e.g.: "FZ" -> FZ123456
     PlateLength = 8,
 }
 
@@ -103,7 +103,7 @@ Config.CallbackRateLimit = 20
 -- Jobs que podem trancar/destrancar porta pelo evento de rede da bridge (fallback do cliente).
 -- Vazio = o evento fica desligado; scripts do servidor continuam usando SetDoorState normalmente.
 -- Jobs allowed to lock/unlock doors through the bridge net event. Empty = event disabled.
-Config.DoorlockClientJobs = {}  -- ex.: { "police", "sheriff" }
+Config.DoorlockClientJobs = {}  -- ex.: { "police", "sheriff" } / e.g.: { "police", "sheriff" }
 
 -- Limites máximos por chamada da API / Max limits per API call (prevents exploit abuse)
 Config.MaxMoneyPerCall = 10000000 -- Máx. 10.000.000 por chamada (nil ou 0 para desativar / nil or 0 to disable)
