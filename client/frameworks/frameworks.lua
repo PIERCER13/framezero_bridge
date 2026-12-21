@@ -34,7 +34,7 @@ function framezero.Client.Notify(kind, message, duration)
         TriggerEvent("Notify", kind, message, math.floor(duration / 1000))
     elseif info.framework == "vrp" then
         local style = Config.Vrp.NotifyStyle
-        if style == "auto" then style = info.vrpFlavor == "vrpex" and "vrpex" or "creative" end
+        if style == "auto" then style = (info.vrpFlavor == "vrpex" or info.vrpFlavor == "nyo-vrpex") and "vrpex" or "creative" end
         if style == "enchanted" then
             TriggerEvent("Notify", "Notificação", message, VRP_STYLES.creative[kind], duration)
         else
