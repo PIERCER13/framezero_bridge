@@ -31,6 +31,16 @@ local function providerNotify(name, kind, message, duration)
     elseif name == "gs-notify" then
         exports["gs-notify"]:Notify(nil, { type = kind, message = message, duration = duration })
         return true
+    elseif name == "core_notify" then
+        local fn = kind == "success" and "ShowSuccess" or kind == "error" and "ShowError" or kind == "warning" and "ShowWarning" or "ShowInfo"
+        exports["core_notify"][fn](exports["core_notify"], message, false, duration)
+        return true
+    elseif name == "RxNotify" then
+        exports["RxNotify"]:Notify("", message, kind == "warning" and "warn" or kind, duration)
+        return true
+    elseif name == "JustNotify" then
+        exports["JustNotify"]:Notify("", message, duration, kind)
+        return true
     end
     return false
 end
@@ -46,7 +56,7 @@ function framezero.Client.Notify(kind, message, duration)
 
     if info.notify == "ox_lib" then
         exports.ox_lib:notify({ description = message, type = kind == "info" and "inform" or kind, duration = duration })
-    elseif (info.notify == "17mov_Hud" or info.notify == "gs-notify") and pcall(providerNotify, info.notify, kind, message, duration) then
+    elseif (info.notify == "17mov_Hud" or info.notify == "gs-notify" or info.notify == "core_notify" or info.notify == "RxNotify" or info.notify == "JustNotify") and pcall(providerNotify, info.notify, kind, message, duration) then
         return
     elseif info.framework == "esx" then
         TriggerEvent("esx:showNotification", message, kind == "warning" and "info" or kind, duration)
