@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - INVENTÁRIO QS-INVENTORY / QS-INVENTORY
+
+    [PT] Adaptador do qs-inventory.
+    [EN] Adapter for qs-inventory.
+]]
 local qs = function() return exports["qs-inventory"] end
 local items
 
