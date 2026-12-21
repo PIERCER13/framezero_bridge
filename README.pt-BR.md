@@ -264,6 +264,8 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 * **Voz, Emotes, Som 3D & Radial:** `SetCallChannel` · `SetRadioChannel` · `GetVoiceRange` · `SetVoiceMute` (`pma-voice`, `saltychat`, `mumble-voip`) | `PlayEmote` · `CancelEmote` (`rpemotes`, `dpemotes`, `scully_emotemenu`) | `PlaySound3D` · `PlaySoundWithin` (`xsound`, `interact-sound`) | `AddRadialItem` · `RemoveRadialItem` (`ox_lib`, `qb-radialmenu`).
 * **Helpers extras, Hooks & Cooldown:** `GetCamDirection` · `GetClosestEntity` · `GetClosestVehiclesInfo` · `ShowScaleformMessage` · `PlayCutscene` · `GetPedHeadshot` · `DrawKeyHints` · `CopyToClipboard` | `Hooks` (`Register`/`Run`) | `Cooldown` (`Set`/`GetRemaining`/`IsActive`/`Clear`).
 * **Progressão & Preferências:** `GetCoins`/`AddCoins`/`RemoveCoins` · `GetXP`/`GetLevel`/`AddXP` · `GetPref`/`SetPref`/`DeletePref` (KVP no cliente, memória/override no servidor).
+* **Limpeza, Close-up, Daily/Payout, Logger & Cron:** `TrackEntity` · `TrackBlip` · `ReleaseCleanup` | `StartCloseup` · `StopCloseup` | `CanClaimDaily` · `MarkDailyClaimed` · `GivePayout` | `LogFivemanage` · `LogDatadog` · `LogLoki` | `Cron.Every` · `Cron.At` · `Cron.Cancel`.
+* **Adapters extras (`gg_lib`):** Dispatches `codem-dispatchv2`, `dusa_dispatch`, `emergencydispatch`, `l2s-dispatch`, `piotreq_gpt`; inventários `codem-inventoryv2`, `hex_4_inventory`, `jpr-inventory`; interação `lation_interact`; celular `jpr-phonesystem`.
 * **Convars de override/blacklist:** `setr framezero_bridge:provider:<side>:<kind>:force <nome>`, `...:disabled <a,b>` e `setr framezero_bridge:<resource>:debug true`.
 
 ---
