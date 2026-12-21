@@ -48,6 +48,76 @@ local ADAPTERS = {
             return true
         end,
     },
+    -- Mengazo Shield (resource mengazo-shield; exports notify* e banPlayer, conforme a documentação oficial)
+    -- Mengazo Shield (resource mengazo-shield; notify* and banPlayer exports, as in the official documentation)
+    mengazo = {
+        resource = "mengazo-shield",
+        teleport = function(ac, playerId) ac:notifyTeleport(playerId) end,
+        pedModel = function(ac, playerId, model)
+            ac:notifyPedChange(playerId)
+            if model then ac:allowPed(playerId, model) end
+        end,
+        weapon = function(ac, playerId, weaponHash, given)
+            if given then ac:allowWeapon(playerId, weaponHash) else ac:disallowWeapon(playerId, weaponHash) end
+        end,
+        heal = function(ac, playerId) ac:notifyHeal(playerId) end,
+        ban = function(ac, playerId, reason)
+            local ok = ac:banPlayer(playerId, reason or "FrameZero")
+            return ok == true
+        end,
+        kick = function(_, playerId, reason)
+            DropPlayer(tostring(playerId), reason or "Kicked by server")
+            return true
+        end,
+    },
+    -- ElectronAC (resource ElectronAC; os exports sempre são chamados em ElectronAC, mesmo renomeado)
+    -- ElectronAC (resource ElectronAC; exports are always invoked on ElectronAC, even if renamed)
+    -- A doc só mostra um nome de módulo para a whitelist temporária, então teleporte/ped/cura não são liberados aqui.
+    -- The docs only show one module name for the temporary whitelist, so teleport/ped/heal are not whitelisted here.
+    electronac = {
+        resource = "ElectronAC",
+        ban = function(ac, playerId, reason, details) ac:banPlayer(playerId, reason or "FrameZero", details) return true end,
+        kick = function(ac, playerId, reason, details) ac:kickPlayer(playerId, reason or "FrameZero", details) return true end,
+    },
+    -- WaveShield (resource WaveShield; exports tempBypass, hasBypass, banPlayer e kickPlayer)
+    -- WaveShield (resource WaveShield; tempBypass, hasBypass, banPlayer and kickPlayer exports)
+    waveshield = {
+        resource = "WaveShield",
+        teleport = function(ac, playerId) ac:tempBypass(playerId, 5) end,
+        pedModel = function(ac, playerId) ac:tempBypass(playerId, 5) end,
+        heal = function(ac, playerId) ac:tempBypass(playerId, 5) end,
+        hasBypass = function(ac, playerId) return ac:hasBypass(playerId) == true end,
+        ban = function(ac, playerId, reason, details, duration)
+            return ac:banPlayer(playerId, reason or "FrameZero", details, tonumber(duration) or -1) == true
+        end,
+        kick = function(ac, playerId, reason, details)
+            return ac:kickPlayer(playerId, reason or "FrameZero", details) ~= false
+        end,
+    },
+    -- Raven AC (exports ban, kick, addtempwhitelist, iswhitelisted; o resource padrão é "rac")
+    -- Raven AC (ban, kick, addtempwhitelist, iswhitelisted exports; the default resource name is "rac")
+    raven = {
+        resource = "rac",
+        teleport = function(ac, playerId)
+            ac:addtempwhitelist(playerId)
+            SetTimeout(5000, function() pcall(function() ac:removetempwhitelist(playerId) end) end)
+        end,
+        pedModel = function(ac, playerId)
+            ac:addtempwhitelist(playerId)
+            SetTimeout(5000, function() pcall(function() ac:removetempwhitelist(playerId) end) end)
+        end,
+        heal = function(ac, playerId)
+            ac:addtempwhitelist(playerId)
+            SetTimeout(5000, function() pcall(function() ac:removetempwhitelist(playerId) end) end)
+        end,
+        hasBypass = function(ac, playerId) return ac:iswhitelisted(playerId) == true or ac:isadmin(playerId) == true end,
+        ban = function(ac, playerId, reason, details)
+            return ac:ban(playerId, reason or "FrameZero", details or "", "FrameZero") ~= false
+        end,
+        kick = function(ac, playerId, reason, details)
+            return ac:kick(playerId, reason or "FrameZero", details or "", "FrameZero") == true
+        end,
+    },
     -- FiveGuard (https://fiveguard.net/docs/)
     fiveguard = {
         resource = "fiveguard",
