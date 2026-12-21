@@ -6,6 +6,20 @@ local function safe(fn, fallback)
     return fallback
 end
 
+-- Normaliza para {name,label,amount,slot,metadata} / Normalizes to the bridge's standard item list (same as others.lua)
+local function normalize(items)
+    local list = {}
+    for slot, it in pairs(items or {}) do
+        if type(it) == "table" and it.name then
+            list[#list + 1] = {
+                name = it.name, label = it.label, amount = tonumber(it.amount or it.count) or 0,
+                slot = it.slot or tonumber(slot), metadata = it.info or it.metadata,
+            }
+        end
+    end
+    return list
+end
+
 -- wasabi_inventory
 framezero.RegisterAdapter("inventory", "wasabi_inventory", {
     priority = 22,
@@ -24,7 +38,7 @@ framezero.RegisterAdapter("inventory", "wasabi_inventory", {
         return safe(function() return exports.wasabi_inventory:RemoveItem(src, item, amount, metadata) end, false) ~= false
     end,
     getInventory = function(src)
-        return safe(function() return exports.wasabi_inventory:GetInventory(src) end, {})
+        return normalize(safe(function() return exports.wasabi_inventory:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
@@ -48,7 +62,7 @@ framezero.RegisterAdapter("inventory", "devix-inventory", {
         return safe(function() return exports["devix-inventory"]:RemoveItem(src, item, amount) end, false) ~= false
     end,
     getInventory = function(src)
-        return safe(function() return exports["devix-inventory"]:GetInventory(src) end, {})
+        return normalize(safe(function() return exports["devix-inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
@@ -72,7 +86,7 @@ framezero.RegisterAdapter("inventory", "bp_inventory", {
         return safe(function() return exports["bp_inventory"]:RemoveItem(src, item, amount) end, false) ~= false
     end,
     getInventory = function(src)
-        return safe(function() return exports["bp_inventory"]:GetInventory(src) end, {})
+        return normalize(safe(function() return exports["bp_inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
@@ -94,7 +108,7 @@ framezero.RegisterAdapter("inventory", "codem-inventoryv2", {
         return safe(function() return exports["codem-inventoryv2"]:RemoveItem(src, item, amount) end, false) ~= false
     end,
     getInventory = function(src)
-        return safe(function() return exports["codem-inventoryv2"]:GetInventory(nil, src) end, {})
+        return normalize(safe(function() return exports["codem-inventoryv2"]:GetInventory(nil, src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
@@ -118,7 +132,7 @@ framezero.RegisterAdapter("inventory", "hex_4_inventory", {
         return safe(function() return exports["hex_4_inventory"]:RemoveItem(src, item, amount) end, false) ~= false
     end,
     getInventory = function(src)
-        return safe(function() return exports["hex_4_inventory"]:GetInventory(src) end, {})
+        return normalize(safe(function() return exports["hex_4_inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
@@ -141,7 +155,7 @@ framezero.RegisterAdapter("inventory", "jpr-inventory", {
         return safe(function() return exports["jpr-inventory"]:RemoveItem(src, item, amount) end, false) ~= false
     end,
     getInventory = function(src)
-        return safe(function() return exports["jpr-inventory"]:GetInventory(src) end, {})
+        return normalize(safe(function() return exports["jpr-inventory"]:GetInventory(src) end, {}))
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
