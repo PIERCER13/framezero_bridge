@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - INVENTÁRIO TNET / TNET INVENTORY
+
+    [PT] Adaptador do inventário da base tnet.
+    [EN] Adapter for the tnet base inventory.
+]]
 local inv = function() return exports.tnet_inventory end
 local items
 
