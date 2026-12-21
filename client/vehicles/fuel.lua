@@ -31,6 +31,18 @@ local ADAPTERS = {
         get = function(veh) return exports["LegacyFuel"]:GetFuel(veh) end,
         set = function(veh, amt) exports["LegacyFuel"]:SetFuel(veh, amt) end,
     },
+    -- qs-fuelstations e frkn-fuelstationv4: exports GetFuel(veiculo) e SetFuel(veiculo, nivel), conforme as docs
+    -- qs-fuelstations and frkn-fuelstationv4: GetFuel(vehicle) and SetFuel(vehicle, level) exports, as in the docs
+    {
+        name = "qs-fuelstations",
+        get = function(veh) return exports["qs-fuelstations"]:GetFuel(veh) end,
+        set = function(veh, amt) exports["qs-fuelstations"]:SetFuel(veh, amt) end,
+    },
+    {
+        name = "frkn-fuelstationv4",
+        get = function(veh) return exports["frkn-fuelstationv4"]:GetFuel(veh) end,
+        set = function(veh, amt) exports["frkn-fuelstationv4"]:SetFuel(veh, amt) end,
+    },
     {
         name = "lc_fuel",
         get = function(veh) return exports["lc_fuel"]:GetFuel(veh) end,
