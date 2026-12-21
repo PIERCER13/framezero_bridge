@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - PROPRIEDADES DE VEÍCULO / VEHICLE PROPERTIES
+
+    [PT] Propriedades e deformação de veículos: mods, cores, extras, danos, portas, vidros e pneus.
+    [EN] Vehicle properties and deformation: mods, colors, extras, damage, doors, windows and tires.
+]]
 -- Propriedades e Deformação de Veículos / Vehicle Properties & Deformation (mods, cores/colors, extras, danos/damage, portas/doors, vidros/windows, pneus/tyres).
 
 framezero = framezero or {}
