@@ -1,4 +1,9 @@
--- snt-inventory & snt-inventory-pro
+--[[
+    FRAMEZERO BRIDGE - INVENTÁRIO SNT / SNT INVENTORY
+
+    [PT] Adaptador do snt-inventory e do snt-inventory-pro.
+    [EN] Adapter for snt-inventory and snt-inventory-pro.
+]]
 
 local function safe(fn, fallback)
     local ok, result = pcall(fn)
