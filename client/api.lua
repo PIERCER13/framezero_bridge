@@ -886,6 +886,11 @@ function API.GetLocale()
     return GetConvar('framezero_locale', Config.Locale or 'pt-br')
 end
 
+-- Versão da bridge / Bridge version
+function API.GetVersion()
+    return framezero.Version
+end
+
 local Public = {}
 for name, fn in pairs(API) do
     if type(fn) == "function" then
@@ -902,5 +907,25 @@ end
 
 exports("GetFramezero", function() return Public end)
 exports("IsReady", function() return true end)
+
+-- Exports diretos de toda a API: exports.framezero_bridge:NomeDaFuncao(...), inclusive para JS e C#.
+-- O resource que chama vale como invocador, então Config.AllowedResources continua valendo.
+-- Direct exports for the whole API: exports.framezero_bridge:FunctionName(...), including JS and C#.
+-- The calling resource is the invoker, so Config.AllowedResources keeps applying.
+local EXPORT_RESERVED = { GetFramezero = true, IsReady = true, UseRegisteredItem = true }
+for name, fn in pairs(Public) do
+    if type(fn) == "function" and not EXPORT_RESERVED[name] then
+        exports(name, fn)
+    end
+end
+-- Funções de namespaces viram NamespaceFuncao: CronEvery, HooksRegister, CooldownSet, UtilsFormatCurrency
+-- Namespace functions become NamespaceFunction: CronEvery, HooksRegister, CooldownSet, UtilsFormatCurrency
+for _, ns in ipairs({ "Hooks", "Cooldown", "Cron", "Utils" }) do
+    if type(Public[ns]) == "table" then
+        for fname, fn in pairs(Public[ns]) do
+            if type(fn) == "function" and not EXPORT_RESERVED[ns .. fname] then exports(ns .. fname, fn) end
+        end
+    end
+end
 framezero.API = Public
 framezero.Ready = true
