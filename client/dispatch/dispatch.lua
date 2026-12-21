@@ -205,6 +205,57 @@ function framezero.ClientDispatch(data)
         return true
     end
 
+    -- 4.9 codem-dispatch
+    if framezero.IsStarted("codem-dispatch") then
+        pcall(function()
+            exports["codem-dispatch"]:CustomDispatch({
+                type = payload.code,
+                header = payload.title,
+                text = payload.message .. " em " .. payload.street,
+                code = payload.code,
+                coords = payload.coords,
+            })
+        end)
+        return true
+    end
+
+    -- 4.10 cd_dispatch3d
+    if framezero.IsStarted("cd_dispatch3d") then
+        TriggerServerEvent("cd_dispatch3d:AddNotification", {
+            job_table = payload.jobs,
+            coords = payload.coords,
+            title = payload.title,
+            message = payload.message .. " em " .. payload.street,
+            flash = 0,
+            unique_id = math.random(100000, 999999),
+            sound = 1,
+            blip = { sprite = payload.sprite, scale = payload.scale, colour = payload.color, flashes = false, text = payload.blipText, time = math.floor(payload.time / 1000), radius = 0 },
+        })
+        return true
+    end
+
+    -- 4.11 fd_dispatch / kartik-mdt / redutzu-mdt / wasabi_mdt / bub_mdt
+    if framezero.IsStarted("fd_dispatch") then
+        TriggerServerEvent("fd_dispatch:server:addAlert", payload)
+        return true
+    end
+    if framezero.IsStarted("kartik-mdt") and exports["kartik-mdt"].CustomAlert then
+        pcall(function() exports["kartik-mdt"]:CustomAlert({ title = payload.title, code = payload.code, coords = payload.coords, description = payload.message }) end)
+        return true
+    end
+    if framezero.IsStarted("redutzu-mdt") then
+        TriggerServerEvent("redutzu-mdt:server:addDispatchToMDT", { code = payload.code, title = payload.title, duration = payload.time, coords = payload.coords })
+        return true
+    end
+    if framezero.IsStarted("wasabi_mdt") and exports["wasabi_mdt"].CreateDispatch then
+        pcall(function() exports["wasabi_mdt"]:CreateDispatch({ title = payload.title, code = payload.code, description = payload.message, coords = payload.coords }) end)
+        return true
+    end
+    if framezero.IsStarted("bub_mdt") and exports["bub_mdt"].CustomAlert then
+        pcall(function() exports["bub_mdt"]:CustomAlert({ title = payload.title, code = payload.code, coords = payload.coords, description = payload.message }) end)
+        return true
+    end
+
     -- 5. Fallback geral pelo servidor da bridge
     TriggerServerEvent("framezero_bridge:server:dispatch", payload)
     return true
