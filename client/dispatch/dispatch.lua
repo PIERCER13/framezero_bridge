@@ -7,6 +7,8 @@
 ]]
 -- Permite que scripts de assalto, drogas, perseguição acionem a polícia com facilidade.
 -- Uso: framezero.Dispatch({ code = "10-90", title = "Assalto a Loja", message = "Disparo de alarme", coords = vec3(...) })
+-- Lets robbery, drug and chase scripts alert the police easily.
+-- Usage: framezero.Dispatch({ code = "10-90", title = "Store Robbery", message = "Alarm triggered", coords = vec3(...) })
 
 framezero = framezero or {}
 framezero.Dispatch = framezero.Dispatch or {}
@@ -285,7 +287,7 @@ function framezero.ClientDispatch(data)
         return true
     end
 
-    -- 5. Fallback geral pelo servidor da bridge
+    -- 5. Fallback geral pelo servidor da bridge / 5. General fallback through the bridge server
     TriggerServerEvent("framezero_bridge:server:dispatch", payload)
     return true
 end
