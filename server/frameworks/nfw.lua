@@ -1,5 +1,9 @@
--- Adaptador para o framework brasileiro Nyo Framework (`nfw` / `nyofw`).
--- Adapter for the Brazilian Nyo Framework (`nfw` / `nyofw`).
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK NYO (NFW) / NYO FRAMEWORK (NFW)
+
+    [PT] Adaptador para o framework brasileiro Nyo Framework (nfw / nyofw).
+    [EN] Adapter for the Brazilian Nyo Framework (nfw / nyofw).
+]]
 
 local function safe(fn, fb)
     local ok, res = pcall(fn)
