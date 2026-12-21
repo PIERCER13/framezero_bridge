@@ -1,5 +1,5 @@
--- Módulo de Clima & Tempo local por jogador (Client).
--- Útil para instâncias, eventos privados ou cutscenes sem afetar o resto do servidor.
+-- Módulo de Clima & Tempo local por jogador / Per-player local Weather & Time module (Client).
+-- Útil para instâncias, eventos privados ou cutscenes / Useful for instances, private events or cutscenes.
 
 framezero = framezero or {}
 framezero.Weather = framezero.Weather or {}
