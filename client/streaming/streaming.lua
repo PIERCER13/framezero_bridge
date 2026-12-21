@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - STREAMING / STREAMING
+
+    [PT] Carregamento seguro de modelos, animações e outros assets com timeout.
+    [EN] Safe loading of models, animations and other assets with a timeout.
+]]
 framezero = framezero or {}
 framezero.Streaming = framezero.Streaming or {}
 
