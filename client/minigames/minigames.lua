@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - MINIGAMES / MINIGAMES
+
+    [PT] Chamada unificada de minigames, com callback ou síncrona dentro de thread/corrotina.
+    [EN] Unified minigame call, with callback or synchronous inside a thread/coroutine.
+]]
 -- Permite chamada com callback ou síncrona dentro de thread/corrotina:
 --   local sucesso = framezero.Minigame("ps-circle", 2, 10)
 --   framezero.Minigame("ps-circle", function(sucesso) ... end, 2, 10)
