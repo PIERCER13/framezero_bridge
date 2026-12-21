@@ -24,7 +24,7 @@ Every FrameZero script talks to your server through **one** unified API, instead
 for every framework, inventory, and notification system. You install the bridge once; the scripts just use the
 global `framezero`. On most servers there is **nothing to configure** — everything in `config/shared.lua` stays `"auto"`.
 
-> Author: **piercer** · Current version: **1.8.0**
+> Author: **piercer** · Current version: **1.9.0**
 
 ## 🚀 Installation
 
@@ -245,6 +245,32 @@ Works with **ox_target**, **qb-target**, your **own** target (see custom) or fal
 **Client:** `SetInventoryBusy(bool)` · `AddTargetZone(id, coords, radius, options, distance)` · `RemoveTargetZone(id)` · `AddTargetPlayer(id, option)` · `RemoveTargetPlayer(id)` · `AddTargetEntity(entity, options)` · `RemoveTargetEntity(entity)` · `GetTargetName()`
 
 Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inventory`, `codem-inventory`, `core_inventory`, `ak47_inventory`, `tnet_inventory`, `tgiann-inventory` and `jaksam_inventory`. The default ESX, vRP and standalone inventories and `snt-inventory` have no per-item metadata support here. These adapters are not yet tested in game.
+
+---
+
+## 🚀 New modules and utilities
+
+* **Fuel (client):** `GetFuel(veh)` · `SetFuel(veh, amount)` · `GetFuelName()` (`ox_fuel`, `cdn-fuel`, `ps-fuel`, `LegacyFuel`, `lc_fuel`, `Renewed-Fuel`, `ti_fuel`, `ND_Fuel`, `lj-fuel`, `rcore_fuel`, `okokGasStation` + statebag/native fallback).
+* **Vehicle properties and deformation (client):** `GetVehicleProps(veh)` · `SetVehicleProps(veh, props)` · `SaveVehicleDeformation(veh)` · `ApplyVehicleDeformation(veh, deformation)`.
+* **Appearance / Clothing:** `GetAppearance(target)` · `SetAppearance(data, ped)` · `SaveAppearance(src, data)` (`illenium-appearance`, `fivem-appearance`, `esx_skin`, `qb-clothing`, `rcore_clothing`, `tgiann-clothing`, `dirk_charCreator`).
+* **Weather / Time:** Server `SetWeather(type, transition)` · `SetTime(h, m)` · `SetTimeFreeze(bool)` | Client `SetWeatherSync(bool)` · `SetLocalWeather(type)` · `SetLocalTime(h, m)` (`av_weather`, `cd_easytime`, `qb-weathersync`, `Renewed-Weathersync`, `vSync`).
+* **Medical / Ambulance:** `Heal(src, amount)` · `MedicalRevive(src)` · `OnPlayerDeath(cb)` · `OnPlayerRevive(cb)` (`qbx_medical`, `wasabi_ambulance`, `qb-ambulancejob`, `esx_ambulancejob` + fallback).
+* **Server-authoritative shops & items:** `RegisterShop(id, def)` · `OpenShop(src, id)` · `BuyFromShop(src, shopId, item, count, account)` · `RegisterItems(items)` (generates `generated/ox_items.lua`, `generated/qb_items.lua` and `generated/esx_items.sql`).
+* **Extra UI (client):** `ShowTextUI(text, opts)` · `HideTextUI()` · `ContextMenu(data)` · `InputDialog(title, rows, opts)` · `AlertDialog(data)` (`ox_lib`, `jg-textui`, `okokTextUI`, `cd_drawtextui`, `lation_ui`, `qb-menu`, `qb-input`, `envi-interact`).
+* **Security & DX:** `DistanceCheck(src, coords, maxDistance, origin)` · `RequireVersion(minVer)` · `OnSettings(keys, cb, opts)` · `SetSetting(key, val)` · `Require(moduleName)` · `Utils` (`FormatCurrency`, `CdnUrl`, `GetGridCell`, `GetNearbyCells`, `CreateCache`, `WithLock`).
+* **World / Dev tools (client):** `AddBlipForCoords/Entity/Radius/Area` · `RemoveBlip` · `Raycast` · `PlaceObject` · `CreateDuiSurface` | `EditGizmo` (`object_gizmo` or keyboard) · `StartZoneCreator` (`/fzzone` command with `Config.Debug`) · `SpawnShell` · `EnterShell` · `RemoveShell`.
+* **Extra anticheat (client):** `Anticheat.Explosion(type)` · `Anticheat.Particle(dict, name)`.
+* **Diagnostics & types:** `fzstatus` command (console or ACE `command.fzstatus`), `fzselftest` (module self-test) and `types.lua` for LuaLS autocomplete in VS Code.
+* **Voice, Emotes, 3D Sound & Radial:** `SetCallChannel` · `SetRadioChannel` · `GetVoiceRange` · `SetVoiceMute` (`pma-voice`, `saltychat`, `mumble-voip`) | `PlayEmote` · `CancelEmote` (`rpemotes`, `dpemotes`, `scully_emotemenu`) | `PlaySound3D` · `PlaySoundWithin` (`xsound`, `interact-sound`) | `AddRadialItem` · `RemoveRadialItem` (`ox_lib`, `qb-radialmenu`).
+* **Extra helpers, Hooks & Cooldown:** `GetCamDirection` · `GetClosestEntity` · `GetClosestVehiclesInfo` · `ShowScaleformMessage` · `PlayCutscene` · `GetPedHeadshot` · `DrawKeyHints` · `CopyToClipboard` | `Hooks` (`Register`/`Run`) | `Cooldown` (`Set`/`GetRemaining`/`IsActive`/`Clear`).
+* **Progression & preferences:** `GetCoins`/`AddCoins`/`RemoveCoins` · `GetXP`/`GetLevel`/`AddXP` · `GetPref`/`SetPref`/`DeletePref` (KVP on the client; on the server they are saved to `framezero_coins`, `framezero_xp`, `framezero_prefs` and `framezero_daily`, created automatically, controlled by `Config.Persistence`; without a database they stay in memory).
+* **Migrations & persistence:** `ApplyMigration` · `RegisterMigration` (idempotent, recorded in `framezero_migrations`) · `FlushProgression` · `IsProgressionPersistent`. `fzselftest` checks the database.
+* **Groups:** `GetPlayerGroup` · `GetGroupMembers` · `IsGroupLeader` · `NotifyGroup` · `TriggerGroupEvent` · `SetGroupJobStatus` (`slrn_groups`, `ps-playergroups`, `qb-phone` Renewed; with none of them each player is a group). Config: `Config.Groups`.
+* **Timer bars & NPC dialogue (client):** `SetTimerBar` · `RemoveTimerBar` · `ClearTimerBars` | `OpenDialogue` · `CloseDialogue` (close-up camera + the active menu provider).
+* **Cleanup, close-up, daily/payout, logger & cron:** `TrackEntity` · `TrackBlip` · `ReleaseCleanup` | `StartCloseup` · `StopCloseup` | `CanClaimDaily` · `MarkDailyClaimed` · `GivePayout` | `LogFivemanage` · `LogDatadog` · `LogLoki` | `Cron.Every` · `Cron.At` · `Cron.Cancel`.
+* **Extra adapters:** dispatches `codem-dispatchv2`, `dusa_dispatch`, `emergencydispatch`, `l2s-dispatch`, `piotreq_gpt`; inventories `codem-inventoryv2`, `hex_4_inventory`, `jpr-inventory`; interaction `lation_interact`; phone `jpr-phonesystem`.
+* **Licenses, BossMenu, Attach, Loot & extra frameworks:** `HasLicense` · `AddLicense` · `RemoveLicense` (`esx_license`, QB/Qbox `metadata.licences`, vRP) | `OpenBossMenu` (`esx_society`, `qb-management`, `qbx_management`, `okokBossMenu`, `codem-bossmenu`, `vms_bossmenu`) | `AttachProp` · `DetachProp` · `ClearAttachedProps` | `RollLoot` | extra frameworks `kora_core`, `whip_core` and `nfw`.
+* **Override/blacklist convars:** `setr framezero_bridge:provider:<side>:<kind>:force <name>`, `...:disabled <a,b>` and `setr framezero_bridge:<resource>:debug true`.
 
 ---
 
