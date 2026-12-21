@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK OX_CORE / OX_CORE FRAMEWORK
+
+    [PT] Adaptador do ox_core.
+    [EN] Adapter for ox_core.
+]]
 local function player(src)
     local ok, p = pcall(function() return exports.ox_core:GetPlayer(src) end)
     return ok and p or nil
