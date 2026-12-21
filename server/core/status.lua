@@ -1,5 +1,5 @@
--- Comando de diagnóstico `fzstatus` (inspirado em kairo-bridge: kairostatus).
--- Console do servidor ou admin in-game com ACE `command.fzstatus`.
+-- Comando de diagnóstico `fzstatus` / Diagnostic command `fzstatus`.
+-- Console do servidor ou admin in-game com ACE / Server console or in-game admin with ACE `command.fzstatus`.
 
 RegisterCommand("fzstatus", function(src)
     local isConsole = src == 0
