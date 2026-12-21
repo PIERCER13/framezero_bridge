@@ -1,5 +1,11 @@
--- Helpers extras de cliente: câmera, entidades, veículos próximos, scaleform, cutscene, headshot, keyhints e clipboard.
--- Extra client helpers: camera, entities, closest vehicles, scaleform, cutscene, headshot, keyhints & clipboard.
+--[[
+    FRAMEZERO BRIDGE - HELPERS EXTRAS (CLIENTE) / EXTRA HELPERS (CLIENT)
+
+    [PT] Helpers extras: câmera, entidades, veículos próximos, scaleform, cutscene, headshot, keyhints e
+         clipboard.
+    [EN] Extra helpers: camera, entities, closest vehicles, scaleform, cutscene, headshot, keyhints and
+         clipboard.
+]]
 
 framezero = framezero or {}
 framezero.Helpers = framezero.Helpers or {}
