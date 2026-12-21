@@ -14,7 +14,7 @@ Config.UpdateUrl   = ""
 -- Detecção / Detection
 -- "auto" escolhe pelo que está rodando no servidor; informe o nome para forçar um adaptador.
 -- "auto" picks what is running on the server; specify a name to force an adapter.
-Config.Framework = "auto"       -- auto · aicore · esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · standalone
+Config.Framework = "auto"       -- auto · aicore · esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · kora_core · whip_core · standalone
 Config.Inventory = "auto"       -- auto · framework · ai-inventory · one_inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory-pro · ox_inventory · style_inventory · snt-inventory · qs-inventory · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · ak47_qb_inventory · mInventory · bs-inventory · wasabi_inventory · devix-inventory · bp_inventory · qb-inventory
 Config.Vehicles  = "auto"       -- auto · framework · framezero_garage · nation-garages · qs-advancedgarages · jg-advancedgarages · cd_garage · loaf_garage · okokGarage · op-garages · codem-garage · qb-garages · esx_garage · nn_garages · qbx_vehicles · vms_garagesv2 · RxGarages · mGarage · bs-garages · tgiann-realparking
 Config.Notify    = "auto"       -- auto · framework · ox_lib · okokNotify · mythic_notify · wasabi_notify · brutal_notify · codem-notification · vms_notifyv2 · lation_ui · t-notify
