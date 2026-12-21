@@ -91,6 +91,52 @@
 ---@field Raycast fun(distance?: number, flags?: number, ignoreEntity?: number): boolean, vector3, number, vector3
 ---@field PlaceObject fun(model: string|number, opts?: table): { coords: vector3, heading: number, rotation: vector3 }|nil
 ---@field CreateDuiSurface fun(url: string, width?: number, height?: number, txdName?: string, txnName?: string): { dui: any, txd: string, txn: string, destroy: fun() }
+-- Voz, Emotes, Som 3D & Menu Radial / Voice, Emotes, 3D Sound & Radial Menu
+---@field SetCallChannel fun(srcOrChannel: number, channel?: number): boolean
+---@field SetRadioChannel fun(srcOrChannel: number, channel?: number): boolean
+---@field GetVoiceRange fun(): number|nil
+---@field SetVoiceMute fun(srcOrMuted: number|boolean, muted?: boolean): boolean
+---@field PlayEmote fun(name: string): boolean
+---@field CancelEmote fun(): boolean
+---@field PlaySound3D fun(...): boolean
+---@field StopSound3D fun(id: string): boolean
+---@field PlaySoundWithin fun(coords: vector3|table, radius: number, soundName: string, volume?: number): boolean
+---@field AddRadialItem fun(id: string, item: table): boolean
+---@field RemoveRadialItem fun(id: string): boolean
+-- Helpers extras, Hooks & Cooldown / Extra helpers, Hooks & Cooldown
+---@field Hooks { Register: fun(name: string, cb: fun(...): any): boolean, Run: fun(name: string, ...): boolean }
+---@field Cooldown { Set: fun(key: string, durationMs: number), GetRemaining: fun(key: string): number, IsActive: fun(key: string): boolean, Clear: fun(key: string) }
+---@field GetCamDirection fun(): vector3
+---@field GetClosestEntity fun(poolName?: string, coords?: vector3, maxDistance?: number): number|nil, number|nil
+---@field GetClosestVehiclesInfo fun(coords?: vector3, radius?: number): table[]
+---@field ShowScaleformMessage fun(title: string, subtitle?: string, durationMs?: number): boolean
+---@field PlayCutscene fun(name: string, durationMs?: number): boolean
+---@field GetPedHeadshot fun(ped?: number, timeoutMs?: number): string|nil, number|nil
+---@field DrawKeyHints fun(hints: { key: string, label: string }[]): nil
+---@field CopyToClipboard fun(text: string): boolean
+-- Progressão & Preferências / Progression & Preferences
+---@field GetCoins fun(src: number): number
+---@field AddCoins fun(src: number, amount: number): boolean, number|nil
+---@field RemoveCoins fun(src: number, amount: number): boolean, number|nil
+---@field GetXP fun(src: number, skill?: string): number
+---@field GetLevel fun(src: number, skill?: string, xpPerLevel?: number): number, number
+---@field AddXP fun(src: number, amount: number, skill?: string): boolean, number|nil
+---@field GetPref fun(srcOrKey: number|string, keyOrDefault?: any, default?: any): any
+---@field SetPref fun(srcOrKey: number|string, keyOrValue: any, value?: any): boolean
+---@field DeletePref fun(key: string): boolean
+-- Cleanup, Closeup, Daily, Payout, Logger extras & Cron
+---@field TrackEntity fun(entity: number, res?: string): boolean
+---@field TrackBlip fun(blip: number, res?: string): boolean
+---@field ReleaseCleanup fun(res?: string): nil
+---@field StartCloseup fun(entity: number, opts?: table): boolean
+---@field StopCloseup fun(easeTime?: number): boolean
+---@field CanClaimDaily fun(src: number, key?: string, cooldownSeconds?: number): boolean, number
+---@field MarkDailyClaimed fun(src: number, key?: string): boolean
+---@field GivePayout fun(src: number, reward: table): boolean
+---@field LogFivemanage fun(event: string, message: string, metadata?: table): boolean
+---@field LogDatadog fun(event: string, message: string, tags?: string[]): boolean
+---@field LogLoki fun(event: string, message: string, labels?: table): boolean
+---@field Cron { Every: fun(seconds: number, cb: fun()): number|nil, At: fun(hour: number, minute: number, cb: fun()): number|nil, Cancel: fun(id: number): boolean }
 
 ---@type FramezeroAPI
 framezero = framezero
