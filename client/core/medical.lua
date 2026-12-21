@@ -1,5 +1,5 @@
 -- Módulo Médico + Eventos otimizados de morte/revive/veículo (Client).
--- Inspirado em kairo-bridge (ambulance) e xT-Development/fivemevents (poll leve, sem Wait(0)).
+-- Medical module + optimized death/revive/vehicle events (Client).
 
 framezero = framezero or {}
 framezero.Medical = framezero.Medical or {}
@@ -30,7 +30,7 @@ CreateThread(function()
                 TriggerServerEvent("framezero_bridge:server:playerRevived")
             end
 
-            -- Transição de veículo (inclusive warp direto de A para B, corrigindo bug do baseevents)
+            -- Transição de veículo (inclusive warp direto A -> B) / Vehicle transition (handles direct warp A -> B)
             local veh = GetVehiclePedIsIn(ped, false)
             if veh ~= lastVeh then
                 if lastVeh ~= 0 then
