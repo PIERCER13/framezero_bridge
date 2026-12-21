@@ -1,5 +1,9 @@
--- Módulo Médico + Eventos otimizados de morte/revive/veículo (Client).
--- Medical module + optimized death/revive/vehicle events (Client).
+--[[
+    FRAMEZERO BRIDGE - MÉDICO (CLIENTE) / MEDICAL (CLIENT)
+
+    [PT] Módulo médico com eventos otimizados de morte, revive e veículo.
+    [EN] Medical module with optimized death, revive and vehicle events.
+]]
 
 framezero = framezero or {}
 framezero.Medical = framezero.Medical or {}
