@@ -937,12 +937,25 @@ end
 function API.Notify(src, kind, message, duration)
     if not isOnline(src) then return end
     kind, duration = framezero.NotifyType(kind), tonumber(duration) or 5000
-    if framezero.Active.notify == "ox_lib" then
+    local n = framezero.Active.notify
+    if n == "ox_lib" then
         TriggerClientEvent("ox_lib:notify", src, { description = message, type = kind == "info" and "inform" or kind, duration = duration })
-    elseif framezero.Active.notify == "okokNotify" then
+    elseif n == "okokNotify" then
         TriggerClientEvent("okokNotify:Alert", src, "", message, duration, kind)
-    elseif framezero.Active.notify == "mythic_notify" then
+    elseif n == "mythic_notify" then
         TriggerClientEvent("mythic_notify:client:SendAlert", src, { type = kind == "warning" and "inform" or kind, text = message, length = duration })
+    elseif n == "wasabi_notify" then
+        TriggerClientEvent("wasabi_notify:notify", src, "", message, duration, kind)
+    elseif n == "brutal_notify" then
+        TriggerClientEvent("brutal_notify:SendAlert", src, "", message, duration, kind)
+    elseif n == "codem-notification" then
+        TriggerClientEvent("codem-notification:Create", src, message, kind, nil, duration)
+    elseif n == "vms_notifyv2" then
+        TriggerClientEvent("vms_notifyv2:Notification", src, { title = "", description = message, time = duration, type = kind })
+    elseif n == "lation_ui" then
+        TriggerClientEvent("lation_ui:notify", src, { message = message, type = kind, duration = duration })
+    elseif n == "t-notify" then
+        TriggerClientEvent("t-notify:client:Alert", src, { style = kind, message = message, duration = duration })
     else
         framezero.Call("framework", "notify", tonumber(src), kind, tostring(message), duration)
     end
@@ -1458,6 +1471,48 @@ function API.RateLimit(src, key, limit, windowMs)
     return framezero.RateLimit.Allow(src, key, limit, windowMs)
 end
 
+-- Segurança (distanceCheck), Aparência, Clima, Médico, Shops, RegisterItems, Versão e Utilitários
+API.DistanceCheck = function(src, coords, radius, origin) return framezero.Security and framezero.Security.DistanceCheck(src, coords, radius, origin) or false end
+API.GetAppearance = function(src) return framezero.Appearance and framezero.Appearance.Get(src) or nil end
+API.SaveAppearance = function(src, data)
+    if not isAllowedResource() then return false end
+    return framezero.Appearance and framezero.Appearance.Save(src, data) or false
+end
+API.SetWeather = function(weatherType, transition)
+    if not isAllowedResource() then return false end
+    return framezero.Weather and framezero.Weather.SetWeather(weatherType, transition) or false
+end
+API.SetTime = function(hour, minute)
+    if not isAllowedResource() then return false end
+    return framezero.Weather and framezero.Weather.SetTime(hour, minute) or false
+end
+API.SetTimeFreeze = function(frozen)
+    if not isAllowedResource() then return false end
+    return framezero.Weather and framezero.Weather.SetFreeze(frozen) or false
+end
+API.Heal = function(src, amount) return framezero.Medical and framezero.Medical.Heal(src, amount) or false end
+API.MedicalRevive = function(src) return framezero.Medical and framezero.Medical.Revive(src) or false end
+API.OnPlayerDeath = function(cb) return framezero.Medical and framezero.Medical.OnPlayerDeath(cb) or false end
+API.OnPlayerRevive = function(cb) return framezero.Medical and framezero.Medical.OnPlayerRevive(cb) or false end
+API.RegisterShop = function(id, def)
+    if not isAllowedResource() then return false end
+    return framezero.Shops and framezero.Shops.Register(id, def) or false
+end
+API.OpenShop = function(src, id) return framezero.Shops and framezero.Shops.Open(src, id) or false end
+API.BuyFromShop = function(src, shopId, itemName, count, account)
+    if not isAllowedResource() then return false, "forbidden" end
+    return framezero.Shops and framezero.Shops.Buy(src, shopId, itemName, count, account) or false, "unavailable"
+end
+API.RegisterItems = function(items)
+    if not isAllowedResource() then return false end
+    return framezero.ItemsRegistry and framezero.ItemsRegistry.Register(items) or false
+end
+API.RequireVersion = framezero.RequireVersion
+API.OnSettings = framezero.OnSettings
+API.SetSetting = framezero.SetSetting
+API.Utils = framezero.Utils
+API.Require = framezero.Require
+
 function API.Info()
     return {
         version = framezero.Version,
@@ -1471,6 +1526,9 @@ function API.Info()
         airpods = framezero.Airpods and framezero.Airpods.ActiveResource() or "nenhum",
         dispatch = framezero.Active.dispatch and framezero.Active.dispatch.name or (Config.Dispatch or "auto"),
         doorlock = framezero.Active.doorlock and framezero.Active.doorlock.name or (Config.Doorlock or "auto"),
+        appearance = framezero.Appearance and framezero.Appearance.GetName() or "none",
+        weather = framezero.Weather and framezero.Weather.GetName() or "none",
+        medical = framezero.Medical and framezero.Medical.GetName() or "framework",
         notify = framezero.Active.notify,
         vrpFlavor = framezero.Active.framework and framezero.Active.framework.flavor and framezero.Active.framework.flavor() or nil,
         vrpFunctions = framezero.Active.framework and framezero.Active.framework.functions and framezero.Active.framework.functions() or nil,
@@ -1562,8 +1620,22 @@ CreateThread(function()
     if Config.Doorlock and Config.Doorlock ~= "none" then framezero.Active.doorlock = selectAdapter("doorlock", Config.Doorlock) end
     if Config.Notify ~= "auto" then
         framezero.Active.notify = Config.Notify
-    elseif framezero.Active.framework.name ~= "vrp" and framezero.IsStarted("ox_lib") then
+    elseif framezero.GetProviderOverride("server", "notify") then
+        framezero.Active.notify = framezero.GetProviderOverride("server", "notify")
+    elseif framezero.Active.framework.name ~= "vrp" and framezero.IsStarted("ox_lib") and not framezero.IsProviderDisabled("server", "notify", "ox_lib") then
         framezero.Active.notify = "ox_lib"
+    elseif framezero.IsStarted("wasabi_notify") then
+        framezero.Active.notify = "wasabi_notify"
+    elseif framezero.IsStarted("brutal_notify") then
+        framezero.Active.notify = "brutal_notify"
+    elseif framezero.IsStarted("codem-notification") then
+        framezero.Active.notify = "codem-notification"
+    elseif framezero.IsStarted("vms_notifyv2") then
+        framezero.Active.notify = "vms_notifyv2"
+    elseif framezero.IsStarted("lation_ui") then
+        framezero.Active.notify = "lation_ui"
+    elseif framezero.IsStarted("t-notify") then
+        framezero.Active.notify = "t-notify"
     elseif framezero.IsStarted("okokNotify") then
         framezero.Active.notify = "okokNotify"
     elseif framezero.IsStarted("mythic_notify") then
