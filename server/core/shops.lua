@@ -64,6 +64,7 @@ function framezero.Shops.Register(id, def)
     }
 
     -- Integra nativamente com ox_inventory se disponível
+    -- Integrates natively with ox_inventory if available
     if framezero.IsStarted("ox_inventory") and exports.ox_inventory.RegisterShop then
         pcall(function()
             local oxItems = {}
