@@ -59,6 +59,25 @@ framezero.RegisterAdapter("vehicles", "zloma_garages", {
     end,
 })
 
+-- qs-advancedgarages (GiveVehicle(source, { targetId, model, plate }, tipo), conforme a documentação)
+-- qs-advancedgarages (GiveVehicle(source, { targetId, model, plate }, type), as in the documentation)
+framezero.RegisterAdapter("vehicles", "qs-advancedgarages", {
+    priority = 29,
+
+    detect = function() return framezero.IsStarted("qs-advancedgarages") end,
+    init = function() return true end,
+
+    giveVehicle = function(id, model, plate, opts)
+        local src = framezero.API.GetSource(id) or (GetPlayerName(tostring(id)) and tonumber(id)) or nil
+        if not src then return false end
+        local kind = (opts and (opts.type == "air" and "plane" or opts.type == "boat" and "boat")) or "vehicle"
+        local ok = pcall(function()
+            exports["qs-advancedgarages"]:GiveVehicle(src, { targetId = src, model = model, plate = plate }, kind)
+        end)
+        return ok == true, plate
+    end,
+})
+
 -- framezero_garage (FrameZero vRP / Multi-framework)
 framezero.RegisterAdapter("vehicles", "framezero_garage", {
     priority = 35,
