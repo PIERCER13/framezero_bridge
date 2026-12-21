@@ -1,5 +1,5 @@
--- Módulo de Aparência / Roupas (Server).
--- Suporta: illenium-appearance, fivem-appearance, rcore_clothing, tgiann-clothing, qb-clothing, esx_skin.
+-- Módulo de Aparência / Roupas (Server) / Appearance & Clothing module (Server).
+-- Suporta / Supports: illenium-appearance, fivem-appearance, rcore_clothing, tgiann-clothing, qb-clothing, esx_skin.
 
 framezero = framezero or {}
 framezero.Appearance = framezero.Appearance or {}
