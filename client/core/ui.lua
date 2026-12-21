@@ -1,5 +1,11 @@
--- Prompt, Request (Sim/Não), barra de progresso, texto de ajuda e
--- notificação. Usada quando o servidor não tem ox_lib.
+--[[
+    FRAMEZERO BRIDGE - INTERFACE NATIVA / NATIVE UI
+
+    [PT] Prompt, pedido (Sim/Não), barra de progresso, texto de ajuda e notificação. Usada quando o
+         servidor não tem ox_lib.
+    [EN] Prompt, request (Yes/No), progress bar, help text and notification. Used when the server has no
+         ox_lib.
+]]
 
 framezero.UI = {}
 
