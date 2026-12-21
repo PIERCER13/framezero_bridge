@@ -34,6 +34,31 @@ framezero.RegisterAdapter("vehicles", "nation-garages", {
     end,
 })
 
+-- zloma_garages (AddVehicleToGarage, conforme a documentação da API do servidor)
+-- zloma_garages (AddVehicleToGarage, as in the server API documentation)
+framezero.RegisterAdapter("vehicles", "zloma_garages", {
+    priority = 28,
+
+    detect = function() return framezero.IsStarted("zloma_garages") end,
+    init = function() return true end,
+
+    -- O export recebe o source do jogador (precisa estar online) e devolve ok, placa|erro.
+    -- The export takes the player's source (must be online) and returns ok, plate|error.
+    giveVehicle = function(id, model, plate, opts)
+        local src = framezero.API.GetSource(id) or (GetPlayerName(tostring(id)) and tonumber(id)) or nil
+        if not src then return false end
+        local ok, res = exports["zloma_garages"]:AddVehicleToGarage(src, {
+            model = model,
+            plate = plate,
+            props = {},
+            vehicleType = (opts and opts.type == "air" or opts and opts.type == "boat") and opts.type or "car",
+            stored = 1,
+        })
+        if ok == true then return true, type(res) == "string" and res or plate end
+        return false
+    end,
+})
+
 -- framezero_garage (FrameZero vRP / Multi-framework)
 framezero.RegisterAdapter("vehicles", "framezero_garage", {
     priority = 35,
