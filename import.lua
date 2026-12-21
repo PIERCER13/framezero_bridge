@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - IMPORTAÇÃO PARA OUTROS SCRIPTS / IMPORT FOR OTHER SCRIPTS
+
+    [PT] Carregue com @framezero_bridge/import.lua para usar o objeto framezero em qualquer script.
+    [EN] Load with @framezero_bridge/import.lua to use the framezero object in any script.
+]]
 local BRIDGE = "framezero_bridge"
 local api
 
