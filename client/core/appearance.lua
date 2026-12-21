@@ -1,5 +1,11 @@
--- Módulo de Aparência / Roupas (Client) / Appearance & Clothing module (Client).
--- Suporta / Supports: illenium-appearance, fivem-appearance, esx_skin, qb-clothing, rcore_clothing, tgiann-clothing, dirk_charCreator.
+--[[
+    FRAMEZERO BRIDGE - APARÊNCIA / ROUPAS (CLIENTE) / APPEARANCE & CLOTHING (CLIENT)
+
+    [PT] Aparência e roupas unificadas. Suporta illenium-appearance, fivem-appearance, esx_skin,
+         qb-clothing, rcore_clothing, tgiann-clothing e dirk_charCreator.
+    [EN] Unified appearance and clothing. Supports illenium-appearance, fivem-appearance, esx_skin,
+         qb-clothing, rcore_clothing, tgiann-clothing and dirk_charCreator.
+]]
 
 framezero = framezero or {}
 framezero.Appearance = framezero.Appearance or {}
