@@ -1625,7 +1625,7 @@ exports("GetFramezero", function() return Public end)
 exports("IsReady", function() return framezero.Ready end)
 
 -- Inicialização
-local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "ox_core", "ND_Core", "ai-core", "tnet_core", "kora_core", "whip_core", Config.Vrp.Resource }
+local FRAMEWORK_RESOURCES = { "qbx_core", "qb-core", "es_extended", "ox_core", "ND_Core", "ai-core", "tnet_core", "nfw", "kora_core", "whip_core", Config.Vrp.Resource }
 
 local function selectAdapter(kind, forced, fallback)
     if forced == "framework" then return nil end
