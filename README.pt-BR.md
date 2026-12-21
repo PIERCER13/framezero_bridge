@@ -248,6 +248,23 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 
 ---
 
+## 🚀 Novos módulos e utilitários
+
+* **Combustível (`Fuel` - client):** `GetFuel(veh)` · `SetFuel(veh, amount)` · `GetFuelName()` (`ox_fuel`, `cdn-fuel`, `ps-fuel`, `LegacyFuel`, `lc_fuel`, `Renewed-Fuel`, `ti_fuel`, `ND_Fuel`, `lj-fuel`, `rcore_fuel`, `okokGasStation` + statebag/native fallback).
+* **Propriedades e Deformação de Veículos (client):** `GetVehicleProps(veh)` · `SetVehicleProps(veh, props)` · `SaveVehicleDeformation(veh)` · `ApplyVehicleDeformation(veh, deformation)`.
+* **Aparência / Roupas (`Appearance`):** `GetAppearance(target)` · `SetAppearance(data, ped)` · `SaveAppearance(src, data)` (`illenium-appearance`, `fivem-appearance`, `esx_skin`, `qb-clothing`, `rcore_clothing`, `tgiann-clothing`, `dirk_charCreator`).
+* **Clima / Tempo (`Weather`):** Server `SetWeather(type, transition)` · `SetTime(h, m)` · `SetTimeFreeze(bool)` | Client `SetWeatherSync(bool)` · `SetLocalWeather(type)` · `SetLocalTime(h, m)` (`av_weather`, `cd_easytime`, `qb-weathersync`, `Renewed-Weathersync`, `vSync`).
+* **Médico / Ambulância (`Medical`):** `Heal(src, amount)` · `MedicalRevive(src)` · `OnPlayerDeath(cb)` · `OnPlayerRevive(cb)` (`qbx_medical`, `wasabi_ambulance`, `qb-ambulancejob`, `esx_ambulancejob` + fallback).
+* **Shops server-authoritative & Itens:** `RegisterShop(id, def)` · `OpenShop(src, id)` · `BuyFromShop(src, shopId, item, count, account)` · `RegisterItems(items)` (gera `generated/ox_items.lua`, `generated/qb_items.lua` e `generated/esx_items.sql`).
+* **UI complementar (client):** `ShowTextUI(text, opts)` · `HideTextUI()` · `ContextMenu(data)` · `InputDialog(title, rows, opts)` · `AlertDialog(data)` (`ox_lib`, `jg-textui`, `okokTextUI`, `cd_drawtextui`, `lation_ui`, `qb-menu`, `qb-input`, `envi-interact`).
+* **Segurança & DX:** `DistanceCheck(src, coords, maxDistance, origin)` · `RequireVersion(minVer)` · `OnSettings(keys, cb, opts)` · `SetSetting(key, val)` · `Require(moduleName)` · `Utils` (`FormatCurrency`, `CdnUrl`, `GetGridCell`, `GetNearbyCells`, `CreateCache`, `WithLock`).
+* **Mundo / Dev tools (client):** `AddBlipForCoords/Entity/Radius/Area` · `RemoveBlip` · `Raycast` · `PlaceObject` · `CreateDuiSurface`.
+* **Anticheat extra (client):** `Anticheat.Explosion(type)` · `Anticheat.Particle(dict, name)`.
+* **Diagnóstico & Tipos:** comando `fzstatus` (console ou ACE `command.fzstatus`) e arquivo `types.lua` para autocomplete LuaLS no VS Code.
+* **Convars de override/blacklist:** `setr framezero_bridge:provider:<side>:<kind>:force <nome>`, `...:disabled <a,b>` e `setr framezero_bridge:<resource>:debug true`.
+
+---
+
 ## 🧰 Sistemas suportados (detecção automática)
 
 | Tipo | Opções |
