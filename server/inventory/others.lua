@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - OUTROS INVENTÁRIOS / OTHER INVENTORIES
+
+    [PT] Adaptadores para codem-inventory, core_inventory, ak47_inventory, mInventory, bs-inventory e
+         similares.
+    [EN] Adapters for codem-inventory, core_inventory, ak47_inventory, mInventory, bs-inventory and
+         similar.
+]]
 local function safe(fn, fallback)
     local ok, result = pcall(fn)
     if ok and result ~= nil then return result end
