@@ -117,6 +117,18 @@ Config.AllowedResources = nil
 
 -- Ledger (extrato) das transferências e do dinheiro compartilhado. No ai-core o ledger é o do framework.
 -- Ledger of transfers and shared (job/gang) money. On ai-core the framework's own ledger is used.
+-- Persistência de Coins, XP, Prefs e Daily em framezero_coins, framezero_xp, framezero_prefs e framezero_daily (criadas sozinhas).
+-- Sem banco de dados continua só em memória. / Persistence of Coins, XP, Prefs and Daily in the framezero_* tables (auto-created).
+-- Without a database it stays in memory only.
+Config.Persistence = {
+    Enabled      = true,   -- false = só memória / false = memory only
+    FlushSeconds = 30,     -- intervalo de gravação / write interval
+}
+
+-- Grupos de jogadores: auto · slrn_groups · ps-playergroups · qb-phone · none (auto sem nenhum = cada jogador é um grupo)
+-- Player groups: auto · slrn_groups · ps-playergroups · qb-phone · none (auto with none present = each player is a group)
+Config.Groups = "auto"
+
 Config.Ledger = {
     enabled  = true,   -- grava em framezero_ledger (tabela criada sozinha) / writes to framezero_ledger (auto-created)
     keepDays = 90,     -- apaga linhas mais antigas; 0 = nunca / prune older rows; 0 = never
