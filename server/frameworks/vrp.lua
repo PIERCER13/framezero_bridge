@@ -10,7 +10,7 @@
 ]]
 
 local vRP, vRPclient
-local fn = {}       -- operação → nome da função nesta base
+local fn = {}       -- operação → nome da função nesta base / operation → function name in this base
 local flavor
 
 -- Nomes conhecidos de cada operação, do vRP clássico ao Creative Network/SummerZ/Enchanted/Nyo
@@ -36,7 +36,7 @@ local NAMES = {
     getBank    = { "getBankMoney", "GetBank", "getBank" },
     giveBank   = { "giveBankMoney", "GiveBank", "addBank" },
     setBank    = { "setBankMoney" },
-    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank" }, -- "tryWithdraw" NÃO: ele só move banco -> carteira
+    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank" }, -- "tryWithdraw" NÃO: ele só move banco -> carteira / "tryWithdraw" does NOT: it only moves bank -> wallet
     revive     = { "Revive", "revivePlayer" },
     getHunger  = { "getHunger", "GetHunger" },
     getThirst  = { "getThirst", "GetThirst" },
@@ -60,6 +60,7 @@ local function uid(src)
 end
 
 -- Algumas bases devolvem a quantidade como tabela { quantidade, nome_completo }
+-- Some bases return the amount as a table { amount, full_name }
 local function amountOf(value)
     if type(value) == "table" then return tonumber(value[1] or value.amount) or 0 end
     return tonumber(value) or 0
@@ -93,9 +94,10 @@ framezero.RegisterAdapter("framework", "vrp", {
 
     flavor = function() return flavor end,
     -- Qual função da base atende cada operação (aparece no framezero.Info(), ajuda no suporte)
+    -- Which base function serves each operation (shows in framezero.Info(), helps support)
     functions = function() return fn end,
 
-    -- Jogador
+    -- Jogador / Player
     getId = function(src)
         local id = uid(src)
         return id and tostring(id) or nil
@@ -143,6 +145,8 @@ framezero.RegisterAdapter("framework", "vrp", {
 
     -- Dinheiro
     -- Creative guarda a carteira como item (Config.Vrp.CashItem)
+    -- Money
+    -- Creative keeps the wallet as an item (Config.Vrp.CashItem)
 
     getMoney = function(src, acc)
         local id = uid(src)
@@ -179,7 +183,7 @@ framezero.RegisterAdapter("framework", "vrp", {
         return call("pay", id, amount) == true
     end,
 
-    -- Itens
+    -- Itens / Items
     getItemCount = function(src, item)
         local id = uid(src)
         if not id then return 0 end
@@ -190,6 +194,7 @@ framezero.RegisterAdapter("framework", "vrp", {
         local id = uid(src)
         if not id then return false end
         -- Base sem funções de peso: não há como medir, então não bloqueia
+        -- Base without weight functions: there is no way to measure, so it does not block
         if not fn.weight or not fn.maxWeight or not fn.itemWeight then return true end
         local weight = tonumber(call("weight", id)) or 0
         local max = tonumber(call("maxWeight", id)) or 0
