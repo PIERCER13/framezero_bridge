@@ -1,5 +1,9 @@
--- Módulo de Emotes / Emotes module (Client).
--- Suporta / Supports: rpemotes, rpemotes-reborn, dpemotes, scully_emotemenu.
+--[[
+    FRAMEZERO BRIDGE - EMOTES (CLIENTE) / EMOTES (CLIENT)
+
+    [PT] Emotes unificados. Suporta rpemotes, rpemotes-reborn, dpemotes e scully_emotemenu.
+    [EN] Unified emotes. Supports rpemotes, rpemotes-reborn, dpemotes and scully_emotemenu.
+]]
 
 framezero = framezero or {}
 framezero.Emotes = framezero.Emotes or {}
