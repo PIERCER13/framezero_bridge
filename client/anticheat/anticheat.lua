@@ -171,6 +171,14 @@ function AC.Revive()
     call("revive")
 end
 
+function AC.Explosion(explosionType)
+    call("explosion", explosionType)
+end
+
+function AC.Particle(dict, name)
+    call("particle", dict, name)
+end
+
 function AC.ReleaseAll()
     AC.SetInvincible(false)
     AC.SetVisible(true)
