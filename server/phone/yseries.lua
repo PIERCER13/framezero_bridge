@@ -1,4 +1,9 @@
--- yseries & yflip-phone
+--[[
+    FRAMEZERO BRIDGE - CELULAR YSERIES / YSERIES
+
+    [PT] Adaptador do yseries e do yflip-phone.
+    [EN] Adapter for yseries and yflip-phone.
+]]
 
 local function safe(fn, fb)
     local ok, r = pcall(fn)
