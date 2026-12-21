@@ -1,5 +1,11 @@
--- Registro centralizado de itens + geração de arquivos / Centralized item registry + paste-ready file generation.
--- Gera / Generates: generated/ox_items.lua, generated/qb_items.lua, generated/esx_items.sql.
+--[[
+    FRAMEZERO BRIDGE - REGISTRO DE ITENS / ITEM REGISTRY
+
+    [PT] Registro centralizado de itens e geração de arquivos prontos: generated/ox_items.lua,
+         generated/qb_items.lua e generated/esx_items.sql.
+    [EN] Centralized item registry and paste-ready file generation: generated/ox_items.lua,
+         generated/qb_items.lua and generated/esx_items.sql.
+]]
 
 framezero = framezero or {}
 framezero.ItemsRegistry = framezero.ItemsRegistry or {}
