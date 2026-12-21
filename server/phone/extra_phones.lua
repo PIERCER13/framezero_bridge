@@ -130,7 +130,7 @@ end
 -- jpr-phonesystem (via adapter genérico / via generic phone adapter)
 registerGenericPhone("jpr-phonesystem", 29, "jpr-phonesystem")
 
--- ak47_phone (exports verificados: SendNotification(src, notif), SendSMS(from, to, msg), SendMail(senderId, senderName, senderEmail, receiverId, subject, body, attachments))
+-- ak47_phone (exports verificados / verified exports: SendNotification(src, notif), SendSMS(from, to, msg), SendMail(senderId, senderName, senderEmail, receiverId, subject, body, attachments))
 framezero.RegisterAdapter("phone", "ak47_phone", {
     priority = 31,
     detect = function() return framezero.IsStarted("ak47_phone") end,
@@ -314,7 +314,7 @@ framezero.RegisterAdapter("phone", "cylex_phone", {
     end,
 })
 
--- 3. Namespace auxiliar para Tablets (framezero_tablet · lb-tablet · sd-tablet)
+-- 3. Namespace auxiliar para Tablets (framezero_tablet · lb-tablet · sd-tablet) / 3. Helper namespace for Tablets (framezero_tablet · lb-tablet · sd-tablet)
 framezero.Tablet = framezero.Tablet or {}
 
 local tabletBackends = {}
@@ -393,6 +393,7 @@ function framezero.Tablet.Dispatch(data)
         end
     end
     -- Se nenhum tablet estiver dedicado e o lb-tablet estiver ativo:
+    -- If no tablet is dedicated and lb-tablet is active:
     if framezero.IsStarted("lb-tablet") and exports["lb-tablet"] and exports["lb-tablet"].AddDispatch then
         local id = safe(function()
             return exports["lb-tablet"]:AddDispatch(toTabletDispatchPayload(data))
@@ -447,7 +448,7 @@ framezero.Tablet.Register("lb-tablet", {
     end,
 })
 
--- 4. Namespace auxiliar para Smartwatches (framezero_smartwatch)
+-- 4. Namespace auxiliar para Smartwatches (framezero_smartwatch) / 4. Helper namespace for Smartwatches (framezero_smartwatch)
 framezero.Smartwatch = framezero.Smartwatch or {}
 
 function framezero.Smartwatch.ActiveResource()
