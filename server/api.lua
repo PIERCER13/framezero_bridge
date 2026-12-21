@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - API DO SERVIDOR / SERVER API
+
+    [PT] API pública do servidor, detecção de adaptadores e comandos. Toda função pode ser trocada em
+         custom/server.lua.
+    [EN] Public server API, adapter detection and commands. Every function can be overridden in
+         custom/server.lua.
+]]
 local API = {}
 framezero.Internal = { loaded = {}, unloaded = {} }
 
