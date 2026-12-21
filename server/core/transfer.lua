@@ -5,11 +5,16 @@
     [EN] Shared money (job/gang) and safe transfers between accounts, with rollback and ledger.
 ]]
 -- Dinheiro compartilhado (job/gang) e transferência segura entre contas.
+-- Shared money (job/gang) and safe transfer between accounts.
 --
 -- Transfer: no ai-core usa a transação nativa (uma só, com taxa e duas linhas de ledger).
 -- Nos demais frameworks não há transação de banco entre providers diferentes, então a bridge faz
 -- débito -> crédito com desfazimento (rollback) se o crédito falhar, trava as contas durante a operação
 -- e grava o ledger. Se até o rollback falhar, registra um erro crítico no log.
+-- Transfer: on ai-core it uses the native transaction (a single one, with fee and two ledger lines).
+-- On the other frameworks there is no database transaction across different providers, so the bridge does
+-- debit -> credit with rollback if the credit fails, locks the accounts during the operation
+-- and writes the ledger. If even the rollback fails, it logs a critical error.
 
 framezero = framezero or {}
 framezero.SharedMoney = framezero.SharedMoney or {}
@@ -90,7 +95,7 @@ function Shared.Remove(kind, id, amount, reason, account)
     return ok == true
 end
 
--- Pontas da transferência
+-- Pontas da transferência / Transfer endpoints
 
 local function endpoint(ref)
     if type(ref) ~= "table" then return nil end
@@ -152,6 +157,7 @@ local function withLocks(keys, fn)
 end
 
 -- from/to: referência de conta (ver ledger.lua). Retorna true/false.
+-- from/to: account reference (see ledger.lua). Returns true/false.
 function framezero.Transfer.Money(from, to, amount, reason, fee)
     if not validReason(reason) then
         framezero.Log("warn", "TransferMoney recusado: 'reason' é obrigatório.")
@@ -165,9 +171,10 @@ function framezero.Transfer.Money(from, to, amount, reason, fee)
         return false
     end
 
-    -- ai-core: transação única nativa
+    -- ai-core: transação única nativa / ai-core: native single transaction
     if framezero.IsStarted("ai-core") and exports["ai-core"] and exports["ai-core"].TransferMoney then
         -- Se o ai-core falhar no meio, NÃO repete pelo caminho da bridge (poderia mover o dinheiro duas vezes)
+        -- If ai-core fails midway, it does NOT retry through the bridge path (it could move the money twice)
         local ok, res = pcall(function() return exports["ai-core"]:TransferMoney(from, to, amount, reason, fee) == true end)
         if not ok then
             framezero.Log("error", "TransferMoney: ai-core falhou (%s). Nada foi repetido; confira as contas.", tostring(res))
@@ -194,11 +201,12 @@ function framezero.Transfer.Money(from, to, amount, reason, fee)
         return true
     end)
 
-    -- contas compartilhadas já gravam o próprio ledger em Shared.Add/Remove
+    -- contas compartilhadas já gravam o próprio ledger em Shared.Add/Remove / shared accounts already write their own ledger in Shared.Add/Remove
     if result == true then
         if not a.shared then framezero.Ledger.Record(from, -total, a.get(), reason, actor) end
         if not b.shared then framezero.Ledger.Record(to, amount, b.get(), reason, actor) end
         -- A taxa sai da conta de origem e não entra em nenhuma conta: fica registrada à parte
+        -- The fee leaves the source account and enters no account: it is recorded separately
         if fee > 0 then framezero.Ledger.Record(from, 0, nil, ("fee %d (retida): %s"):format(fee, reason), actor) end
     end
     return result == true
