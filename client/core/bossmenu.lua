@@ -1,5 +1,11 @@
--- Menu de Chefia unificado / Unified Boss Menu module (Client).
--- Suporta / Supports: esx_society, qb-management, qbx_management, okokBossMenu, codem-bossmenu, vms_bossmenu.
+--[[
+    FRAMEZERO BRIDGE - MENU DE CHEFIA (CLIENTE) / BOSS MENU (CLIENT)
+
+    [PT] Menu de chefia unificado. Suporta esx_society, qb-management, qbx_management, okokBossMenu,
+         codem-bossmenu e vms_bossmenu.
+    [EN] Unified boss menu. Supports esx_society, qb-management, qbx_management, okokBossMenu,
+         codem-bossmenu and vms_bossmenu.
+]]
 
 framezero = framezero or {}
 framezero.BossMenu = framezero.BossMenu or {}
