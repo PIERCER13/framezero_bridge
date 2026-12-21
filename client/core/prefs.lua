@@ -1,4 +1,9 @@
--- Preferências persistentes no cliente via KVP / Persistent client preferences via FiveM KVP.
+--[[
+    FRAMEZERO BRIDGE - PREFERÊNCIAS (CLIENTE) / PREFERENCES (CLIENT)
+
+    [PT] Preferências persistentes do jogador via KVP do FiveM.
+    [EN] Persistent player preferences stored through FiveM KVP.
+]]
 
 framezero = framezero or {}
 framezero.Prefs = framezero.Prefs or {}
