@@ -75,6 +75,7 @@ function framezero.UIExtra.ContextMenu(data)
             id = id,
             title = data.title or "Menu",
             options = data.options or {},
+            onExit = data.onExit, -- chamado ao fechar o menu / called when the menu is closed
         })
         exports.ox_lib:showContext(id)
         return true
