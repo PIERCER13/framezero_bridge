@@ -8,8 +8,11 @@
 ]]
 -- Servidor → cliente:  framezero.Callback.AwaitClient(src, nome, timeoutMs, ...)
 -- Cliente → servidor:  framezero.Callback.Register(nome, function(src, ...) end)
+-- Server → client:  framezero.Callback.AwaitClient(src, name, timeoutMs, ...)
+-- Client → server:  framezero.Callback.Register(name, function(src, ...) end)
 --
 -- Tudo que chega do cliente é entrada do jogador: valide no handler.
+-- Everything that comes from the client is player input: validate it in the handler.
 
 framezero.Callback = {}
 
@@ -18,7 +21,7 @@ local handlers = {}
 local pending = {}
 local counter = 0
 
--- Limite por jogador
+-- Limite por jogador / Per-player limit
 local hits = {}
 local function limited(src)
     local now = os.time()
@@ -32,7 +35,7 @@ local function limited(src)
     return entry.count > Config.CallbackRateLimit
 end
 
--- Cliente → servidor
+-- Cliente → servidor / Client → server
 function framezero.Callback.Register(name, handler)
     handlers[name] = handler
 end
@@ -42,6 +45,7 @@ RegisterNetEvent(EVT .. "request", function(requestId, name, ...)
     if type(requestId) ~= "string" or type(name) ~= "string" then return end
 
     -- O limite vale para qualquer pedido, inclusive nome inexistente (senão dá para inundar o servidor)
+    -- The limit applies to any request, including a nonexistent name (otherwise the server can be flooded)
     if limited(src) then return end
     local handler = handlers[name]
     if not handler then
@@ -57,7 +61,7 @@ RegisterNetEvent(EVT .. "request", function(requestId, name, ...)
     TriggerClientEvent(EVT .. "response", src, requestId, a, b, c, d, e)
 end)
 
--- Servidor → cliente
+-- Servidor → cliente / Server → client
 function framezero.Callback.AwaitClient(src, name, timeoutMs, ...)
     counter = counter + 1
     local requestId = ("%d:%d"):format(src, counter)
@@ -77,6 +81,7 @@ function framezero.Callback.AwaitClient(src, name, timeoutMs, ...)
     end
 
     -- A promise guarda um valor só: a resposta inteira (vários retornos) vai empacotada
+    -- A promise holds a single value: the whole answer (several returns) is packed together
     local packed = Citizen.Await(p)
     if type(packed) ~= "table" then return nil end
     return table.unpack(packed, 1, packed.n)
@@ -85,6 +90,7 @@ end
 RegisterNetEvent(EVT .. "client:response", function(requestId, ...)
     local entry = pending[requestId]
     -- Só aceita a resposta do mesmo jogador que recebeu o pedido
+    -- Only accepts the answer from the same player who received the request
     if not entry or entry.source ~= source then return end
     pending[requestId] = nil
     entry.promise:resolve(table.pack(...))
