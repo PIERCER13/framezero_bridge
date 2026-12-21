@@ -1272,7 +1272,7 @@ API.StashRemove = function(id, item, count, metadata)
     return framezero.Stashes and framezero.Stashes.Remove(id, item, count, metadata) or false
 end
 
--- Extensões (inspiradas no ai-core): dinheiro seguro, ledger, inventário em lote, jobs e contagens
+-- Extensões: dinheiro seguro, ledger, inventário em lote, jobs e contagens / Extensions: safe money, ledger, batch inventory, jobs and counts
 
 -- Itens usáveis: guardados e reaplicados quando o inventário/framework reinicia
 local usableRegistry = {}
