@@ -1,5 +1,4 @@
--- Adaptadores extras de inventário: wasabi_inventory, devix-inventory, bp_inventory.
--- Inspirado em r_bridge, Newb_Bridge e dirk_lib.
+-- Adaptadores extras de inventário / Extra inventory adapters: wasabi_inventory, devix-inventory, bp_inventory, codem-inventoryv2, hex_4_inventory, jpr-inventory.
 
 local function safe(fn, fallback)
     local ok, res = pcall(fn)
@@ -74,6 +73,75 @@ framezero.RegisterAdapter("inventory", "bp_inventory", {
     end,
     getInventory = function(src)
         return safe(function() return exports["bp_inventory"]:GetInventory(src) end, {})
+    end,
+    getItemLabel = function(item) return item end,
+    getItemWeight = function() return 0 end,
+})
+
+-- codem-inventoryv2
+framezero.RegisterAdapter("inventory", "codem-inventoryv2", {
+    priority = 22,
+    detect = function() return framezero.IsStarted("codem-inventoryv2") end,
+    init = function() return true end,
+    getItemCount = function(src, item)
+        return tonumber(safe(function() return exports["codem-inventoryv2"]:GetItemsTotalAmount(src, item) end, 0)) or 0
+    end,
+    canCarry = function() return true end,
+    addItem = function(src, item, amount, metadata)
+        return safe(function() return exports["codem-inventoryv2"]:AddItem(src, item, amount, nil, metadata) end, false) ~= false
+    end,
+    removeItem = function(src, item, amount)
+        return safe(function() return exports["codem-inventoryv2"]:RemoveItem(src, item, amount) end, false) ~= false
+    end,
+    getInventory = function(src)
+        return safe(function() return exports["codem-inventoryv2"]:GetInventory(nil, src) end, {})
+    end,
+    getItemLabel = function(item) return item end,
+    getItemWeight = function() return 0 end,
+})
+
+-- hex_4_inventory
+framezero.RegisterAdapter("inventory", "hex_4_inventory", {
+    priority = 21,
+    detect = function() return framezero.IsStarted("hex_4_inventory") end,
+    init = function() return true end,
+    getItemCount = function(src, item)
+        return tonumber(safe(function() return exports["hex_4_inventory"]:GetItemCount(src, item) end, 0)) or 0
+    end,
+    canCarry = function(src, item, amount)
+        return safe(function() return exports["hex_4_inventory"]:CanCarryItem(src, item, amount) end, true) ~= false
+    end,
+    addItem = function(src, item, amount, metadata)
+        return safe(function() return exports["hex_4_inventory"]:AddItem(src, item, amount, metadata) end, false) ~= false
+    end,
+    removeItem = function(src, item, amount)
+        return safe(function() return exports["hex_4_inventory"]:RemoveItem(src, item, amount) end, false) ~= false
+    end,
+    getInventory = function(src)
+        return safe(function() return exports["hex_4_inventory"]:GetInventory(src) end, {})
+    end,
+    getItemLabel = function(item) return item end,
+    getItemWeight = function() return 0 end,
+})
+
+-- jpr-inventory
+framezero.RegisterAdapter("inventory", "jpr-inventory", {
+    priority = 21,
+    detect = function() return framezero.IsStarted("jpr-inventory") end,
+    init = function() return true end,
+    getItemCount = function(src, item)
+        local it = safe(function() return exports["jpr-inventory"]:GetItemByName(src, item) end, nil)
+        return it and tonumber(it.amount or it.count) or 0
+    end,
+    canCarry = function() return true end,
+    addItem = function(src, item, amount, metadata)
+        return safe(function() return exports["jpr-inventory"]:AddItem(src, item, amount, nil, metadata) end, false) ~= false
+    end,
+    removeItem = function(src, item, amount)
+        return safe(function() return exports["jpr-inventory"]:RemoveItem(src, item, amount) end, false) ~= false
+    end,
+    getInventory = function(src)
+        return safe(function() return exports["jpr-inventory"]:GetInventory(src) end, {})
     end,
     getItemLabel = function(item) return item end,
     getItemWeight = function() return 0 end,
