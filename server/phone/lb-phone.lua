@@ -14,6 +14,7 @@ framezero.RegisterAdapter("phone", "lb-phone", {
     init = function() return true end,
 
     -- Número do telefone que o jogador está usando no momento.
+    -- Phone number the player is currently using.
     getNumber = function(src)
         return safe(function() return lb():GetEquippedPhoneNumber(src) end, nil)
     end,
@@ -27,6 +28,7 @@ framezero.RegisterAdapter("phone", "lb-phone", {
     end,
 
     -- E-mail no app Mail. data = { subject, message, sender }
+    -- E-mail in the Mail app. data = { subject, message, sender }
     sendMail = function(number, data)
         return safe(function()
             local target = tostring(number or "")
