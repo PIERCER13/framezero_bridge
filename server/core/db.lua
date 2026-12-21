@@ -112,6 +112,7 @@ function framezero.DB.Ready(cb)
 end
 
 -- Colunas de uma tabela (cache), usado para gravar em tabelas que variam entre bases.
+-- Columns of a table (cached), used to write to tables that vary between bases.
 local columnsCache = {}
 function framezero.DB.Columns(tableName)
     local safeName = tostring(tableName or ""):gsub("[^%w_]", "")
