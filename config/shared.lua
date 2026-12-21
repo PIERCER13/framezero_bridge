@@ -15,14 +15,20 @@ Config.UpdateUrl   = ""
 -- "auto" escolhe pelo que está rodando no servidor; informe o nome para forçar um adaptador.
 -- "auto" picks what is running on the server; specify a name to force an adapter.
 Config.Framework = "auto"       -- auto · aicore · esx · qbcore · qbox · vrp · tnet · ndcore · oxcore · standalone
-Config.Inventory = "auto"       -- auto · framework · ai-inventory · one_inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory-pro · ox_inventory · style_inventory · snt-inventory · qs-inventory · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · ak47_qb_inventory · mInventory · bs-inventory · qb-inventory
+Config.Inventory = "auto"       -- auto · framework · ai-inventory · one_inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory-pro · ox_inventory · style_inventory · snt-inventory · qs-inventory · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · ak47_qb_inventory · mInventory · bs-inventory · wasabi_inventory · devix-inventory · bp_inventory · qb-inventory
 Config.Vehicles  = "auto"       -- auto · framework · framezero_garage · nation-garages · qs-advancedgarages · jg-advancedgarages · cd_garage · loaf_garage · okokGarage · op-garages · codem-garage · qb-garages · esx_garage · nn_garages · qbx_vehicles · vms_garagesv2 · RxGarages · mGarage · bs-garages · tgiann-realparking
-Config.Notify    = "auto"       -- auto · framework · ox_lib · okokNotify · mythic_notify
-Config.Target    = "auto"       -- auto · ox_target · qb-target · qtarget · custom (em custom/client.lua) · none
+Config.Notify    = "auto"       -- auto · framework · ox_lib · okokNotify · mythic_notify · wasabi_notify · brutal_notify · codem-notification · vms_notifyv2 · lation_ui · t-notify
+Config.TextUI    = "auto"       -- auto · ox_lib · jg-textui · okokTextUI · cd_drawtextui · lation_ui · framezero
+Config.Menu      = "auto"       -- auto · ox_lib · qb-menu · lation_ui · envi-interact · none
+Config.Target    = "auto"       -- auto · ox_target · qb-target · qtarget · tgiann-target · sleepless_interact · interact · core_focus · envi-interact · custom (em custom/client.lua) · none
 Config.Progress  = "auto"       -- auto · ox_lib · framezero
-Config.Dispatch  = "auto"       -- auto · cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · style_chamados · lb-tablet · framezero_tablet · sd-tablet · framework · none
-Config.Doorlock  = "auto"       -- auto · ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator · none
+Config.Dispatch  = "auto"       -- auto · cd_dispatch · cd_dispatch3d · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · codem-dispatch · fd_dispatch · kartik-mdt · redutzu-mdt · wasabi_mdt · bub_mdt · style_chamados · lb-tablet · framezero_tablet · sd-tablet · framework · none
+Config.Doorlock  = "auto"       -- auto · ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator · rcore_doorlock · none
 Config.Anticheat = "auto"       -- auto · feloxac · fiveguard · none (evita falsos positivos / avoids false positives)
+Config.Fuel      = "auto"       -- auto · ox_fuel · cdn-fuel · ps-fuel · LegacyFuel · lc_fuel · Renewed-Fuel · ti_fuel · nd_fuel · lj-fuel · rcore_fuel · okokGasStation · native
+Config.Appearance = "auto"      -- auto · illenium-appearance · fivem-appearance · esx_skin · qb-clothing · rcore_clothing · tgiann-clothing · dirk_charCreator · none
+Config.Weather   = "auto"       -- auto · av_weather · cd_easytime · qb-weathersync · Renewed-Weathersync · vSync · none
+Config.Medical   = "auto"       -- auto · qbx_medical · wasabi_ambulance · qb-ambulancejob · esx_ambulancejob · framework
 
 -- Ecossistema de Dispositivos (Celular, Tablet, Computador, Smartwatch, AirPods)
 -- Device Ecosystem (Phone, Tablet, Computer, Smartwatch, AirPods)
