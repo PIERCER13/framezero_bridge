@@ -1,7 +1,11 @@
--- Adaptadores estendidos de inventário para uso multi-framework na framezero_bridge.
--- Complementa ox_inventory, qs-inventory, snt-inventory e others:
---   ai-inventory (via ai-core), one_inventory, tgiann-inventory, jaksam_inventory,
---   origen_inventory, qs-inventory-pro, codem-inventory, qb/ps/lj-inventory.
+--[[
+    FRAMEZERO BRIDGE - INVENTÁRIOS ESTENDIDOS / EXTENDED INVENTORIES
+
+    [PT] Adaptadores para ai-inventory, one_inventory, tgiann-inventory, jaksam_inventory,
+         origen_inventory, qs-inventory-pro, codem-inventory e qb/ps/lj-inventory.
+    [EN] Adapters for ai-inventory, one_inventory, tgiann-inventory, jaksam_inventory, origen_inventory,
+         qs-inventory-pro, codem-inventory and qb/ps/lj-inventory.
+]]
 
 local function safe(fn, fb)
     local ok, res = pcall(fn)
