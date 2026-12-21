@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - TRADUÇÃO TURCO / TURKISH TRANSLATION
+
+    [PT] Textos do console e das mensagens da bridge em turco. Mantenha as mesmas chaves dos outros
+         idiomas.
+    [EN] Bridge console and message texts in turkish. Keep the same keys as the other languages.
+]]
 Locales = Locales or {}
 
 Locales["tr"] = {
