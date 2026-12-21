@@ -1,5 +1,11 @@
--- Módulo Médico / Ambulância (Server) / Medical & Ambulance module (Server).
--- Suporta / Supports: qbx_medical, wasabi_ambulance, qb-ambulancejob, esx_ambulancejob + fallback framework.
+--[[
+    FRAMEZERO BRIDGE - MÉDICO / AMBULÂNCIA (SERVIDOR) / MEDICAL & AMBULANCE (SERVER)
+
+    [PT] Módulo médico. Suporta qbx_medical, wasabi_ambulance, qb-ambulancejob e esx_ambulancejob, com
+         fallback no framework.
+    [EN] Medical module. Supports qbx_medical, wasabi_ambulance, qb-ambulancejob and esx_ambulancejob,
+         with a framework fallback.
+]]
 
 framezero = framezero or {}
 framezero.Medical = framezero.Medical or {}
