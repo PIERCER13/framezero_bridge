@@ -266,6 +266,7 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 * **Progressão & Preferências:** `GetCoins`/`AddCoins`/`RemoveCoins` · `GetXP`/`GetLevel`/`AddXP` · `GetPref`/`SetPref`/`DeletePref` (KVP no cliente, memória/override no servidor).
 * **Limpeza, Close-up, Daily/Payout, Logger & Cron:** `TrackEntity` · `TrackBlip` · `ReleaseCleanup` | `StartCloseup` · `StopCloseup` | `CanClaimDaily` · `MarkDailyClaimed` · `GivePayout` | `LogFivemanage` · `LogDatadog` · `LogLoki` | `Cron.Every` · `Cron.At` · `Cron.Cancel`.
 * **Adapters extras (`gg_lib`):** Dispatches `codem-dispatchv2`, `dusa_dispatch`, `emergencydispatch`, `l2s-dispatch`, `piotreq_gpt`; inventários `codem-inventoryv2`, `hex_4_inventory`, `jpr-inventory`; interação `lation_interact`; celular `jpr-phonesystem`.
+* **Licenças, BossMenu, Attach, Loot & Frameworks extras:** `HasLicense` · `AddLicense` · `RemoveLicense` (`esx_license`, QB/Qbox `metadata.licences`, vRP) | `OpenBossMenu` (`esx_society`, `qb-management`, `qbx_management`, `okokBossMenu`, `codem-bossmenu`, `vms_bossmenu`) | `AttachProp` · `DetachProp` · `ClearAttachedProps` | `RollLoot` | frameworks extras `kora_core` e `whip_core`.
 * **Convars de override/blacklist:** `setr framezero_bridge:provider:<side>:<kind>:force <nome>`, `...:disabled <a,b>` e `setr framezero_bridge:<resource>:debug true`.
 
 ---
