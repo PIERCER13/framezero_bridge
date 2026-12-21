@@ -1,5 +1,11 @@
--- Pacote C: Coins (moeda VIP), Leveling (XP/Nível) e Prefs (preferências por jogador).
--- Package C: Coins (VIP currency), Leveling (XP/Level) and Prefs (per-player preferences).
+--[[
+    FRAMEZERO BRIDGE - PROGRESSÃO / PROGRESSION
+
+    [PT] Coins (moeda VIP), Leveling (XP e nível) e Prefs (preferências por jogador). Hoje em memória,
+         com override via framezero.Custom.
+    [EN] Coins (VIP currency), Leveling (XP and level) and Prefs (per-player preferences). Currently in
+         memory, overridable through framezero.Custom.
+]]
 
 framezero = framezero or {}
 framezero.Coins = framezero.Coins or {}
