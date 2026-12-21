@@ -30,6 +30,26 @@ function framezero.VehicleKeys.Give(plate, veh)
         pcall(function() exports["dusa_vehiclekeys"]:AddKey(plate) end)
     elseif framezero.IsStarted("wasabi_carlock") then
         pcall(function() exports["wasabi_carlock"]:GiveKey(plate) end)
+    elseif framezero.IsStarted("MrNewbVehicleKeys") then
+        pcall(function() exports.MrNewbVehicleKeys:GiveKeysByPlate(plate) end)
+    elseif framezero.IsStarted("ak47_vehiclekeys") then
+        pcall(function() exports["ak47_vehiclekeys"]:GiveKey(plate) end)
+    elseif framezero.IsStarted("jg-vehiclekeys") then
+        pcall(function() exports["jg-vehiclekeys"]:GiveKeys(plate) end)
+    elseif framezero.IsStarted("t1ger_keys") then
+        pcall(function() exports["t1ger_keys"]:SetVehicleLocked(veh or 0, 0) end)
+    elseif framezero.IsStarted("0r-vehiclekeys") then
+        pcall(function() exports["0r-vehiclekeys"]:GiveKeys(plate) end)
+    elseif framezero.IsStarted("fivecode_carkeys") then
+        pcall(function() exports["fivecode_carkeys"]:GiveKey(plate) end)
+    elseif framezero.IsStarted("tgiann-hotwire") then
+        pcall(function() exports["tgiann-hotwire"]:GiveKeyPlate(plate) end)
+    elseif framezero.IsStarted("cd_garage") then
+        TriggerEvent("cd_garage:AddKeys", plate)
+    elseif framezero.IsStarted("okokGarage") then
+        TriggerServerEvent("okokGarage:GiveKeys", plate)
+    elseif framezero.IsStarted("mVehicle") then
+        TriggerServerEvent("mVehicle:GiveKey", plate)
     elseif framezero.IsStarted("vehicles_keys") then
         TriggerServerEvent("vehicles_keys:selfGiveVehicleKeys", plate)
     elseif framezero.IsStarted("mk_vehiclekeys") and veh and DoesEntityExist(veh) then
