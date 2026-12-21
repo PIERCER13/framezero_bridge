@@ -1,5 +1,9 @@
--- Módulo de Som 3D / Positional 3D Sound module (Client).
--- Suporta / Supports: xsound, interact-sound + native frontend fallback.
+--[[
+    FRAMEZERO BRIDGE - SOM 3D (CLIENTE) / 3D SOUND (CLIENT)
+
+    [PT] Som posicional 3D. Suporta xsound e interact-sound, com fallback nativo.
+    [EN] Positional 3D sound. Supports xsound and interact-sound, with a native fallback.
+]]
 
 framezero = framezero or {}
 framezero.Sound = framezero.Sound or {}
