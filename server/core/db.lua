@@ -1,6 +1,11 @@
--- Usa os exports do driver (oxmysql · mysql-async · ghmattimysql),
--- então não depende de @oxmysql/lib no fxmanifest.
--- Parâmetros: use "?" (posicional) ou "@nome" (nomeado).
+--[[
+    FRAMEZERO BRIDGE - BANCO DE DADOS / DATABASE
+
+    [PT] Usa os exports do driver (oxmysql, mysql-async, ghmattimysql); não depende de @oxmysql/lib no
+         fxmanifest. Parâmetros: "?" (posicional) ou "@nome" (nomeado).
+    [EN] Uses the driver exports (oxmysql, mysql-async, ghmattimysql); it does not need @oxmysql/lib in
+         the fxmanifest. Parameters: "?" (positional) or "@name" (named).
+]]
 
 framezero.DB = { prepared = {} }
 
@@ -66,6 +71,12 @@ function framezero.DB.Scalar(sql, params)  return execute("scalar", sql, params)
 function framezero.DB.Insert(sql, params)  return execute("insert", sql, params) end
 function framezero.DB.Update(sql, params)  return execute("update", sql, params) end
 function framezero.DB.Execute(sql, params) return execute("update", sql, params) end
+
+--- Existe um driver de banco rodando? (não bloqueia) / Is a database driver running? (non-blocking)
+function framezero.DB.HasDriver()
+    driver = driver or detectDriver()
+    return driver ~= nil
+end
 
 function framezero.DB.WaitReady(timeoutMs)
     local deadline = GetGameTimer() + (timeoutMs or 15000)
