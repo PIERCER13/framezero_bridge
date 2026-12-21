@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - APPS DE COMPUTADOR / COMPUTER APPS
+
+    [PT] Registro centralizado de apps customizados para o framezero_computer (servidor).
+    [EN] Centralized registry of custom apps for framezero_computer (server).
+]]
 -- Registro centralizado de apps customizados para framezero_computer (server-side).
 -- Uso via import.lua:
 --   framezero.IsComputerStarted()
