@@ -1,6 +1,13 @@
--- Adaptador unificado de Prisao / Cadeia para scripts policiais / MDT.
--- Suporta: ai-core, qbx_prison, qb-prison, xt-prison, p_policejob, pickle_prisons,
---          tk_jail, esx_tk_jail, qb-policejob, ps-policejob, esx_jail, esx-qalle-jail, rcore_prison.
+--[[
+    FRAMEZERO BRIDGE - PRISÃO / CADEIA / JAIL
+
+    [PT] Adaptador unificado de prisão para scripts policiais e MDT. Suporta ai-core, qbx_prison,
+         qb-prison, xt-prison, p_policejob, pickle_prisons, tk_jail, esx_tk_jail, qb-policejob,
+         ps-policejob, esx_jail, esx-qalle-jail e rcore_prison.
+    [EN] Unified jail adapter for police scripts and MDT. Supports ai-core, qbx_prison, qb-prison,
+         xt-prison, p_policejob, pickle_prisons, tk_jail, esx_tk_jail, qb-policejob, ps-policejob,
+         esx_jail, esx-qalle-jail and rcore_prison.
+]]
 
 framezero.Jail = framezero.Jail or {}
 
