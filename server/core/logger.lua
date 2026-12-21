@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - LOGGER / LOGGER
+
+    [PT] Logger avançado com Discord Webhook, com buffer e batching contra rate limit.
+    [EN] Advanced logger with Discord Webhook, using a buffer and batching against rate limits.
+]]
 -- Logger avançado com suporte a Discord Webhook (com buffer/batching anti-rate limit),
 
 framezero = framezero or {}
