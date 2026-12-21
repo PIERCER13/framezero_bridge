@@ -44,6 +44,13 @@ function framezero.VehicleKeys.Give(src, plate)
         end
     end
 
+    -- 0b. zloma_garages (GiveVehicleKeys(source, plate))
+    if framezero.IsStarted("zloma_garages") and exports["zloma_garages"].GiveVehicleKeys then
+        if safe(function() exports["zloma_garages"]:GiveVehicleKeys(src, plate) return true end) then
+            return true
+        end
+    end
+
     -- 1. qbx_vehiclekeys
     if framezero.IsStarted("qbx_vehiclekeys") then
         local veh = findVehicleByPlate(plate)
