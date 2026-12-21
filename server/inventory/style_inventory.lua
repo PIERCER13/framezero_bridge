@@ -1,4 +1,9 @@
--- Style stores items by vRP character ID, with string slot keys.
+--[[
+    FRAMEZERO BRIDGE - INVENTÁRIO STYLE / STYLE INVENTORY
+
+    [PT] O style_inventory guarda itens pelo ID do personagem vRP, com chaves de slot em string.
+    [EN] style_inventory stores items by vRP character ID, with string slot keys.
+]]
 local inv = exports["style_inventory"]
 local usableItems = {}
 
