@@ -117,9 +117,18 @@ function API.AddSphere(id, coords, radius, options)
         zones[id] = { kind = "custom" }
     elseif mode == "ox_target" then
         zones[id] = { kind = "zone", handle = exports.ox_target:addSphereZone({ coords = coords, radius = radius, options = toOx(id, options) }) }
-    elseif mode == "qb-target" or mode == "qtarget" then
+    elseif mode == "qb-target" or mode == "qtarget" or mode == "tgiann-target" then
         exports[mode]:AddCircleZone(id, coords, radius, { name = id, useZ = true }, toQb(options))
         zones[id] = { kind = "qb-zone", targetRes = mode }
+    elseif mode == "sleepless_interact" and exports.sleepless_interact and exports.sleepless_interact.addCoords then
+        local handle = exports.sleepless_interact:addCoords(coords, toOx(id, options))
+        zones[id] = { kind = "sleepless", handle = handle }
+    elseif mode == "interact" and exports.interact and exports.interact.AddInteraction then
+        exports.interact:AddInteraction({ coords = coords, distance = radius + 2.0, interactDst = radius, id = id, name = id, options = options })
+        zones[id] = { kind = "interact" }
+    elseif mode == "envi-interact" and exports["envi-interact"] and exports["envi-interact"].InteractionPoint then
+        exports["envi-interact"]:InteractionPoint({ coords = coords, distance = radius + 2.0, radius = radius, name = id, options = options })
+        zones[id] = { kind = "envi-interact" }
     else
         fallback[id] = { coords = coords, radius = radius, options = options }
     end
@@ -135,11 +144,17 @@ function API.AddModel(id, models, options)
     elseif mode == "ox_target" then
         exports.ox_target:addModel(models, toOx(id, options))
         zones[id] = { kind = "model", models = models, names = toOx(id, options) }
-    elseif mode == "qb-target" or mode == "qtarget" then
+    elseif mode == "qb-target" or mode == "qtarget" or mode == "tgiann-target" then
         exports[mode]:AddTargetModel(models, toQb(options))
         zones[id] = { kind = "qb-model", targetRes = mode, models = models, options = options }
+    elseif mode == "sleepless_interact" and exports.sleepless_interact and exports.sleepless_interact.addModel then
+        exports.sleepless_interact:addModel(models, toOx(id, options))
+        zones[id] = { kind = "sleepless-model", models = models, names = toOx(id, options) }
+    elseif mode == "interact" and exports.interact and exports.interact.AddModelInteraction then
+        exports.interact:AddModelInteraction({ model = models, distance = 4.0, interactDst = 2.0, id = id, name = id, options = options })
+        zones[id] = { kind = "interact-model", models = models }
     else
-        framezero.Log("warn", framezero.L("not_supported"), "AddModel", "target: none")
+        framezero.Log("warn", framezero.L("not_supported"), "AddModel", "target: " .. tostring(mode))
     end
 end
 
@@ -162,6 +177,18 @@ function API.RemoveTarget(id)
         local labels = {}
         for i, opt in ipairs(zone.options) do labels[i] = opt.label end
         exports[zone.targetRes or "qb-target"]:RemoveTargetModel(zone.models, labels)
+    elseif zone.kind == "sleepless" then
+        pcall(function() exports.sleepless_interact:removeCoords(zone.handle) end)
+    elseif zone.kind == "sleepless-model" then
+        local names = {}
+        for i, opt in ipairs(zone.names) do names[i] = opt.name end
+        pcall(function() exports.sleepless_interact:removeModel(zone.models, names) end)
+    elseif zone.kind == "interact" then
+        pcall(function() exports.interact:RemoveInteraction(id) end)
+    elseif zone.kind == "interact-model" then
+        pcall(function() exports.interact:RemoveModelInteraction(zone.models, id) end)
+    elseif zone.kind == "envi-interact" then
+        pcall(function() exports["envi-interact"]:RemoveInteractionPoint(id) end)
     end
 end
 
