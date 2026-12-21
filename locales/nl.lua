@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - TRADUÇÃO HOLANDÊS / DUTCH TRANSLATION
+
+    [PT] Textos do console e das mensagens da bridge em holandês. Mantenha as mesmas chaves dos outros
+         idiomas.
+    [EN] Bridge console and message texts in dutch. Keep the same keys as the other languages.
+]]
 Locales = Locales or {}
 
 Locales["nl"] = {
