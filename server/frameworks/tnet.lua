@@ -11,6 +11,7 @@ local function character(src)
 end
 
 -- Chama um método do personagem só se ele existir nesta versão da tnet
+-- Calls a character method only if it exists in this tnet version
 local function charCall(src, method, ...)
     local c = character(src)
     if c and type(c[method]) == "function" then return c[method](...) end
@@ -31,7 +32,7 @@ framezero.RegisterAdapter("framework", "tnet", {
         return tNet ~= nil
     end,
 
-    -- Jogador
+    -- Jogador / Player
     getId = function(src)
         local id = tNet.GetCharacterIdByPlayerSrc(src)
         return id and tostring(id) or nil
@@ -61,7 +62,7 @@ framezero.RegisterAdapter("framework", "tnet", {
         return charCall(src, "getRoleIdByGroupName", permission) ~= nil
     end,
 
-    -- Dinheiro
+    -- Dinheiro / Money
     getMoney = function(src, acc)
         if acc == "bank" then return tonumber(charCall(src, "getBankMoney")) or 0 end
         return tonumber(charCall(src, "getMoney")) or 0
