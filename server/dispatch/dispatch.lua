@@ -1,4 +1,9 @@
--- Atende chamadas diretas de scripts no servidor ou repassa alertas do fallback do cliente.
+--[[
+    FRAMEZERO BRIDGE - DISPATCH (SERVIDOR) / DISPATCH (SERVER)
+
+    [PT] Atende chamadas diretas de scripts no servidor ou repassa alertas do fallback do cliente.
+    [EN] Serves direct script calls on the server or relays alerts from the client fallback.
+]]
 
 framezero = framezero or {}
 framezero.Dispatch = framezero.Dispatch or {}
