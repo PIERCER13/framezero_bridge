@@ -1,4 +1,10 @@
--- Marca ações legítimas do servidor (teleportes, models, spawn de entidades) e oferece ban/kick seguro.
+--[[
+    FRAMEZERO BRIDGE - ANTICHEAT (SERVIDOR) / ANTICHEAT (SERVER)
+
+    [PT] Marca ações legítimas do servidor (teleportes, models, spawn de entidades) e oferece ban/kick
+         seguro.
+    [EN] Flags legitimate server actions (teleports, models, entity spawns) and offers safe ban/kick.
+]]
 
 framezero = framezero or {}
 framezero.Anticheat = framezero.Anticheat or {}
