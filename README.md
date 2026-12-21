@@ -316,7 +316,7 @@ exports.framezero_bridge.AddItem(source, "water", 2);
 | Type | Options |
 |---|---|
 | **Framework** | ESX · QBCore · Qbox · ai-core · vRP · vRPex · Creative · Enchanted · tnet · ND_Core · ox_core · standalone |
-| **Inventory & Stashes** | ox_inventory · one_inventory · ai-inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory · qs-inventory-pro · snt-inventory · snt-inventory-pro · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · ak47_qb_inventory · ps-inventory · lj-inventory · corex-inventory · mInventory · bs-inventory · qb-inventory · (framework's) |
+| **Inventory & Stashes** | ox_inventory · core_inventory · one_inventory · ai-inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory · qs-inventory-pro · snt-inventory · snt-inventory-pro · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · ak47_qb_inventory · ps-inventory · lj-inventory · corex-inventory · mInventory · bs-inventory · qb-inventory · (framework's) |
 | **Garages & Vehicle Keys** | framezero_garage · nation-garages · zloma_garages · qs-advancedgarages · jg-advancedgarages · cd_garage · loaf_garage · okokGarage · op-garages · codem-garage · qb-garages · esx_garage · nn_garages · qbx_vehicles · vms_garagesv2 · RxGarages · mGarage · bs-garages · tgiann-realparking · `ai-core` · `qb-vehiclekeys` · `qbx_vehiclekeys` · `qs-vehiclekeys` · `Renewed-Vehiclekeys` · `dusa_vehiclekeys` · `wasabi_carlock` · `mk_vehiclekeys` · `vehicles_keys` · `mono_carkeys` · vRP |
 | **Banking, Societies & Billing** | framezero_banking · wasabi_banking · omes_banking · prism_banking · pefcl · wow_banking · tgg-banking · okokBanking · Renewed-Banking · qb-banking · fd_banking · snipe-banking · qbx_management · qb-management · esx_addonaccount · esx_banking · codem-billingv2 · RxBilling · mBill · bs-bill · vRP/Creative |
 | **Housing & Jail** | framezero_housing · mirtin_homes · ps-housing · qbx_properties · qb-houses · qs-housing · bcs_housing · loaf_housing · nolag_properties · beta_housing · bs-houses · qbx_prison · qb-prison · heyy_mdt · xt-prison · p_policejob · pickle_prisons · tk_jail · rcore_prison |
@@ -327,7 +327,7 @@ exports.framezero_bridge.AddItem(source, "water", 2);
 | **Phone & Tablet** | framezero_smartphone · framezero_tablet · lb-phone · lb-tablet · sd-phone · sd-tablet · apex_phone · ak47_phone · suty-phone · qb-phone · smartphone · qs-smartphone · qs-smartphone-pro · gksphone · npwd · yseries · yflip-phone · roadphone · okokPhone · high-phone · gfx-phone · sky_phone · oph3z-phone |
 | **Computers** | framezero_computer · sd-computers (server-side desktop apps + client controls) |
 | **Wearables & Audio** | framezero_smartwatch · framezero_airpods |
-| **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · dots-dispatch · sd_dispatch · framezero_tablet · lb-tablet · sd-tablet · framework fallback |
+| **Dispatch** | cd_dispatch · ps-dispatch · qs-dispatch · linden_outlawalert · rcore_dispatch · origen_police · tk_dispatch · core_dispatch · dots-dispatch · sd_dispatch · nn_dispatch · kq_link · framezero_tablet · lb-tablet · sd-tablet · framework fallback |
 | **Doorlock** | ox_doorlock · qb-doorlock · nui-doorlock · cd_doorlock · doors_creator |
 | **Minigames** | ps-ui · bl_ui (9 games) · rm_minigames (12 games) · glitch-minigames (8 games) · ox-skillcheck · memorygame · sn-hacking · ran · howdy |
 
