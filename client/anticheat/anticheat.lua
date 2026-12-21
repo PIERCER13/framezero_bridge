@@ -1,6 +1,11 @@
--- Compatibilidade transparente com Anticheats no cliente
--- Evita falsos positivos / banimentos acidentais em ações comuns de scripts
--- (teleportes, invencibilidade temporária, invisibilidade, câmeras, armas e peds).
+--[[
+    FRAMEZERO BRIDGE - ANTICHEAT (CLIENTE) / ANTICHEAT (CLIENT)
+
+    [PT] Compatibilidade transparente com anticheats no cliente; evita falsos positivos em teleportes,
+         invencibilidade, câmeras, armas e peds.
+    [EN] Transparent anticheat compatibility on the client; avoids false positives on teleports,
+         invincibility, cameras, weapons and peds.
+]]
 
 framezero = framezero or {}
 framezero.Anticheat = framezero.Anticheat or {}
