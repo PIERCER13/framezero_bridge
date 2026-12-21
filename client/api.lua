@@ -30,15 +30,24 @@ function API.Progress(label, duration, opts)
     return framezero.UI.Progress(label, duration, opts)
 end
 
-function API.ShowText(text)
+function API.ShowText(text, opts)
+    if framezero.UIExtra then return framezero.UIExtra.ShowTextUI(text, opts) end
     if useOxLib(Config.Progress) then return exports.ox_lib:showTextUI(text) end
     framezero.UI.ShowText(text)
 end
 
 function API.HideText()
+    if framezero.UIExtra then return framezero.UIExtra.HideTextUI() end
     if useOxLib(Config.Progress) then return exports.ox_lib:hideTextUI() end
     framezero.UI.HideText()
 end
+
+-- UI complementar: ContextMenu, InputDialog multi-campo, AlertDialog
+API.ShowTextUI = API.ShowText
+API.HideTextUI = API.HideText
+API.ContextMenu = function(data) return framezero.UIExtra and framezero.UIExtra.ContextMenu(data) or false end
+API.InputDialog = function(title, rows, opts) return framezero.UIExtra and framezero.UIExtra.InputDialog(title, rows, opts) or nil end
+API.AlertDialog = function(data) return framezero.UIExtra and framezero.UIExtra.AlertDialog(data) or "cancel" end
 
 -- Target
 -- options: lista de { label, icon?, distance?, onSelect = function(entity) end, canInteract? = function(entity) end }
@@ -54,6 +63,11 @@ local function target()
             or (framezero.IsStarted("ox_target") and "ox_target")
             or (framezero.IsStarted("qb-target") and "qb-target")
             or (framezero.IsStarted("qtarget") and "qtarget")
+            or (framezero.IsStarted("tgiann-target") and "tgiann-target")
+            or (framezero.IsStarted("sleepless_interact") and "sleepless_interact")
+            or (framezero.IsStarted("interact") and "interact")
+            or (framezero.IsStarted("core_focus") and "core_focus")
+            or (framezero.IsStarted("envi-interact") and "envi-interact")
             or "none"
     end
     if setting == "custom" and not framezero.CustomTarget then
@@ -357,6 +371,43 @@ API.GiveVehicleKeys = function(plate, veh) return framezero.VehicleKeys and fram
 API.RemoveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(plate) end
 API.HasVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Has(plate) end
 API.LockVehicle = function(veh, locked) return framezero.VehicleKeys and framezero.VehicleKeys.Lock(veh, locked) end
+
+-- Combustível (Fuel)
+API.GetFuel = function(veh) return framezero.Fuel and framezero.Fuel.Get(veh) or 0.0 end
+API.SetFuel = function(veh, amount) return framezero.Fuel and framezero.Fuel.Set(veh, amount) or false end
+API.GetFuelName = function() return framezero.Fuel and framezero.Fuel.GetName() or "native" end
+
+-- Propriedades e Deformação de Veículos
+API.GetVehicleProps = function(veh) return framezero.VehicleProps and framezero.VehicleProps.Get(veh) or nil end
+API.SetVehicleProps = function(veh, props) return framezero.VehicleProps and framezero.VehicleProps.Set(veh, props) or false end
+API.SaveVehicleDeformation = function(veh) return framezero.VehicleProps and framezero.VehicleProps.SaveDeformation(veh) or {} end
+API.ApplyVehicleDeformation = function(veh, def) return framezero.VehicleProps and framezero.VehicleProps.ApplyDeformation(veh, def) or false end
+
+-- Aparência / Roupas
+API.GetAppearance = function(ped) return framezero.Appearance and framezero.Appearance.Get(ped) or nil end
+API.SetAppearance = function(data, ped) return framezero.Appearance and framezero.Appearance.Set(data, ped) or false end
+
+-- Clima / Tempo local (Client)
+API.SetWeatherSync = function(enabled) return framezero.Weather and framezero.Weather.SetSyncEnabled(enabled) or false end
+API.SetLocalWeather = function(weatherType) return framezero.Weather and framezero.Weather.SetLocalWeather(weatherType) or false end
+API.SetLocalTime = function(hour, minute) return framezero.Weather and framezero.Weather.SetLocalTime(hour, minute) or false end
+
+-- Mundo / Dev tools (Blips, Raycast, Placer, DUI)
+API.AddBlipForCoords = function(coords, opts) return framezero.World and framezero.World.AddBlipForCoords(coords, opts) end
+API.AddBlipForEntity = function(entity, opts) return framezero.World and framezero.World.AddBlipForEntity(entity, opts) end
+API.AddBlipForRadius = function(coords, radius, opts) return framezero.World and framezero.World.AddBlipForRadius(coords, radius, opts) end
+API.AddBlipForArea = function(coords, w, h, opts) return framezero.World and framezero.World.AddBlipForArea(coords, w, h, opts) end
+API.RemoveBlip = function(blip) return framezero.World and framezero.World.RemoveBlip(blip) end
+API.Raycast = function(dist, flags, ignore) return framezero.World and framezero.World.Raycast(dist, flags, ignore) end
+API.PlaceObject = function(model, opts) return framezero.World and framezero.World.PlaceObject(model, opts) end
+API.CreateDuiSurface = function(url, w, h, txd, txn) return framezero.World and framezero.World.CreateDuiSurface(url, w, h, txd, txn) end
+
+-- Versão, Hot-Reload e Utilitários
+API.RequireVersion = framezero.RequireVersion
+API.OnSettings = framezero.OnSettings
+API.SetSetting = framezero.SetSetting
+API.Utils = framezero.Utils
+API.Require = framezero.Require
 
 local safe = framezero.SafeCall
 
