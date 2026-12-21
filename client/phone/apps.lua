@@ -5,6 +5,7 @@
     [EN] Centralized registry of custom apps on the supported phones and tablets.
 ]]
 -- Registro centralizado de apps customizados nos celulares/tablets do FiveM.
+-- Central registry of custom apps on FiveM phones/tablets.
 --
 -- Celulares já configurados: framezero_smartphone · framezero_tablet · lb-phone · lb-tablet · smartphone (Jester)
 --                            yseries · gksphone · qs-smartphone / qs-smartphone-pro
@@ -22,9 +23,17 @@
 --   framezero.GetStartedPhones()                    lista dos celulares iniciados
 --   framezero.PhoneAppNotify(appId, title, text)    banner de notificação do app no celular
 --   framezero.RegisterPhoneAdapter(name, def)       ensina um celular novo ao bridge
+-- Usage through import.lua:
+--   framezero.RegisterPhoneApp("auto", spec)        registers the app on every phone in use
+--   framezero.RegisterPhoneApp(adapterName, spec)   registers on one phone only
+--   framezero.GetStartedPhones()                    list of started phones
+--   framezero.PhoneAppNotify(appId, title, text)    app notification banner on the phone
+--   framezero.RegisterPhoneAdapter(name, def)       teaches a new phone to the bridge
 --
 -- spec.onRegistered(phone, phoneResource) é chamado a cada registro bem-sucedido, inclusive
 -- quando o celular reinicia (útil para reenviar a configuração ao app).
+-- spec.onRegistered(phone, phoneResource) is called on every successful registration, including
+-- when the phone restarts (useful to resend the configuration to the app).
 
 framezero.PhoneApps = framezero.PhoneApps or {}
 
@@ -32,10 +41,10 @@ local PhoneApps = framezero.PhoneApps
 local B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 local iconCache = {}
 
-local ADAPTERS = {}              -- nome -> definição do celular
-local ADAPTER_ORDER = {}         -- ordem em que os celulares foram cadastrados
-local registeredByResource = {}  -- resource do app -> { [celular] = { [appId] = { id, spec, targetRes } } }
-local autoApps = {}              -- resource do app -> { [appId] = spec } registradas com "auto"
+local ADAPTERS = {}              -- nome -> definição do celular / name -> phone definition
+local ADAPTER_ORDER = {}         -- ordem em que os celulares foram cadastrados / order in which the phones were registered
+local registeredByResource = {}  -- resource do app -> { [celular] = { [appId] = { id, spec, targetRes } } } / app resource -> { [phone] = { [appId] = { id, spec, targetRes } } }
+local autoApps = {}              -- resource do app -> { [appId] = spec } registradas com "auto" / app resource -> { [appId] = spec } registered with "auto"
 local keepAliveStarted = {}
 
 local function resolveStartedResource(adapterName, realOnly)
@@ -376,6 +385,7 @@ local function unregisterFzPhone(targetRes, appId)
 end
 
 -- Celulares portados pela documentação oficial (não testados em servidor: ver README da bridge).
+-- Phones ported from the official documentation (not tested on a server: see the bridge README).
 local function registerGfx(targetRes, appResource, spec)
     local ok, added, err = pcall(function()
         return exports[targetRes]:AddCustomApp({
@@ -509,6 +519,7 @@ local function registerSuty(targetRes, appResource, spec)
 end
 
 -- sky_phone: a doc diz que "ui"/"icon" locais (web/...) são do resource que chama; aqui vai a URL completa.
+-- sky_phone: the docs say local "ui"/"icon" (web/...) belong to the calling resource; here the full URL is used.
 local function registerSky(targetRes, appResource, spec)
     local ok, added, err = pcall(function()
         return exports[targetRes]:AddCustomApp({
@@ -737,6 +748,7 @@ local function removeById(fnName)
 end
 
 -- payload { action = "x", data = ... } vira (action, data); qualquer outro vira ("message", payload)
+-- payload { action = "x", data = ... } becomes (action, data); anything else becomes ("message", payload)
 local function gfxSendMessage(targetRes, appId, payload)
     local action, data = "message", payload
     if type(payload) == "table" and payload.action then action, data = payload.action, payload.data end
@@ -766,6 +778,7 @@ local function fzPhoneNotify(targetRes, appId, title, text)
 end
 
 -- Banner de notificação do app no celular (opcional por celular).
+-- App notification banner on the phone (optional per phone).
 local function lbNotify(targetRes, appId, title, text)
     exports[targetRes]:SendNotification({ app = appId, title = title, content = text })
 end
@@ -817,7 +830,7 @@ local BUILTIN_ADAPTERS = {
         notify     = function(_, appId, title, text)
             TriggerEvent("smartphone:pusher", "CUSTOM_NOTIFY", { app = appId, title = title, subtitle = text })
         end,
-        keepAlive  = 120000, -- a home do Jester perde os apps custom quando a NUI reinicia
+        keepAlive  = 120000, -- a home do Jester perde os apps custom quando a NUI reinicia / the Jester home loses the custom apps when the NUI restarts
     },
     { name = "yseries",       resources = { "yseries", "yphone", "yflip-phone" }, shadowProviders = { "framezero_smartphone" }, register = registerYSeries,   unregister = unregisterYSeries, sendMessage = yseriesSendMessage, notify = yseriesNotify },
     { name = "tgiann-phone",  resources = { "tgiann-phone" },                       shadowProviders = { "framezero_smartphone" }, register = registerTgiann,    unregister = removeById("RemovePhoneApp"), sendMessage = function(t, id, p) exports[t]:SendPhoneAppMessage(id, p) end },
@@ -873,6 +886,7 @@ local BUILTIN_ADAPTERS = {
 }
 
 -- Spec do app + ajustes específicos de um celular (spec.overrides["lb-phone"] = { size = 6000 }).
+-- App spec + phone-specific tweaks (spec.overrides["lb-phone"] = { size = 6000 }).
 local function specFor(adapterName, spec)
     local override = spec.overrides and spec.overrides[adapterName]
     local merged = {}
@@ -924,6 +938,7 @@ end
 local registerOn
 
 -- Reenvia os registros de um celular: apps registrados só nele e apps registrados com "auto".
+-- Resends a phone's registrations: apps registered only on it and apps registered with "auto".
 local function refreshAdapter(adapterName)
     for appResource, adapters in pairs(registeredByResource) do
         local byId = adapters[adapterName]
@@ -973,6 +988,7 @@ registerOn = function(adapterName, appResource, spec)
     local targetRes = resolveStartedResource(adapterName)
 
     -- Fica guardado mesmo com o celular parado: quando ele iniciar, o registro é refeito.
+    -- Kept even while the phone is stopped: when it starts, the registration is redone.
     registeredByResource[appResource] = registeredByResource[appResource] or {}
     registeredByResource[appResource][adapterName] = registeredByResource[appResource][adapterName] or {}
     registeredByResource[appResource][adapterName][finalSpec.id] = {
@@ -995,6 +1011,7 @@ registerOn = function(adapterName, appResource, spec)
     end
 
     -- Aviso opcional ao app: roda a cada registro bem-sucedido (inclusive quando o celular reinicia).
+    -- Optional notice to the app: runs on every successful registration (including when the phone restarts).
     if registered and type(finalSpec.onRegistered) == "function" then
         pcall(finalSpec.onRegistered, adapterName, targetRes)
     end
@@ -1003,6 +1020,8 @@ end
 
 -- Alguns celulares só aceitam apps alguns instantes depois de iniciar. Se recusar de primeira,
 -- tenta de novo algumas vezes (1.5s, 3.5s, 6s) antes de avisar no console.
+-- Some phones only accept apps a few moments after starting. If it refuses at first,
+-- it retries a few times (1.5s, 3.5s, 6s) before warning in the console.
 local RETRY_DELAYS = { 1500, 3500, 6000 }
 
 local function stillWanted(appResource, adapterName, spec)
@@ -1067,6 +1086,7 @@ function PhoneApps.RegisterAdapter(name, def)
     end
 
     -- Apps registrados com "auto" antes do celular ser cadastrado entram agora.
+    -- Apps registered with "auto" before the phone was registered are added now.
     if resolveStartedResource(name) then
         refreshAdapter(name)
     end
@@ -1135,6 +1155,7 @@ function PhoneApps.Register(adapterName, spec)
             end
         end
         -- Sem celular iniciado ainda não é erro: o app entra quando o celular iniciar.
+        -- No started phone yet is not an error: the app is added when the phone starts.
         return true, registered
     end
 
@@ -1225,6 +1246,7 @@ function PhoneApps.SendMessage(appId, payload)
 end
 
 -- Notificação do app pelo próprio celular. Retorna true se algum celular mostrou o banner.
+-- App notification through the phone itself. Returns true if any phone showed the banner.
 function PhoneApps.Notify(appId, title, text)
     if not appId then return false end
     local shown = false
@@ -1262,6 +1284,7 @@ function PhoneApps.SetOpen(isOpen)
     local open = isOpen == true
     local handled = false
     -- Abre/fecha apenas celulares primeiro para não fechar o celular abrindo o tablet em seguida
+    -- Opens/closes phones only first, so the phone is not closed by opening the tablet right after
     for _, name in ipairs(ADAPTER_ORDER) do
         local def = ADAPTERS[name]
         if def and not def.isTablet then
@@ -1286,6 +1309,7 @@ function PhoneApps.SetOpen(isOpen)
 end
 
 -- Celular iniciado (ou reiniciado) depois do app: registra de novo (em 300ms e 2500ms para cobrir ordem de start).
+-- Phone started (or restarted) after the app: registers again (at 300ms and 2500ms to cover the start order).
 AddEventHandler("onClientResourceStart", function(startedRes)
     for _, adapterName in ipairs(ADAPTER_ORDER) do
         for _, candidate in ipairs(ADAPTERS[adapterName].resources) do
@@ -1304,6 +1328,7 @@ AddEventHandler("onClientResourceStart", function(startedRes)
 end)
 
 -- Permite que um celular solicite reenvio imediato de todos os apps registrados (ex.: ao terminar login ou carregar NUI).
+-- Lets a phone request an immediate resend of all registered apps (e.g. after login or NUI load).
 AddEventHandler("framezero_bridge:phoneApps:refresh", function(adapterName)
     if type(adapterName) == "string" and ADAPTERS[adapterName] then
         if resolveStartedResource(adapterName) then
@@ -1325,6 +1350,7 @@ AddEventHandler("onClientResourceStop", function(stoppedRes)
 end)
 
 -- Quando o celular/tablet fecha ou reabre com um app aberto na tela, pausa/retoma o app (ex.: áudio em segundo plano).
+-- When the phone/tablet closes or reopens with an app open on screen, pauses/resumes the app (e.g. background audio).
 for _, entry in ipairs({
     { event = "lb-phone:phoneToggled",   adapter = "lb-phone" },
     { event = "lb-tablet:tabletToggled", adapter = "lb-tablet" },
@@ -1339,6 +1365,7 @@ for _, entry in ipairs({
 end
 
 -- Eventos oficiais de estado aberto/fechado do framezero_smartphone
+-- Official open/closed state events of framezero_smartphone
 AddEventHandler("framezero_smartphone:opened", function()
     local appId = activeAppsByAdapter["framezero_smartphone"]
     if appId then
