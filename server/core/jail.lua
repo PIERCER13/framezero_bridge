@@ -22,6 +22,9 @@ local ADAPTERS = {
             exports["heyy_mdt"]:arrestPlayer({ user_id = tonumber(uid) or uid, arrestTime = t, officers_id = officer and (tonumber(officer) or officer) or nil, reason = r })
         end)
     end },
+    -- frkn-prison: JailPlayer(copSource, targetSource, minutos, motivo)
+    -- frkn-prison: JailPlayer(copSource, targetSource, minutes, reason)
+    { resource = "frkn-prison",    apply = function(src, t, o, r) return pcall(function() exports["frkn-prison"]:JailPlayer(o or 0, src, t, r or "MDT") end) end },
     { resource = "qbx_prison",     apply = function(src, t) return pcall(function() return exports["qbx_prison"]:JailPlayer(src, t) end) end },
     { resource = "qb-prison",      apply = function(src, t) TriggerClientEvent("prison:client:Enter", src, t) return true end },
     { resource = "xt-prison",      apply = function(src, t) return pcall(function() return exports["xt-prison"]:JailPlayer(src, t) end) end },
