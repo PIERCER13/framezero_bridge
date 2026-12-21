@@ -1,4 +1,10 @@
--- Suporta ox_doorlock, qb-doorlock, nui-doorlock, cd_doorlock e doors_creator.
+--[[
+    FRAMEZERO BRIDGE - PORTAS (SERVIDOR) / DOORLOCK (SERVER)
+
+    [PT] Portas unificadas. Suporta ox_doorlock, qb-doorlock, nui-doorlock, cd_doorlock e doors_creator.
+    [EN] Unified doorlock. Supports ox_doorlock, qb-doorlock, nui-doorlock, cd_doorlock and
+         doors_creator.
+]]
 
 framezero = framezero or {}
 framezero.Doorlock = framezero.Doorlock or {}
