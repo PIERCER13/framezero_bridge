@@ -27,7 +27,7 @@ local function build(name, priority, resource, getCore)
             return Core ~= nil
         end,
 
-        -- Jogador
+        -- Jogador / Player
         getId = function(src)
             local p = player(src)
             return p and p.PlayerData.citizenid
@@ -84,7 +84,7 @@ local function build(name, priority, resource, getCore)
             }
         end,
 
-        -- Dinheiro
+        -- Dinheiro / Money
         getMoney = function(src, acc)
             local p = player(src)
             return p and p.PlayerData.money[acc] or 0
@@ -101,6 +101,7 @@ local function build(name, priority, resource, getCore)
         end,
 
         -- Itens (qb-inventory e compatíveis)
+        -- Items (qb-inventory and compatible)
         getItemCount = function(src, item)
             local p = player(src)
             if not p then return 0 end
@@ -164,6 +165,7 @@ local function build(name, priority, resource, getCore)
         end,
 
         -- Veículos (tabela player_vehicles)
+        -- Vehicles (player_vehicles table)
         giveVehicle = function(id, model, plate, opts)
             local license = framezero.DB.Scalar("SELECT license FROM players WHERE citizenid = ?", { id })
             framezero.DB.Insert(
@@ -198,16 +200,19 @@ end
 build("qbcore", 20, "qb-core", function()
     local ok, core = pcall(function() return exports["qb-core"]:GetCoreObject() end)
     if ok and core then return core end
-    -- QBCore antigo: objeto só pelo evento
+    -- QBCore antigo: objeto só pelo evento / Old QBCore: object only through the event
     TriggerEvent("QBCore:GetObject", function(obj) core = obj end)
     return core
 end)
 
 -- Qbox
 -- Prioridade maior: o qbx_core também responde como qb-core.
+-- Qbox
+-- Higher priority: qbx_core also answers as qb-core.
 
 local qbox = build("qbox", 40, "qbx_core", function()
     -- O Qbox mantém a API do jogador do QBCore pela camada de compatibilidade (qb-core)
+    -- Qbox keeps the QBCore player API through the compatibility layer (qb-core)
     local ok, core = pcall(function() return exports["qb-core"]:GetCoreObject() end)
     return ok and core or nil
 end)
