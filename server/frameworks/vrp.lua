@@ -29,7 +29,7 @@ local NAMES = {
     getBank    = { "getBankMoney", "GetBank", "getBank" },
     giveBank   = { "giveBankMoney", "GiveBank", "addBank" },
     setBank    = { "setBankMoney" },
-    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank", "RemoveBank" }, -- "tryWithdraw" NÃO: ele só move banco -> carteira
+    payBank    = { "tryBankPayment", "PaymentBank", "paymentBank" }, -- "tryWithdraw" NÃO: ele só move banco -> carteira
     revive     = { "Revive", "revivePlayer" },
     getHunger  = { "getHunger", "GetHunger" },
     getThirst  = { "getThirst", "GetThirst" },
@@ -266,7 +266,7 @@ framezero.RegisterAdapter("framework", "vrp", {
     -- Interface
     notify = function(src, kind, message, duration)
         local style = Config.Vrp.NotifyStyle
-        if style == "auto" then style = flavor == "vrpex" and "vrpex" or "creative" end
+        if style == "auto" then style = (flavor == "vrpex" or flavor == "nyo-vrpex") and "vrpex" or "creative" end
 
         if style == "vrpex" then
             local names = { success = "sucesso", error = "negado", warning = "aviso", info = "importante" }
