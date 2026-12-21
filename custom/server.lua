@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - PERSONALIZAÇÃO (SERVIDOR) / CUSTOMIZATION (SERVER)
+
+    [PT] Base modificada? Sobrescreva aqui qualquer função da API. Este arquivo nunca é substituído
+         pelas atualizações da bridge.
+    [EN] Modified base? Override any API function here. This file is never replaced by bridge updates.
+]]
 -- Base modificada? Garagem, inventário ou dinheiro diferentes?
 -- Sobrescreva aqui qualquer função da API. Este arquivo nunca é
 -- substituído pelas atualizações da bridge.
