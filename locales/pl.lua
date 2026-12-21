@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - TRADUÇÃO POLONÊS / POLISH TRANSLATION
+
+    [PT] Textos do console e das mensagens da bridge em polonês. Mantenha as mesmas chaves dos outros
+         idiomas.
+    [EN] Bridge console and message texts in polish. Keep the same keys as the other languages.
+]]
 Locales = Locales or {}
 
 Locales["pl"] = {
