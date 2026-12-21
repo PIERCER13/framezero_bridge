@@ -1,5 +1,9 @@
--- Módulo de Voz / Voice module (Server).
--- Suporta / Supports: pma-voice, saltychat, mumble-voip.
+--[[
+    FRAMEZERO BRIDGE - VOZ (SERVIDOR) / VOICE (SERVER)
+
+    [PT] Voz unificada. Suporta pma-voice, saltychat e mumble-voip.
+    [EN] Unified voice. Supports pma-voice, saltychat and mumble-voip.
+]]
 
 framezero = framezero or {}
 framezero.Voice = framezero.Voice or {}
