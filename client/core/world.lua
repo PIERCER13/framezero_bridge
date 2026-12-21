@@ -1,5 +1,9 @@
--- Ferramentas de mundo/dev: Blips, Raycast, Prop Placer e DUI Surface.
--- World/dev tools: Blips, Raycast, Prop Placer and DUI Surface.
+--[[
+    FRAMEZERO BRIDGE - FERRAMENTAS DE MUNDO / WORLD TOOLS
+
+    [PT] Ferramentas de mundo e dev: Blips, Raycast, Prop Placer e DUI Surface.
+    [EN] World and dev tools: Blips, Raycast, Prop Placer and DUI Surface.
+]]
 
 framezero = framezero or {}
 framezero.World = framezero.World or {}
