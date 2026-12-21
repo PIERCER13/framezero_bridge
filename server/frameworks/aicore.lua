@@ -1,4 +1,9 @@
--- AI Core (ai-core): camada de compatibilidade sobre Qbox com character cache & layer proprio.
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK AI-CORE / AI-CORE FRAMEWORK
+
+    [PT] Camada de compatibilidade sobre o Qbox com character cache e layer próprio.
+    [EN] Compatibility layer over Qbox with its own character cache and layer.
+]]
 local function core()
     return exports["ai-core"]
 end
