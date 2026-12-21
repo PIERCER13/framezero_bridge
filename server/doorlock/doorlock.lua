@@ -51,6 +51,14 @@ function framezero.Doorlock.SetState(doorId, locked, options)
         return true
     end
 
+    -- 6. rcore_doorlock
+    if framezero.IsStarted("rcore_doorlock") then
+        safe(function()
+            exports["rcore_doorlock"]:setDoorState(doorId, state)
+        end)
+        return true
+    end
+
     framezero.Log("warn", "Nenhum sistema de tranca suportado encontrado para a porta '%s'", tostring(doorId))
     return false
 end
