@@ -66,6 +66,7 @@ local function target()
             or (framezero.IsStarted("tgiann-target") and "tgiann-target")
             or (framezero.IsStarted("sleepless_interact") and "sleepless_interact")
             or (framezero.IsStarted("interact") and "interact")
+            or (framezero.IsStarted("lation_interact") and "lation_interact")
             or (framezero.IsStarted("core_focus") and "core_focus")
             or (framezero.IsStarted("envi-interact") and "envi-interact")
             or "none"
@@ -126,6 +127,9 @@ function API.AddSphere(id, coords, radius, options)
     elseif mode == "interact" and exports.interact and exports.interact.AddInteraction then
         exports.interact:AddInteraction({ coords = coords, distance = radius + 2.0, interactDst = radius, id = id, name = id, options = options })
         zones[id] = { kind = "interact" }
+    elseif mode == "lation_interact" and exports.lation_interact and exports.lation_interact.AddInteraction then
+        exports.lation_interact:AddInteraction({ coords = coords, distance = radius + 2.0, id = id, options = options })
+        zones[id] = { kind = "lation_interact" }
     elseif mode == "envi-interact" and exports["envi-interact"] and exports["envi-interact"].InteractionPoint then
         exports["envi-interact"]:InteractionPoint({ coords = coords, distance = radius + 2.0, radius = radius, name = id, options = options })
         zones[id] = { kind = "envi-interact" }
@@ -187,6 +191,8 @@ function API.RemoveTarget(id)
         pcall(function() exports.interact:RemoveInteraction(id) end)
     elseif zone.kind == "interact-model" then
         pcall(function() exports.interact:RemoveModelInteraction(zone.models, id) end)
+    elseif zone.kind == "lation_interact" then
+        pcall(function() exports.lation_interact:RemoveInteraction(id) end)
     elseif zone.kind == "envi-interact" then
         pcall(function() exports["envi-interact"]:RemoveInteractionPoint(id) end)
     end
@@ -463,6 +469,13 @@ API.GetPref = function(key, def) return framezero.Prefs and framezero.Prefs.Get(
 API.SetPref = function(key, val) return framezero.Prefs and framezero.Prefs.Set(key, val) or false end
 API.DeletePref = function(key) return framezero.Prefs and framezero.Prefs.Delete(key) or false end
 
+-- Limpeza segura e Câmera de close-up / Safe cleanup & Close-up camera
+API.TrackEntity = function(ent, res) return framezero.Cleanup and framezero.Cleanup.TrackEntity(ent, res) or false end
+API.TrackBlip = function(blip, res) return framezero.Cleanup and framezero.Cleanup.TrackBlip(blip, res) or false end
+API.ReleaseCleanup = function(res) return framezero.Cleanup and framezero.Cleanup.Release(res) end
+API.StartCloseup = function(ent, opts) return framezero.Closeup and framezero.Closeup.Start(ent, opts) or false end
+API.StopCloseup = function(easeTime) return framezero.Closeup and framezero.Closeup.Stop(easeTime) or false end
+
 local safe = framezero.SafeCall
 
 -- Ecossistema de Dispositivos (Client): Celular · Tablet · Computador · Smartwatch · AirPods
@@ -490,6 +503,7 @@ local function activeClientPhone()
         "suty-phone",
         "qs-smartphone-pro",
         "qs-smartphone",
+        "jpr-phonesystem",
         "gksphone",
         "apex_phone",
         "ak47_phone",
