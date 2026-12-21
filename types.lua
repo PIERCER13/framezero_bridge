@@ -151,6 +151,7 @@
 ---@field AttachProp fun(ped?: number, model: string|number, bone?: number, pos?: vector3, rot?: vector3, opts?: table): number|nil, number|nil
 ---@field DetachProp fun(id: number): boolean
 ---@field ClearAttachedProps fun(): nil
+---@field GetVersion fun(): string
 ---@field RollLoot fun(lootTable: table[], rolls?: number): { name: string, amount: number, metadata?: table }[]
 -- Migrations, persistência & Grupos (servidor) / Migrations, persistence & Groups (server)
 ---@field ApplyMigration fun(name: string, statements: string|string[]): boolean
