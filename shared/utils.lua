@@ -1,10 +1,10 @@
 -- Utilitários compartilhados: moeda, grid/zonas, CDN, cache em memória e locks.
--- Inspirado em bs-lib e vx_lib.
+-- Shared utilities: currency, grid/zones, CDN, memory cache and locks.
 
 framezero = framezero or {}
 framezero.Utils = framezero.Utils or {}
 
---- Formata valor monetário: FormatCurrency(1250000, "R$", ".") -> "R$ 1.250.000"
+--- Formata valor monetário / Formats a currency amount: FormatCurrency(1250000, "R$", ".") -> "R$ 1.250.000"
 function framezero.Utils.FormatCurrency(amount, symbol, sep)
     local n = tonumber(amount) or 0
     local negative = n < 0
@@ -19,7 +19,7 @@ function framezero.Utils.FormatCurrency(amount, symbol, sep)
     return ("%s %s"):format(symbol, formatted)
 end
 
---- Retorna a URL nui:// padrão para assets/imagens de um item ou resource.
+--- Retorna a URL nui:// padrão para assets/imagens / Returns the standard nui:// URL for assets or item images.
 function framezero.Utils.CdnUrl(path, resource)
     if type(path) ~= "string" or path == "" then return nil end
     if path:find("^https?://") or path:find("^nui://") then return path end
@@ -28,7 +28,7 @@ function framezero.Utils.CdnUrl(path, resource)
     return ("nui://%s/%s"):format(resource, path)
 end
 
---- GridZone: particionamento espacial leve para otimizar checagens de proximidade.
+--- GridZone: particionamento espacial leve / lightweight spatial partitioning for proximity checks.
 function framezero.Utils.GetGridCell(coords, cellSize)
     local size = tonumber(cellSize) or 100.0
     local cx = math.floor((coords.x or 0.0) / size)
@@ -49,7 +49,7 @@ function framezero.Utils.GetNearbyCells(coords, cellSize, radiusCells)
     return cells
 end
 
---- MemoryCache com TTL em ms.
+--- MemoryCache com TTL em ms / MemoryCache with TTL in ms.
 function framezero.Utils.CreateCache(defaultTtlMs)
     local store = {}
     local ttlDefault = tonumber(defaultTtlMs) or 30000
@@ -85,7 +85,7 @@ function framezero.Utils.CreateCache(defaultTtlMs)
     }
 end
 
---- Locks assíncronos por chave para evitar race conditions (ex.: compras/transferências simultâneas).
+--- Locks por chave para evitar race conditions / Per-key locks to prevent race conditions.
 local activeLocks = {}
 
 function framezero.Utils.IsLocked(key)
