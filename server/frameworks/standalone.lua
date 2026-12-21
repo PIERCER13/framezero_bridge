@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORK STANDALONE / STANDALONE FRAMEWORK
+
+    [PT] Adaptador de último recurso, usado quando nenhum framework é detectado.
+    [EN] Last-resort adapter, used when no framework is detected.
+]]
 framezero.RegisterAdapter("framework", "standalone", {
     priority = -1,
 
