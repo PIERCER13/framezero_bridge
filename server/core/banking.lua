@@ -42,6 +42,9 @@ end
 -- A bridge só lê o saldo dos provedores nos quais também sabe gravar (WRITABLE).
 -- Os demais (okokBanking, Renewed, qb-banking...) usam o dinheiro de banco do próprio framework,
 -- que é onde eles guardam o saldo pessoal. Assim leitura e gravação nunca apontam para contas diferentes.
+-- The bridge only reads the balance from providers it can also write to (WRITABLE).
+-- The others (okokBanking, Renewed, qb-banking...) use the framework's own bank money,
+-- which is where they keep the personal balance. This way reading and writing never point to different accounts.
 local WRITABLE = { framezero_banking = true, wasabi_banking = true, omes_banking = true, prism_banking = true }
 
 local function overLimit(amount)
