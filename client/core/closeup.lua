@@ -1,4 +1,9 @@
--- Câmera de close-up em ped, veículo ou prop / Close-up camera focus helper for ped, vehicle or prop.
+--[[
+    FRAMEZERO BRIDGE - CÂMERA DE CLOSE-UP / CLOSE-UP CAMERA
+
+    [PT] Câmera de close-up em ped, veículo ou prop.
+    [EN] Close-up camera focus on a ped, vehicle or prop.
+]]
 
 framezero = framezero or {}
 framezero.Closeup = framezero.Closeup or {}
