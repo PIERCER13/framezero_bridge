@@ -1,5 +1,9 @@
--- Módulo de Clima & Tempo local por jogador / Per-player local Weather & Time module (Client).
--- Útil para instâncias, eventos privados ou cutscenes / Useful for instances, private events or cutscenes.
+--[[
+    FRAMEZERO BRIDGE - CLIMA E HORA LOCAL / LOCAL WEATHER & TIME
+
+    [PT] Clima e hora locais por jogador; úteis para instâncias, eventos privados e cutscenes.
+    [EN] Per-player local weather and time; useful for instances, private events and cutscenes.
+]]
 
 framezero = framezero or {}
 framezero.Weather = framezero.Weather or {}
