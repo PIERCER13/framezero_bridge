@@ -1,4 +1,9 @@
--- qs-smartphone & qs-smartphone-pro (Quasar Store)
+--[[
+    FRAMEZERO BRIDGE - CELULAR QS-SMARTPHONE / QS-SMARTPHONE
+
+    [PT] Adaptador do qs-smartphone e do qs-smartphone-pro (Quasar Store).
+    [EN] Adapter for qs-smartphone and qs-smartphone-pro (Quasar Store).
+]]
 
 local function safe(fn, fb)
     local ok, r = pcall(fn)
