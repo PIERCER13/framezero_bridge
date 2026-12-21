@@ -1,0 +1,96 @@
+---@meta
+-- LuaLS type annotations for framezero_bridge.
+-- Adicione esta pasta a `Lua.workspace.library` no VS Code para autocomplete completo.
+
+---@class FramezeroUtils
+---@field FormatCurrency fun(amount: number, symbol?: string, sep?: string): string
+---@field CdnUrl fun(path: string, resource?: string): string|nil
+---@field GetGridCell fun(coords: vector3|table, cellSize?: number): string, number, number
+---@field GetNearbyCells fun(coords: vector3|table, cellSize?: number, radiusCells?: number): string[]
+---@field CreateCache fun(defaultTtlMs?: number): { get: fun(key: any): any, set: fun(key: any, value: any, ttlMs?: number): any, delete: fun(key: any), clear: fun() }
+---@field IsLocked fun(key: string): boolean
+---@field WithLock fun(key: string, fn: fun(): any): any, any
+
+---@class FramezeroAPI
+---@field RequireVersion fun(minVersion: string): boolean
+---@field OnSettings fun(keys: string|string[], cb: fun(newCfg: table, oldSnap: table), opts?: { immediate?: boolean }): boolean
+---@field SetSetting fun(key: string, value: any): boolean
+---@field Utils FramezeroUtils
+---@field Require fun(name: string): any
+---@field Info fun(): table
+-- Jogador & Permissões
+---@field GetPlayerId fun(src: number): string|nil
+---@field GetSource fun(id: string|number): number|nil
+---@field GetPlayers fun(): number[]
+---@field GetName fun(src: number): string|nil
+---@field GetGender fun(src?: number): "Male"|"Female"
+---@field IsPlayerDead fun(src?: number): boolean
+---@field HasPermission fun(src: number, perm: string): boolean
+---@field GetJob fun(src?: number): table|nil
+---@field SetJob fun(target: number|string, job: string, grade?: number): boolean
+---@field SetDuty fun(src: number, onDuty: boolean): boolean
+---@field IsBoss fun(src: number, jobName?: string): boolean
+-- Dinheiro & Inventário
+---@field GetMoney fun(src: number, account?: "cash"|"bank"|"dirty"): number
+---@field AddMoney fun(src: number, amount: number, account?: "cash"|"bank"|"dirty"): boolean
+---@field RemoveMoney fun(src: number, amount: number, account?: "cash"|"bank"|"dirty"): boolean
+---@field GetItemCount fun(src: number, item: string, metadata?: table): number
+---@field HasItem fun(src: number, item: string, amount?: number, metadata?: table): boolean
+---@field CanCarry fun(src: number, item: string, amount: number, metadata?: table): boolean
+---@field AddItem fun(src: number, item: string, amount: number, metadata?: table): boolean
+---@field RemoveItem fun(src: number, item: string, amount: number, metadata?: table, slot?: number): boolean
+---@field RegisterUsableItem fun(item: string, cb: fun(src: number, data?: any)): boolean
+---@field RegisterItems fun(items: table[]): boolean, string[]
+-- Shops server-authoritative
+---@field RegisterShop fun(id: string, def: table): boolean
+---@field OpenShop fun(src: number, id: string): boolean, string|nil
+---@field BuyFromShop fun(src: number, shopId: string, itemName: string, count: number, account?: "cash"|"bank"|"dirty"): boolean, string|nil
+-- Segurança
+---@field DistanceCheck fun(src: number, coords: vector3|table, maxDistance: number, origin?: string): boolean, number|nil
+---@field RateLimit fun(src: number, key: string, limit: number, windowMs: number): boolean
+-- Veículos, Fuel & Props
+---@field GetFuel fun(veh: number): number
+---@field SetFuel fun(veh: number, amount: number): boolean
+---@field GetFuelName fun(): string
+---@field GetVehicleProps fun(veh: number): table|nil
+---@field SetVehicleProps fun(veh: number, props: table): boolean
+---@field SaveVehicleDeformation fun(veh: number): table
+---@field ApplyVehicleDeformation fun(veh: number, deformation: table): boolean
+---@field GiveVehicleKeys fun(targetOrPlate: number|string, plateOrVeh?: string|number): boolean
+---@field RemoveVehicleKeys fun(targetOrPlate: number|string, plate?: string): boolean
+---@field HasVehicleKeys fun(plate: string): boolean
+---@field LockVehicle fun(veh: number, locked: boolean): boolean
+-- Aparência, Clima, Médico
+---@field GetAppearance fun(target?: number): table|nil
+---@field SetAppearance fun(data: table, ped?: number): boolean
+---@field SaveAppearance fun(src: number, data: table): boolean
+---@field SetWeather fun(weatherType: string, transition?: number): boolean
+---@field SetTime fun(hour: number, minute?: number): boolean
+---@field SetTimeFreeze fun(frozen: boolean): boolean
+---@field SetWeatherSync fun(enabled: boolean): boolean
+---@field SetLocalWeather fun(weatherType: string): boolean
+---@field SetLocalTime fun(hour: number, minute?: number): boolean
+---@field Heal fun(src: number, amount?: number): boolean
+---@field MedicalRevive fun(src: number): boolean
+---@field OnPlayerDeath fun(cb: fun(src: number, info: table)): boolean
+---@field OnPlayerRevive fun(cb: fun(src: number)): boolean
+-- UI
+---@field Notify fun(...): nil
+---@field ShowTextUI fun(text: string, opts?: table): boolean
+---@field HideTextUI fun(): boolean
+---@field ContextMenu fun(data: table): boolean
+---@field InputDialog fun(title: string, rows: table[], opts?: table): any[]|nil
+---@field AlertDialog fun(data: table): "confirm"|"cancel"
+---@field Progress fun(label: string, duration: number, opts?: table): boolean
+-- Mundo / Dev tools
+---@field AddBlipForCoords fun(coords: vector3|table, opts?: table): number
+---@field AddBlipForEntity fun(entity: number, opts?: table): number|nil
+---@field AddBlipForRadius fun(coords: vector3|table, radius: number, opts?: table): number
+---@field AddBlipForArea fun(coords: vector3|table, width: number, height: number, opts?: table): number
+---@field RemoveBlip fun(blip: number): nil
+---@field Raycast fun(distance?: number, flags?: number, ignoreEntity?: number): boolean, vector3, number, vector3
+---@field PlaceObject fun(model: string|number, opts?: table): { coords: vector3, heading: number, rotation: vector3 }|nil
+---@field CreateDuiSurface fun(url: string, width?: number, height?: number, txdName?: string, txnName?: string): { dui: any, txd: string, txn: string, destroy: fun() }
+
+---@type FramezeroAPI
+framezero = framezero
