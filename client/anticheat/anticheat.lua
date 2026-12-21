@@ -13,6 +13,12 @@ framezero.Anticheat = framezero.Anticheat or {}
 local ADAPTERS = {
     -- FIREAC: as liberações são feitas pelo servidor; aqui só reconhece o nome / FIREAC: bypasses are done by the server; here it only recognizes the name
     fireac = { resource = "FIREAC" },
+    -- Os outros anticheats liberam pelo servidor; aqui só reconhece o nome (o Raven tem export de teleporte no cliente)
+    -- The other anticheats are handled by the server; here it only recognizes the name (Raven has a client teleport export)
+    mengazo = { resource = "mengazo-shield" },
+    electronac = { resource = "ElectronAC" },
+    waveshield = { resource = "WaveShield" },
+    raven = { resource = "rac", teleport = function(ac) ac:SetPlayerTeleported(5) end },
     -- FeloxAC (https://feloxac.com/docs#exports)
     feloxac = {
         resource = "FeloxAC",
