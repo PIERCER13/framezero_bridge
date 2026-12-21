@@ -13,6 +13,15 @@ framezero.Jail = framezero.Jail or {}
 
 local ADAPTERS = {
     { resource = "ai-core",        apply = function(src, t, o) return exports["ai-core"]:JailPlayer(src, t, tonumber(o)) == true end },
+    -- heyy_mdt: arrestPlayer({ user_id, arrestTime, officers_id, reason }); a doc dá o tempo em "meses" do vRP, então 1 minuto = 1 unidade
+    -- heyy_mdt: arrestPlayer({ user_id, arrestTime, officers_id, reason }); the docs give the time in vRP "months", so 1 minute = 1 unit
+    { resource = "heyy_mdt",       apply = function(src, t, o, r)
+        local uid = framezero.API.GetPlayerId(src)
+        local officer = o and framezero.API.GetPlayerId(o) or nil
+        return pcall(function()
+            exports["heyy_mdt"]:arrestPlayer({ user_id = tonumber(uid) or uid, arrestTime = t, officers_id = officer and (tonumber(officer) or officer) or nil, reason = r })
+        end)
+    end },
     { resource = "qbx_prison",     apply = function(src, t) return pcall(function() return exports["qbx_prison"]:JailPlayer(src, t) end) end },
     { resource = "qb-prison",      apply = function(src, t) TriggerClientEvent("prison:client:Enter", src, t) return true end },
     { resource = "xt-prison",      apply = function(src, t) return pcall(function() return exports["xt-prison"]:JailPlayer(src, t) end) end },
