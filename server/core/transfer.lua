@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - TRANSFERÊNCIA E DINHEIRO COMPARTILHADO / TRANSFER & SHARED MONEY
+
+    [PT] Dinheiro compartilhado (job/gang) e transferência segura entre contas, com rollback e ledger.
+    [EN] Shared money (job/gang) and safe transfers between accounts, with rollback and ledger.
+]]
 -- Dinheiro compartilhado (job/gang) e transferência segura entre contas.
 --
 -- Transfer: no ai-core usa a transação nativa (uma só, com taxa e duas linhas de ledger).
