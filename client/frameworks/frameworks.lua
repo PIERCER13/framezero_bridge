@@ -1,5 +1,11 @@
--- O servidor decide o framework (e a variante do vRP) e o cliente
--- pergunta uma vez pelo callback "info".
+--[[
+    FRAMEZERO BRIDGE - FRAMEWORKS (CLIENTE) / FRAMEWORKS (CLIENT)
+
+    [PT] O servidor decide o framework (e a variante do vRP); o cliente pergunta uma vez pelo callback
+         "info".
+    [EN] The server decides the framework (and the vRP variant); the client asks once through the "info"
+         callback.
+]]
 
 framezero.Client = { info = nil, loaded = {}, isLoaded = false }
 
