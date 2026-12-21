@@ -243,6 +243,34 @@ function framezero.ClientDispatch(data)
         return true
     end
 
+    -- 4.10b dots-dispatch (export sendDispatch) e sd_dispatch (export CreateAlert), conforme as docs oficiais
+    -- 4.10b dots-dispatch (sendDispatch export) and sd_dispatch (CreateAlert export), as in the official docs
+    if framezero.IsStarted("dots-dispatch") and exports["dots-dispatch"].sendDispatch then
+        local ok = pcall(function()
+            exports["dots-dispatch"]:sendDispatch({
+                jobs = payload.jobs,
+                title = payload.title,
+                code = payload.code,
+                message = payload.message,
+                coords = vector3(payload.coords.x, payload.coords.y, payload.coords.z or 0.0),
+                blipData = { sprite = payload.sprite or 161, color = payload.color or 1, size = 1.0 },
+            })
+        end)
+        if ok then return true end
+    end
+    if framezero.IsStarted("sd_dispatch") and exports["sd_dispatch"].CreateAlert then
+        local ok = pcall(function()
+            exports["sd_dispatch"]:CreateAlert({
+                coords = vector3(payload.coords.x, payload.coords.y, payload.coords.z or 0.0),
+                title = payload.title,
+                code = payload.code,
+                description = payload.message,
+                jobs = payload.jobs,
+            })
+        end)
+        if ok then return true end
+    end
+
     -- 4.11 fd_dispatch / kartik-mdt / redutzu-mdt / wasabi_mdt / bub_mdt
     if framezero.IsStarted("fd_dispatch") then
         TriggerServerEvent("fd_dispatch:server:addAlert", payload)
