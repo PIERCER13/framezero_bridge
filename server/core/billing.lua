@@ -1,5 +1,11 @@
--- Adaptador unificado de Faturas / Billing externo para framezero_bridge.
--- Suporta: codem-billingv2, RxBilling, mBill, bs-bill, okokBilling, esx_billing, qb-management (+ fallback vazio).
+--[[
+    FRAMEZERO BRIDGE - FATURAS / BILLING
+
+    [PT] Adaptador unificado de faturas. Suporta codem-billingv2, RxBilling, mBill, bs-bill,
+         okokBilling, esx_billing e qb-management, com fallback vazio.
+    [EN] Unified billing adapter. Supports codem-billingv2, RxBilling, mBill, bs-bill, okokBilling,
+         esx_billing and qb-management, with an empty fallback.
+]]
 
 framezero.Billing = framezero.Billing or {}
 
