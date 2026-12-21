@@ -32,7 +32,7 @@ framezero.RegisterAdapter("framework", "esx", {
         return ESX ~= nil
     end,
 
-    -- Jogador
+    -- Jogador / Player
     getId = function(src)
         local p = player(src)
         return p and p.identifier
@@ -84,6 +84,8 @@ framezero.RegisterAdapter("framework", "esx", {
 
     -- Dinheiro
     -- ESX antigo (1.1/1.2) guarda a carteira fora das contas: usa getMoney/addMoney nesse caso
+    -- Money
+    -- Old ESX (1.1/1.2) keeps the wallet outside the accounts: uses getMoney/addMoney in that case
     getMoney = function(src, acc)
         local p = player(src)
         if not p then return 0 end
@@ -119,6 +121,7 @@ framezero.RegisterAdapter("framework", "esx", {
     end,
 
     -- Itens (inventário padrão do ESX)
+    -- Items (default ESX inventory)
     getItemCount = function(src, item)
         local p = player(src)
         local data = p and p.getInventoryItem(item)
@@ -167,6 +170,7 @@ framezero.RegisterAdapter("framework", "esx", {
     end,
 
     -- Veículos (tabela owned_vehicles)
+    -- Vehicles (owned_vehicles table)
     giveVehicle = function(id, model, plate, opts)
         framezero.DB.Insert("INSERT INTO owned_vehicles (owner, plate, vehicle, type, stored) VALUES (?, ?, ?, ?, 1)", {
             id, plate, json.encode({ model = GetHashKey(model), plate = plate }), opts.type or Config.VehicleDefaults.Type,
