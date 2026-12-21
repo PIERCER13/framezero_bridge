@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - CALLBACKS (CLIENTE) / CALLBACKS (CLIENT)
+
+    [PT] Callbacks cliente/servidor da bridge: Await e Register nos dois sentidos.
+    [EN] Bridge client/server callbacks: Await and Register in both directions.
+]]
 -- Cliente → servidor:  framezero.Callback.Await(nome, timeoutMs, ...)
 -- Servidor → cliente:  framezero.Callback.Register(nome, function(...) end)
 framezero.Callback = {}
