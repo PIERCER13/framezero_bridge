@@ -152,6 +152,28 @@
 ---@field DetachProp fun(id: number): boolean
 ---@field ClearAttachedProps fun(): nil
 ---@field RollLoot fun(lootTable: table[], rolls?: number): { name: string, amount: number, metadata?: table }[]
+-- Migrations, persistência & Grupos (servidor) / Migrations, persistence & Groups (server)
+---@field ApplyMigration fun(name: string, statements: string|string[]): boolean
+---@field RegisterMigration fun(name: string, statements: string|string[], cb?: fun(ok: boolean)): boolean
+---@field FlushProgression fun(): boolean
+---@field IsProgressionPersistent fun(): boolean
+---@field GetPlayerGroup fun(src: number): any
+---@field GetGroupMembers fun(groupId: any): number[]
+---@field IsGroupLeader fun(src: number): boolean
+---@field NotifyGroup fun(src: number, payload: { title?: string, description: string, type?: string }): boolean
+---@field TriggerGroupEvent fun(eventName: string, src: number, ...): boolean
+---@field SetGroupJobStatus fun(src: number, status: { name: string, isDone: boolean, id?: string }[]): boolean
+-- Barras de tempo, Diálogo NPC & Ferramentas de dev (cliente) / Timer bars, NPC dialogue & Dev tools (client)
+---@field SetTimerBar fun(id: string, opts: { label?: string, text?: string, progress?: number, color?: number[] }): boolean
+---@field RemoveTimerBar fun(id: string): boolean
+---@field ClearTimerBars fun(): boolean
+---@field OpenDialogue fun(npc: number|nil, data: { name?: string, text?: string, options?: table[], closeup?: boolean, maxDistance?: number, timeout?: number }): boolean
+---@field CloseDialogue fun(): boolean
+---@field EditGizmo fun(entity: number, opts?: table): { coords: vector3, rotation: vector3 }|nil
+---@field StartZoneCreator fun(opts?: { height?: number }): { points: vector3[], minZ: number, maxZ: number, text: string }|nil
+---@field SpawnShell fun(model: string|number, coords: vector3, heading?: number): number|nil, number|nil
+---@field EnterShell fun(shell: number, offset?: vector3): boolean
+---@field RemoveShell fun(shell: number): boolean
 
 ---@type FramezeroAPI
 framezero = framezero
