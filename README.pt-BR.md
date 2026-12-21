@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # 🌉 FrameZero Bridge
 
@@ -266,7 +266,7 @@ As funções de slot funcionam com `ox_inventory`, `qb-inventory`/`ps-inventory`
 * **Progressão & Preferências:** `GetCoins`/`AddCoins`/`RemoveCoins` · `GetXP`/`GetLevel`/`AddXP` · `GetPref`/`SetPref`/`DeletePref` (KVP no cliente; no servidor gravam em `framezero_coins`, `framezero_xp`, `framezero_prefs` e `framezero_daily`, criadas sozinhas, com `Config.Persistence`; sem banco ficam em memória).
 * **Limpeza, Close-up, Daily/Payout, Logger & Cron:** `TrackEntity` · `TrackBlip` · `ReleaseCleanup` | `StartCloseup` · `StopCloseup` | `CanClaimDaily` · `MarkDailyClaimed` · `GivePayout` | `LogFivemanage` · `LogDatadog` · `LogLoki` | `Cron.Every` · `Cron.At` · `Cron.Cancel`.
 * **Adapters extras:** Dispatches `codem-dispatchv2`, `dusa_dispatch`, `emergencydispatch`, `l2s-dispatch`, `piotreq_gpt`; inventários `codem-inventoryv2`, `hex_4_inventory`, `jpr-inventory`; interação `lation_interact`; celular `jpr-phonesystem`.
-* **Licenças, BossMenu, Attach, Loot & Frameworks extras:** `HasLicense` · `AddLicense` · `RemoveLicense` (`esx_license`, QB/Qbox `metadata.licences`, vRP) | `OpenBossMenu` (`esx_society`, `qb-management`, `qbx_management`, `okokBossMenu`, `codem-bossmenu`, `vms_bossmenu`) | `AttachProp` · `DetachProp` · `ClearAttachedProps` | `RollLoot` | frameworks extras `kora_core` e `whip_core`.
+* **Licenças, BossMenu, Attach, Loot & Frameworks extras:** `HasLicense` · `AddLicense` · `RemoveLicense` (`esx_license`, QB/Qbox `metadata.licences`, vRP) | `OpenBossMenu` (`esx_society`, `qb-management`, `qbx_management`, `okokBossMenu`, `codem-bossmenu`, `vms_bossmenu`) | `AttachProp` · `DetachProp` · `ClearAttachedProps` | `RollLoot` | frameworks extras `kora_core`, `whip_core` e `nfw`.
 * **Migrations & persistência:** `ApplyMigration` · `RegisterMigration` (idempotentes, registradas em `framezero_migrations`) · `FlushProgression` · `IsProgressionPersistent`. O `fzselftest` confere o banco.
 * **Grupos:** `GetPlayerGroup` · `GetGroupMembers` · `IsGroupLeader` · `NotifyGroup` · `TriggerGroupEvent` · `SetGroupJobStatus` (`slrn_groups`, `ps-playergroups`, `qb-phone` Renewed; sem nenhum, cada jogador é um grupo). Config: `Config.Groups`.
 * **Barras de tempo, Diálogo NPC & Dev tools (cliente):** `SetTimerBar` · `RemoveTimerBar` · `ClearTimerBars` | `OpenDialogue` · `CloseDialogue` (close-up + menu do provider) | `EditGizmo` (`object_gizmo` ou teclado) · `StartZoneCreator` (comando `/fzzone` com `Config.Debug`) · `SpawnShell` · `EnterShell` · `RemoveShell`.
