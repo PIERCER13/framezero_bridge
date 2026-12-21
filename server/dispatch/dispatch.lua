@@ -51,6 +51,7 @@ local function cleanText(value, max)
 end
 
 -- Entrada do jogador: limita a frequência e só repassa campos conhecidos, com tipo e tamanho validados.
+-- Player input: limits the frequency and only forwards known fields, with validated type and size.
 RegisterNetEvent("framezero_bridge:server:dispatch", function(data)
     local src = source
     if type(data) ~= "table" then return end
@@ -92,6 +93,7 @@ function framezero.Dispatch.Send(data)
     end
 
     -- framezero_tablet:AddDispatch já envia notificação + blip via client alert; não duplicar no fallback
+    -- framezero_tablet:AddDispatch already sends a notification + blip through the client alert; do not duplicate it in the fallback
     if handled and (tabletRes == "framezero_tablet" or Config.Dispatch == "lb-tablet" or Config.Dispatch == "framezero_tablet") then
         return true
     end
