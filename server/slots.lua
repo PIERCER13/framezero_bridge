@@ -113,6 +113,7 @@ extend("inventory", "codem-inventory", {
 })
 
 -- core_inventory (trabalha pelo id do item, não pelo número do slot)
+-- core_inventory (works by item id, not by slot number)
 
 local core = function() return exports.core_inventory end
 local function coreInv(src) return "content-" .. tostring(src) end
@@ -173,6 +174,7 @@ extend("inventory", "tnet_inventory", {
 })
 
 -- snt-inventory (sem função conhecida para trocar metadados: não suporta itens com metadados)
+-- snt-inventory (no known function to change metadata: does not support items with metadata)
 
 -- tgiann-inventory
 
@@ -253,6 +255,7 @@ framezero.RegisterAdapter("inventory", "jaksam_inventory", {
 })
 
 -- QBCore e Qbox sem inventário próprio detectado (qb-inventory, ps-inventory, lj-inventory)
+-- QBCore and Qbox with no own inventory detected (qb-inventory, ps-inventory, lj-inventory)
 
 local qbCore
 local function qbPlayer(src)
@@ -294,7 +297,7 @@ local qbMethods = {
         qbCore = qbCore or safe(function() return exports["qb-core"]:GetCoreObject() end, nil)
         return qbCore and qbCore.Shared.Items or {}
     end,
-    -- hunger/thirst positivos = mais fome e mais sede
+    -- hunger/thirst positivos = mais fome e mais sede / positive hunger/thirst = more hunger and thirst
     varyNeeds = function(src, hunger, thirst)
         local p = qbPlayer(src)
         if not p then return false end
@@ -312,6 +315,7 @@ extend("framework", "qbcore", qbMethods)
 extend("framework", "qbox", qbMethods)
 
 -- ESX: esx_status guarda "saciedade" de 0 a 1000000
+-- ESX: esx_status keeps "satiety" from 0 to 1000000
 extend("framework", "esx", {
     varyNeeds = function(src, hunger, thirst)
         for status, value in pairs({ hunger = hunger, thirst = thirst }) do
@@ -324,6 +328,7 @@ extend("framework", "esx", {
 })
 
 -- vRP: valores maiores significam mais fome e mais sede
+-- vRP: higher values mean more hunger and thirst
 extend("framework", "vrp", {
     varyNeeds = function(src, hunger, thirst)
         local api = framezero.Vrp.server
@@ -383,7 +388,7 @@ publish("SetSlotMetadata", function(src, slot, metadata)
     return slotCall("setMetadata", false, src, slot, metadata or {}) == true
 end)
 
--- weight em kg
+-- weight em kg / weight in kg
 publish("OpenStash", function(src, id, weight, slots, webhook)
     return slotCall("openStash", false, src, tostring(id), tonumber(weight) or 50, tonumber(slots) or 50, webhook) == true
 end)
