@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - GARAGENS / GARAGES
+
+    [PT] Garagens unificadas: GiveVehicle, HasVehicle e GeneratePlate nas garagens suportadas.
+    [EN] Unified garages: GiveVehicle, HasVehicle and GeneratePlate across the supported garages.
+]]
 local nation = function() return exports["nation-garages"] end
 
 framezero.RegisterAdapter("vehicles", "nation-garages", {
