@@ -1,6 +1,11 @@
--- Configuração compartilhada / Shared configuration
--- Na maioria dos servidores nada aqui precisa ser alterado: a bridge detecta framework, inventário e garagem sozinha.
--- On most servers nothing needs to be changed here: the bridge auto-detects framework, inventory, and garage.
+--[[
+    FRAMEZERO BRIDGE - CONFIGURAÇÃO COMPARTILHADA / SHARED SETTINGS
+
+    [PT] Na maioria dos servidores nada aqui precisa ser alterado: a bridge detecta framework,
+         inventário e garagem sozinha. Reinicie o resource após editar.
+    [EN] On most servers nothing here needs to change: the bridge auto-detects framework, inventory and
+         garage. Restart the resource after editing.
+]]
 Config = {}
 
 Config.Locale = "pt-br"         -- pt-br · en · es · fr · de · it · ru · pl · tr · nl · zh-cn
