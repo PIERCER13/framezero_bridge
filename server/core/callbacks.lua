@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - CALLBACKS (SERVIDOR) / CALLBACKS (SERVER)
+
+    [PT] Callbacks cliente/servidor da bridge. Tudo que chega do cliente é entrada do jogador: valide no
+         handler.
+    [EN] Bridge client/server callbacks. Everything that arrives from the client is player input:
+         validate it in the handler.
+]]
 -- Servidor → cliente:  framezero.Callback.AwaitClient(src, nome, timeoutMs, ...)
 -- Cliente → servidor:  framezero.Callback.Register(nome, function(src, ...) end)
 --
