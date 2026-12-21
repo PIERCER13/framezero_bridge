@@ -975,6 +975,9 @@ function API.Notify(src, kind, message, duration)
         TriggerClientEvent("lation_ui:notify", src, { message = message, type = kind, duration = duration })
     elseif n == "t-notify" then
         TriggerClientEvent("t-notify:client:Alert", src, { style = kind, message = message, duration = duration })
+    elseif n == "17mov_Hud" or n == "gs-notify" then
+        -- Esses dois só têm export de cliente: o cliente da bridge chama o export / These two only have a client export: the bridge client calls it
+        TriggerClientEvent("framezero_bridge:client:notifyProvider", src, n, kind, tostring(message), duration)
     else
         framezero.Call("framework", "notify", tonumber(src), kind, tostring(message), duration)
     end
@@ -1793,6 +1796,10 @@ CreateThread(function()
         framezero.Active.notify = "lation_ui"
     elseif framezero.IsStarted("t-notify") then
         framezero.Active.notify = "t-notify"
+    elseif framezero.IsStarted("17mov_Hud") then
+        framezero.Active.notify = "17mov_Hud"
+    elseif framezero.IsStarted("gs-notify") then
+        framezero.Active.notify = "gs-notify"
     elseif framezero.IsStarted("okokNotify") then
         framezero.Active.notify = "okokNotify"
     elseif framezero.IsStarted("mythic_notify") then
