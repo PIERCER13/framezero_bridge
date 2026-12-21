@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - TARGET E INVENTÁRIO (CLIENTE) / TARGET & INVENTORY (CLIENT)
+
+    [PT] Trava do inventário e opções de target (zonas, jogadores e entidades). Aceita ox_target,
+         qb-target ou o forçado em Config.Target.
+    [EN] Inventory lock and target options (zones, players and entities). Accepts ox_target, qb-target
+         or the one forced in Config.Target.
+]]
 -- Trava do inventário e opções de target (zonas, jogadores e entidades).
 -- Target aceito aqui: ox_target, qb-target (ou o forçado em Config.Target).
 --
