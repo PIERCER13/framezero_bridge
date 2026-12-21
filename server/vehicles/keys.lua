@@ -1,5 +1,13 @@
--- Suporta ai-vehiclekeys, qbx_vehiclekeys, qb-vehiclekeys, qs-vehiclekeys, Renewed-Vehiclekeys,
--- dusa_vehiclekeys, wasabi_carlock, mk_vehiclekeys, vehicles_keys, nation-garages, framezero_garage e vRP.
+--[[
+    FRAMEZERO BRIDGE - CHAVES DE VEÍCULO (SERVIDOR) / VEHICLE KEYS (SERVER)
+
+    [PT] Chaves unificadas. Suporta ai-vehiclekeys, qbx_vehiclekeys, qb-vehiclekeys, qs-vehiclekeys,
+         Renewed-Vehiclekeys, dusa_vehiclekeys, wasabi_carlock, mk_vehiclekeys, vehicles_keys,
+         nation-garages, framezero_garage e vRP.
+    [EN] Unified keys. Supports ai-vehiclekeys, qbx_vehiclekeys, qb-vehiclekeys, qs-vehiclekeys,
+         Renewed-Vehiclekeys, dusa_vehiclekeys, wasabi_carlock, mk_vehiclekeys, vehicles_keys,
+         nation-garages, framezero_garage and vRP.
+]]
 
 framezero = framezero or {}
 framezero.VehicleKeys = framezero.VehicleKeys or {}
