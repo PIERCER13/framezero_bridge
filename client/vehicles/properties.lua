@@ -1,5 +1,4 @@
--- Propriedades e Deformação de Veículos (mods, cores, extras, danos, portas, vidros, pneus).
--- Inspirado em kairo-bridge (props.lua), vx_lib e lyre_bridge (deformation).
+-- Propriedades e Deformação de Veículos / Vehicle Properties & Deformation (mods, cores/colors, extras, danos/damage, portas/doors, vidros/windows, pneus/tyres).
 
 framezero = framezero or {}
 framezero.VehicleProps = framezero.VehicleProps or {}
@@ -134,7 +133,7 @@ function framezero.VehicleProps.Set(veh, props)
     return true
 end
 
--- Deformação da lataria (amostragem de pontos da malha do veículo)
+-- Deformação da lataria (amostragem da malha) / Body deformation (mesh point sampling)
 function framezero.VehicleProps.SaveDeformation(veh)
     if not veh or veh == 0 or not DoesEntityExist(veh) then return {} end
     local minDim, maxDim = GetModelDimensions(GetEntityModel(veh))
