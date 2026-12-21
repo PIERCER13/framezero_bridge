@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - EXTRATO (LEDGER) / LEDGER
+
+    [PT] Extrato com histórico paginado, usado pelo TransferMoney e pelo dinheiro compartilhado. No
+         ai-core usa o ledger nativo; nos demais grava em framezero_ledger.
+    [EN] Statement with paginated history, used by TransferMoney and shared money. On ai-core it uses
+         the native ledger; elsewhere it writes to framezero_ledger.
+]]
 -- Ledger (extrato) com histórico paginado, usado pelo TransferMoney e pelo dinheiro compartilhado.
 -- No ai-core usa o ledger nativo (GetAccountHistory); nos demais grava em `framezero_ledger`.
 --
