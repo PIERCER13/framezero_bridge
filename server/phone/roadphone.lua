@@ -1,4 +1,9 @@
--- roadphone
+--[[
+    FRAMEZERO BRIDGE - CELULAR ROADPHONE / ROADPHONE
+
+    [PT] Adaptador do roadphone.
+    [EN] Adapter for roadphone.
+]]
 
 local function safe(fn, fb)
     local ok, r = pcall(fn)
