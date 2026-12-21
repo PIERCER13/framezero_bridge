@@ -1,4 +1,4 @@
--- Helpers de segurança no servidor (inspirado em tw_bridge: distanceCheck + sendConsoleAlert).
+-- Helpers de segurança no servidor / Server-side security helpers (distanceCheck + console alert).
 
 framezero = framezero or {}
 framezero.Security = framezero.Security or {}
