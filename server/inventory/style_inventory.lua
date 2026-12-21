@@ -1,13 +1,31 @@
 -- Style stores items by vRP character ID, with string slot keys.
 local inv = exports["style_inventory"]
+local usableItems = {}
+
 local function character(src)
     return tonumber(framezero.API.GetPlayerId(src))
 end
+
+exports("UseRegisteredItem", function(src, item, slot, metadata)
+    local cb = usableItems[item]
+    if not cb then return false end
+    local ok, err = pcall(cb, src, { name = item, slot = slot, metadata = metadata or {} })
+    if not ok then
+        print(("^1[framezero_bridge] UseRegisteredItem('%s') erro: %s^0"):format(tostring(item), tostring(err)))
+        return false
+    end
+    return true
+end)
 
 framezero.RegisterAdapter("inventory", "style_inventory", {
     priority = 26,
     detect = function() return framezero.IsStarted("style_inventory") end,
     init = function() return true end,
+    registerUsable = function(item, cb)
+        if type(item) ~= "string" or item == "" or type(cb) ~= "function" then return false end
+        usableItems[item] = cb
+        return true
+    end,
     getItemCount = function(src,item)
         local id = character(src)
         return id and tonumber(inv:getInventoryItemAmount(id,item)) or 0
