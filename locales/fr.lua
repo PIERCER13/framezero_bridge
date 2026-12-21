@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - TRADUÇÃO FRANCÊS / FRENCH TRANSLATION
+
+    [PT] Textos do console e das mensagens da bridge em francês. Mantenha as mesmas chaves dos outros
+         idiomas.
+    [EN] Bridge console and message texts in french. Keep the same keys as the other languages.
+]]
 Locales = Locales or {}
 
 Locales["fr"] = {
