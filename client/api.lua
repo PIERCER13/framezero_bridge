@@ -7,9 +7,11 @@
 ]]
 -- local framezero = exports.framezero_bridge:GetFramezero()
 -- if framezero.Progress("Fabricando munição", 5000) then ... end
+-- Progress bar example: if framezero.Progress("Crafting ammo", 5000) then ... end
 --
 -- Toda função pode ser trocada em custom/client.lua:
 -- framezero.Custom.Notify = function(kind, message, duration) ... end
+-- Any function can be replaced in custom/client.lua:
 
 local API = {}
 
@@ -24,6 +26,7 @@ end
 
 -- Barra de progresso. Retorna true se completou.
 -- opts: { canCancel = bool, disableControls = bool }
+-- Progress bar. Returns true if it completed.
 function API.Progress(label, duration, opts)
     opts = opts or {}
     if useOxLib(Config.Progress) then
@@ -49,7 +52,7 @@ function API.HideText()
     framezero.UI.HideText()
 end
 
--- UI complementar: ContextMenu, InputDialog multi-campo, AlertDialog
+-- UI complementar: ContextMenu, InputDialog multi-campo, AlertDialog / Complementary UI: ContextMenu, multi-field InputDialog, AlertDialog
 API.ShowTextUI = API.ShowText
 API.HideTextUI = API.HideText
 API.ContextMenu = function(data) return framezero.UIExtra and framezero.UIExtra.ContextMenu(data) or false end
@@ -58,9 +61,12 @@ API.AlertDialog = function(data) return framezero.UIExtra and framezero.UIExtra.
 
 -- Target
 -- options: lista de { label, icon?, distance?, onSelect = function(entity) end, canInteract? = function(entity) end }
+-- options: list of { label, icon?, distance?, onSelect = function(entity) end, canInteract? = function(entity) end }
 
 -- Target próprio do servidor: defina framezero.CustomTarget em custom/client.lua
 -- com addSphere(id, coords, radius, options), addModel(id, models, options) e remove(id).
+-- Server own target: define framezero.CustomTarget in custom/client.lua
+-- with addSphere(id, coords, radius, options), addModel(id, models, options) and remove(id).
 local targetMode
 local function target()
     if targetMode then return targetMode end
@@ -115,7 +121,7 @@ local function toQb(options)
 end
 
 local zones = {}      -- id → { kind, handle }
-local fallback = {}   -- id → { coords, radius, options } (sem script de target)
+local fallback = {}   -- id → { coords, radius, options } (sem script de target) / id → { coords, radius, options } (no target script)
 
 function API.AddSphere(id, coords, radius, options)
     API.RemoveTarget(id)
@@ -206,6 +212,7 @@ function API.RemoveTarget(id)
 end
 
 -- Sem ox_target/qb-target: texto na tela + tecla E na primeira opção disponível
+-- Without ox_target/qb-target: on-screen text + the E key on the first available option
 CreateThread(function()
     local showing
     while true do
@@ -239,11 +246,14 @@ end)
 
 -- Callbacks e jogador
 -- Chama um callback registrado no servidor com framezero.RegisterCallback
+-- Callbacks and player
+-- Calls a callback registered on the server with framezero.RegisterCallback
 function API.TriggerCallback(name, timeoutMs, ...)
     return framezero.Callback.Await(name, timeoutMs, ...)
 end
 
 -- Responde a pedidos do servidor (framezero.AwaitClient). O handler recebe (respond, ...).
+-- Answers requests from the server (framezero.AwaitClient). The handler receives (respond, ...).
 API.RegisterCallback = framezero.Callback.Register
 
 function API.OnPlayerLoaded(cb)
@@ -259,11 +269,11 @@ function API.Info()
     return framezero.Client.Info()
 end
 
--- Minigames e Hacking
+-- Minigames e Hacking / Minigames and Hacking
 API.Minigame = function(gameType, ...) return framezero.ExecuteMinigame(gameType, ...) end
 API.StartHack = API.Minigame
 
--- Alerta Policial (Dispatch) e Trancas (Doorlock)
+-- Alerta Policial (Dispatch) e Trancas (Doorlock) / Police Alert (Dispatch) and Locks (Doorlock)
 API.Dispatch = function(data) return framezero.ClientDispatch(data) end
 API.SetDoorState = function(doorId, locked, options) return framezero.Doorlock.SetState(doorId, locked, options) end
 
@@ -278,7 +288,7 @@ API.GetItemImage = function(item) return framezero.GetItemImage(item) end
 API.CreatePed = function(data) return framezero.CreatePed(data) end
 API.CreatePedAtPoint = function(data) return framezero.CreatePedAtPoint(data) end
 
--- Jogador (Gênero & Estados)
+-- Jogador (Gênero & Estados) / Player (Gender & States)
 API.GetGender = function()
     return GetEntityModel(PlayerPedId()) == GetHashKey("mp_f_freemode_01") and "Female" or "Male"
 end
@@ -380,7 +390,7 @@ function API.GetNeeds()
     return { hunger = hunger, thirst = thirst, stress = stress }
 end
 
--- Fechar Inventário Ativo
+-- Fechar Inventário Ativo / Close active inventory
 function API.CloseInventory()
     if framezero.IsStarted("ox_inventory") and exports["ox_inventory"].closeInventory then
         exports["ox_inventory"]:closeInventory()
@@ -404,20 +414,21 @@ RegisterNetEvent("framezero_bridge:client:closeInventory", function()
 end)
 
 -- Anticheat (evita falsos positivos de teleporte, godmode, armas, invisibilidade)
+-- Anticheat (avoids false positives for teleport, godmode, weapons, invisibility)
 API.Anticheat = framezero.Anticheat
 
--- Chaves de Veículos (Client)
+-- Chaves de Veículos (Client) / Vehicle Keys (Client)
 API.GiveVehicleKeys = function(plate, veh) return framezero.VehicleKeys and framezero.VehicleKeys.Give(plate, veh) end
 API.RemoveVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Remove(plate) end
 API.HasVehicleKeys = function(plate) return framezero.VehicleKeys and framezero.VehicleKeys.Has(plate) end
 API.LockVehicle = function(veh, locked) return framezero.VehicleKeys and framezero.VehicleKeys.Lock(veh, locked) end
 
--- Combustível (Fuel)
+-- Combustível (Fuel) / Fuel
 API.GetFuel = function(veh) return framezero.Fuel and framezero.Fuel.Get(veh) or 0.0 end
 API.SetFuel = function(veh, amount) return framezero.Fuel and framezero.Fuel.Set(veh, amount) or false end
 API.GetFuelName = function() return framezero.Fuel and framezero.Fuel.GetName() or "native" end
 
--- Propriedades e Deformação de Veículos
+-- Propriedades e Deformação de Veículos / Vehicle Properties and Deformation
 API.GetVehicleProps = function(veh) return framezero.VehicleProps and framezero.VehicleProps.Get(veh) or nil end
 API.SetVehicleProps = function(veh, props) return framezero.VehicleProps and framezero.VehicleProps.Set(veh, props) or false end
 API.SaveVehicleDeformation = function(veh) return framezero.VehicleProps and framezero.VehicleProps.SaveDeformation(veh) or {} end
@@ -504,6 +515,7 @@ API.RemoveShell = function(shell) return framezero.Shells and framezero.Shells.R
 local safe = framezero.SafeCall
 
 -- Ecossistema de Dispositivos (Client): Celular · Tablet · Computador · Smartwatch · AirPods
+-- Device ecosystem (Client): Phone · Tablet · Computer · Smartwatch · AirPods
 local function activeClientPhone()
     if Config.Phone == "none" then return nil end
     if Config.Phone and Config.Phone ~= "auto" then
@@ -578,7 +590,7 @@ local function activeClientAirpods()
     return framezero.IsStarted("framezero_airpods") and "framezero_airpods" or nil
 end
 
--- Registro e controle de Celulares/Tablets (Client)
+-- Registro e controle de Celulares/Tablets (Client) / Phone/Tablet registration and control (Client)
 function API.GetActivePhone()
     return activeClientPhone()
 end
@@ -708,7 +720,7 @@ function API.OpenTabletApp(appId, link)
     end, false)
 end
 
--- Computadores Desktop (framezero_computer · sd-computers)
+-- Computadores Desktop (framezero_computer · sd-computers) / Desktop Computers (framezero_computer · sd-computers)
 function API.GetActiveComputer()
     return activeClientComputer()
 end
@@ -901,6 +913,7 @@ for name, fn in pairs(API) do
         end
     else
         -- tabelas (ex.: Anticheat) vão como são: envolver numa função quebra framezero.Anticheat.X
+        -- Tables (e.g. Anticheat) are passed as they are: wrapping them in a function would break framezero.Anticheat.X
         Public[name] = fn
     end
 end
