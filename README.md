@@ -250,7 +250,7 @@ Slot functions work with `ox_inventory`, `qb-inventory`/`ps-inventory`, `qs-inve
 
 ## 🚀 New modules and utilities
 
-* **Fuel (client):** `GetFuel(veh)` · `SetFuel(veh, amount)` · `GetFuelName()` (`ox_fuel`, `cdn-fuel`, `ps-fuel`, `LegacyFuel`, `lc_fuel`, `Renewed-Fuel`, `ti_fuel`, `ND_Fuel`, `lj-fuel`, `rcore_fuel`, `okokGasStation` + statebag/native fallback).
+* **Fuel (client):** `GetFuel(veh)` · `SetFuel(veh, amount)` · `GetFuelName()` (`ox_fuel`, `cdn-fuel`, `ps-fuel`, `qs-fuelstations`, `frkn-fuelstationv4`, `LegacyFuel`, `lc_fuel`, `Renewed-Fuel`, `ti_fuel`, `ND_Fuel`, `lj-fuel`, `rcore_fuel`, `okokGasStation` + statebag/native fallback).
 * **Vehicle properties and deformation (client):** `GetVehicleProps(veh)` · `SetVehicleProps(veh, props)` · `SaveVehicleDeformation(veh)` · `ApplyVehicleDeformation(veh, deformation)`.
 * **Appearance / Clothing:** `GetAppearance(target)` · `SetAppearance(data, ped)` · `SaveAppearance(src, data)` (`illenium-appearance`, `fivem-appearance`, `esx_skin`, `qb-clothing`, `rcore_clothing`, `tgiann-clothing`, `dirk_charCreator`).
 * **Weather / Time:** Server `SetWeather(type, transition)` · `SetTime(h, m)` · `SetTimeFreeze(bool)` | Client `SetWeatherSync(bool)` · `SetLocalWeather(type)` · `SetLocalTime(h, m)` (`av_weather`, `cd_easytime`, `qb-weathersync`, `Renewed-Weathersync`, `vSync`).
@@ -318,9 +318,9 @@ exports.framezero_bridge.AddItem(source, "water", 2);
 | **Framework** | ESX · QBCore · Qbox · ai-core · vRP · vRPex · Creative · Enchanted · tnet · ND_Core · ox_core · standalone |
 | **Inventory & Stashes** | ox_inventory · core_inventory · one_inventory · ai-inventory · tgiann-inventory · jaksam_inventory · origen_inventory · qs-inventory · qs-inventory-pro · snt-inventory · snt-inventory-pro · tnet_inventory · codem-inventory · core_inventory · ak47_inventory · ak47_qb_inventory · ps-inventory · lj-inventory · corex-inventory · mInventory · bs-inventory · qb-inventory · (framework's) |
 | **Garages & Vehicle Keys** | framezero_garage · nation-garages · zloma_garages · qs-advancedgarages · jg-advancedgarages · cd_garage · loaf_garage · okokGarage · op-garages · codem-garage · qb-garages · esx_garage · nn_garages · qbx_vehicles · vms_garagesv2 · RxGarages · mGarage · bs-garages · tgiann-realparking · `ai-core` · `qb-vehiclekeys` · `qbx_vehiclekeys` · `qs-vehiclekeys` · `Renewed-Vehiclekeys` · `dusa_vehiclekeys` · `wasabi_carlock` · `mk_vehiclekeys` · `vehicles_keys` · `mono_carkeys` · vRP |
-| **Banking, Societies & Billing** | framezero_banking · wasabi_banking · omes_banking · prism_banking · pefcl · wow_banking · tgg-banking · okokBanking · Renewed-Banking · qb-banking · fd_banking · snipe-banking · qbx_management · qb-management · esx_addonaccount · esx_banking · codem-billingv2 · RxBilling · mBill · bs-bill · vRP/Creative |
+| **Banking, Societies & Billing** | framezero_banking · wasabi_banking · omes_banking · prism_banking · pefcl · wow_banking · nn_banking · tgg-banking · okokBanking · Renewed-Banking · qb-banking · fd_banking · snipe-banking · qbx_management · qb-management · esx_addonaccount · esx_banking · codem-billingv2 · RxBilling · mBill · bs-bill · vRP/Creative |
 | **Housing & Jail** | framezero_housing · mirtin_homes · ps-housing · qbx_properties · qb-houses · qs-housing · bcs_housing · loaf_housing · nolag_properties · beta_housing · bs-houses · qbx_prison · qb-prison · heyy_mdt · xt-prison · p_policejob · pickle_prisons · tk_jail · rcore_prison |
-| **Notification** | ox_lib · okokNotify · mythic_notify · wasabi_notify · brutal_notify · codem-notification · vms_notifyv2 · lation_ui · t-notify · 17mov_Hud · gs-notify · (framework's) |
+| **Notification** | ox_lib · okokNotify · mythic_notify · wasabi_notify · brutal_notify · codem-notification · vms_notifyv2 · lation_ui · t-notify · 17mov_Hud · gs-notify · core_notify · RxNotify · JustNotify · (framework's) |
 | **Target** | ox_target · qb-target · qtarget · custom · none |
 | **Progress** | ox_lib · framezero |
 | **Anticheat** | FeloxAC · FiveGuard · FIREAC · Mengazo Shield · ElectronAC · WaveShield · Raven AC (Safe Events, VerifyToken & temporary bypasses) · none |
