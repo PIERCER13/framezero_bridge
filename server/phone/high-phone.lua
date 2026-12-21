@@ -1,4 +1,9 @@
--- high-phone
+--[[
+    FRAMEZERO BRIDGE - CELULAR HIGH-PHONE / HIGH-PHONE
+
+    [PT] Adaptador do high-phone.
+    [EN] Adapter for high-phone.
+]]
 
 local function safe(fn, fb)
     local ok, r = pcall(fn)
