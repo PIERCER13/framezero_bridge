@@ -65,7 +65,7 @@ function framezero.Require(name)
     return mod
 end
 
--- Convars de override e blacklist por lado/módulo (inspirado na lyre_bridge)
+-- Convars de override e blacklist por lado/módulo / Override and blacklist convars per side/module
 -- Ex.: setr framezero_bridge:provider:client:notify:force ox_lib
 --      setr framezero_bridge:provider:client:notify:disabled qbcore,esx
 --      setr framezero_bridge:<resource>:debug true
@@ -104,7 +104,7 @@ function framezero.IsDebugEnabled(resName)
     return Config.Debug == true
 end
 
--- Hot-reload de configurações (inspirado no dirk_lib: onSettings)
+-- Hot-reload de configurações (OnSettings) / Settings hot-reload (OnSettings)
 local settingsListeners = {}
 
 function framezero.OnSettings(keys, cb, opts)
