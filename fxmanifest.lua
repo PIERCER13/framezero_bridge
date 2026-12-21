@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - MANIFESTO DA RESOURCE / RESOURCE MANIFEST
+
+    [PT] Ordem de carga: shared, núcleo do servidor, frameworks, inventários, depois api.lua. Arquivos
+         de núcleo carregam antes de api.lua.
+    [EN] Load order: shared, server core, frameworks, inventories, then api.lua. Core files load before
+         api.lua.
+]]
 fx_version "cerulean"
 game "gta5"
 lua54 "yes"
