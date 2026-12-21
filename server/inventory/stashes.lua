@@ -1,5 +1,11 @@
--- Gerenciamento de Baús / Stashes Compartilhados no Servidor
--- Suporta ox_inventory, qs-inventory, snt-inventory e qb-inventory.
+--[[
+    FRAMEZERO BRIDGE - BAÚS / STASHES / STASHES
+
+    [PT] Gerenciamento de baús compartilhados no servidor. Suporta ox_inventory, qs-inventory,
+         snt-inventory e qb-inventory.
+    [EN] Server-side shared stash management. Supports ox_inventory, qs-inventory, snt-inventory and
+         qb-inventory.
+]]
 
 framezero = framezero or {}
 framezero.Stashes = framezero.Stashes or {}
