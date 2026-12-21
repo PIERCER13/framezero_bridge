@@ -1,3 +1,9 @@
+--[[
+    FRAMEZERO BRIDGE - INVENTÁRIO OX_INVENTORY / OX_INVENTORY
+
+    [PT] Adaptador do ox_inventory.
+    [EN] Adapter for ox_inventory.
+]]
 local ox = function() return exports.ox_inventory end
 local items
 
