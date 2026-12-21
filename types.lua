@@ -1,6 +1,6 @@
 ---@meta
--- LuaLS type annotations for framezero_bridge.
--- Adicione esta pasta a `Lua.workspace.library` no VS Code para autocomplete completo.
+-- Anotações de tipo LuaLS para framezero_bridge / LuaLS type annotations for framezero_bridge.
+-- Adicione esta pasta a `Lua.workspace.library` no VS Code / Add this folder to `Lua.workspace.library` in VS Code.
 
 ---@class FramezeroUtils
 ---@field FormatCurrency fun(amount: number, symbol?: string, sep?: string): string
