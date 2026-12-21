@@ -1546,11 +1546,17 @@ API.AddXP = function(src, amt, skill)
     if not isAllowedResource() then return false end
     return framezero.Leveling and framezero.Leveling.AddXP(src, amt, skill) or false
 end
-API.GetPref = function(src, key, def) return framezero.Prefs and framezero.Prefs.Get(src, key, def) or def end
+API.GetPref = function(src, key, def)
+    if not framezero.Prefs then return def end
+    return framezero.Prefs.Get(src, key, def) -- preserva valores false / keeps false values
+end
 API.SetPref = function(src, key, val) return framezero.Prefs and framezero.Prefs.Set(src, key, val) or false end
 
 -- Daily, Payout, Logger extras & Cron / Daily, Payout, Logger providers & Cron
-API.CanClaimDaily = function(src, key, cd) return framezero.Daily and framezero.Daily.CanClaim(src, key, cd) or false, 0 end
+API.CanClaimDaily = function(src, key, cd)
+    if not framezero.Daily then return false, 0 end
+    return framezero.Daily.CanClaim(src, key, cd) -- pode resgatar, segundos restantes / can claim, seconds remaining
+end
 API.MarkDailyClaimed = function(src, key) return framezero.Daily and framezero.Daily.MarkClaimed(src, key) or false end
 API.GivePayout = function(src, reward)
     if not isAllowedResource() then return false end
@@ -1572,6 +1578,32 @@ API.RemoveLicense = function(src, licenseType)
     return framezero.License and framezero.License.Remove(src, licenseType) or false
 end
 API.RollLoot = function(lootTable, rolls) return framezero.Loot and framezero.Loot.Roll(lootTable, rolls) or {} end
+
+-- Migrations de SQL e persistência / SQL migrations and persistence
+API.ApplyMigration = function(name, statements)
+    if not isAllowedResource() then return false end
+    return framezero.Migrations and framezero.Migrations.Apply(name, statements) or false
+end
+API.RegisterMigration = function(name, statements, cb)
+    if not isAllowedResource() then return false end
+    return framezero.Migrations and framezero.Migrations.Register(name, statements, cb) or false
+end
+API.FlushProgression = function()
+    if not isAllowedResource() then return false end
+    return framezero.Progression and framezero.Progression.Flush() or false
+end
+API.IsProgressionPersistent = function() return framezero.Progression and framezero.Progression.IsPersistent() or false end
+
+-- Grupos de jogadores / Player groups
+API.GetPlayerGroup = function(src) return framezero.Groups and framezero.Groups.GetPlayerGroup(src) end
+API.GetGroupMembers = function(groupId) return framezero.Groups and framezero.Groups.GetMembers(groupId) or {} end
+API.IsGroupLeader = function(src) return framezero.Groups and framezero.Groups.IsLeader(src) or false end
+API.NotifyGroup = function(src, payload) return framezero.Groups and framezero.Groups.Notify(src, payload) or false end
+API.TriggerGroupEvent = function(eventName, src, ...)
+    if not isAllowedResource() then return false end
+    return framezero.Groups and framezero.Groups.TriggerEvent(eventName, src, ...) or false
+end
+API.SetGroupJobStatus = function(src, status) return framezero.Groups and framezero.Groups.SetJobStatus(src, status) or false end
 
 function API.Info()
     return {
