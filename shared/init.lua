@@ -1,3 +1,11 @@
+--[[
+    FRAMEZERO BRIDGE - NÚCLEO COMPARTILHADO / SHARED CORE
+
+    [PT] Cria o objeto framezero, o registro de adaptadores, logs e utilitários básicos usados por
+         cliente e servidor.
+    [EN] Creates the framezero object, the adapter registry, logs and basic utilities used by both
+         client and server.
+]]
 framezero = framezero or {}
 
 framezero.Resource = GetCurrentResourceName()
