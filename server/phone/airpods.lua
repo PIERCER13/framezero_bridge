@@ -1,5 +1,11 @@
--- Suporte ao ecossistema de fones de ouvido (framezero_airpods).
--- Namespace: framezero.Airpods.* e exposto na API de servidor (framezero.IsWearingAirpods, etc.).
+--[[
+    FRAMEZERO BRIDGE - FONES (AIRPODS) / AIRPODS
+
+    [PT] Suporte ao ecossistema de fones framezero_airpods, exposto em framezero.Airpods.* e na API do
+         servidor.
+    [EN] Support for the framezero_airpods ecosystem, exposed as framezero.Airpods.* and in the server
+         API.
+]]
 
 framezero.Airpods = framezero.Airpods or {}
 
