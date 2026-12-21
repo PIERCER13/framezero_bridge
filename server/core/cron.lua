@@ -1,4 +1,9 @@
--- Agendador Cron simples no servidor / Simple server-side Cron scheduler.
+--[[
+    FRAMEZERO BRIDGE - AGENDADOR CRON / CRON SCHEDULER
+
+    [PT] Agendador simples no servidor: Every (a cada N segundos) e At (todo dia em HH:MM).
+    [EN] Simple server-side scheduler: Every (each N seconds) and At (daily at HH:MM).
+]]
 
 framezero = framezero or {}
 framezero.Cron = framezero.Cron or {}
