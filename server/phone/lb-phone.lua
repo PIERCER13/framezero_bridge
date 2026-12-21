@@ -1,4 +1,9 @@
--- https://docs.lbphone.com/
+--[[
+    FRAMEZERO BRIDGE - CELULAR LB-PHONE / LB-PHONE
+
+    [PT] Adaptador do lb-phone. Documentação: https://docs.lbphone.com/
+    [EN] Adapter for lb-phone. Docs: https://docs.lbphone.com/
+]]
 
 local safe = framezero.SafeCall
 local lb = function() return exports["lb-phone"] end
