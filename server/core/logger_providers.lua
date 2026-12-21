@@ -1,4 +1,9 @@
--- Providers extras de Logger: FiveManage, Datadog e Loki / Extra Logger providers: FiveManage, Datadog & Loki.
+--[[
+    FRAMEZERO BRIDGE - PROVIDERS DE LOG / LOG PROVIDERS
+
+    [PT] Providers extras de log: FiveManage, Datadog e Loki, configurados por convars framezero_*.
+    [EN] Extra log providers: FiveManage, Datadog and Loki, configured through framezero_* convars.
+]]
 
 framezero = framezero or {}
 framezero.Logger = framezero.Logger or {}
