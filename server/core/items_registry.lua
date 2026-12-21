@@ -1,5 +1,5 @@
--- Registro centralizado de itens + geração automática de arquivos prontos para colar (inspirado em kairo-bridge).
--- Gera generated/ox_items.lua, generated/qb_items.lua e generated/esx_items.sql.
+-- Registro centralizado de itens + geração de arquivos / Centralized item registry + paste-ready file generation.
+-- Gera / Generates: generated/ox_items.lua, generated/qb_items.lua, generated/esx_items.sql.
 
 framezero = framezero or {}
 framezero.ItemsRegistry = framezero.ItemsRegistry or {}
