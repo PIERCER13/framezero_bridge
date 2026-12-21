@@ -1,3 +1,10 @@
+--[[
+    FRAMEZERO BRIDGE - TRADUÇÃO RUSSO / RUSSIAN TRANSLATION
+
+    [PT] Textos do console e das mensagens da bridge em russo. Mantenha as mesmas chaves dos outros
+         idiomas.
+    [EN] Bridge console and message texts in russian. Keep the same keys as the other languages.
+]]
 Locales = Locales or {}
 
 Locales["ru"] = {
