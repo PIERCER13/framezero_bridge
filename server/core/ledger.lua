@@ -8,10 +8,14 @@
 ]]
 -- Ledger (extrato) com histórico paginado, usado pelo TransferMoney e pelo dinheiro compartilhado.
 -- No ai-core usa o ledger nativo (GetAccountHistory); nos demais grava em `framezero_ledger`.
+-- Ledger (statement) with paginated history, used by TransferMoney and shared money.
+-- On ai-core it uses the native ledger (GetAccountHistory); on the others it writes to `framezero_ledger`.
 --
 -- Referência de conta (igual ao ai-core):
 --   { source = 12, account = "bank" }                         -- jogador online
 --   { owner = "job" | "gang" | "character", id = "police", account = "bank" }
+-- Account reference (same as ai-core):
+--   { source = 12, account = "bank" }                         -- online player
 
 framezero = framezero or {}
 framezero.Ledger = framezero.Ledger or {}
@@ -50,6 +54,7 @@ local function ensureTable()
 end
 
 -- Normaliza a referência para (tipo, id, conta). Retorna nil se inválida.
+-- Normalizes the reference to (type, id, account). Returns nil if invalid.
 function Ledger.Resolve(ref)
     if type(ref) ~= "table" then return nil end
     local account = tostring(ref.account or "bank")
@@ -67,6 +72,7 @@ function Ledger.Resolve(ref)
 end
 
 -- Grava uma linha (assíncrono, nunca trava quem chamou). No ai-core o próprio framework já grava.
+-- Writes a row (asynchronous, never blocks the caller). On ai-core the framework itself already writes.
 function Ledger.Record(ref, amount, balance, reason, actor)
     if not enabled() then return end
     local ownerType, ownerId, account = Ledger.Resolve(ref)
@@ -87,6 +93,9 @@ end
 -- Histórico paginado, do mais novo para o mais antigo.
 -- query = { before = <id da última linha da página anterior>, since = <unix>, limit = 1..100 }
 -- Retorna { rows = { { id, amount, balance, reason, actor, at } }, next = <id> | nil }
+-- Paginated history, newest to oldest.
+-- query = { before = <id of the last row of the previous page>, since = <unix>, limit = 1..100 }
+-- Returns { rows = { { id, amount, balance, reason, actor, at } }, next = <id> | nil }
 function Ledger.GetHistory(ref, query)
     query = type(query) == "table" and query or {}
     local limit = math.min(100, math.max(1, math.floor(tonumber(query.limit) or 25)))
@@ -125,6 +134,7 @@ function Ledger.GetHistory(ref, query)
 end
 
 -- Limpeza de linhas antigas (Config.Ledger.keepDays, 0 = nunca).
+-- Cleanup of old rows (Config.Ledger.keepDays, 0 = never).
 CreateThread(function()
     Wait(20000)
     local days = tonumber(Config.Ledger and Config.Ledger.keepDays) or 90
