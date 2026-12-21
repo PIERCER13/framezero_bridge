@@ -1,4 +1,9 @@
--- gksphone / gks-phone
+--[[
+    FRAMEZERO BRIDGE - CELULAR GKSPHONE / GKSPHONE
+
+    [PT] Adaptador do gksphone / gks-phone.
+    [EN] Adapter for gksphone / gks-phone.
+]]
 
 local function safe(fn, fb)
     local ok, r = pcall(fn)
