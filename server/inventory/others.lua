@@ -12,6 +12,34 @@ local function safe(fn, fallback)
     return fallback
 end
 
+-- Resultado em 3 estados / Three-state result: true = ok, false = falhou, nil = o export não devolveu nada
+local function tri(fn)
+    local ok, res = pcall(fn)
+    if not ok or res == false then return false end
+    if res == nil then return nil end
+    return true
+end
+
+-- Quando o export não devolve nada, confirma pela contagem do item em vez de assumir falha.
+-- When the export returns nothing, confirms through the item count instead of assuming failure.
+local function guard(def)
+    local count, rawAdd, rawRemove = def.getItemCount, def.addItem, def.removeItem
+    if not (count and rawAdd and rawRemove) then return def end
+    def.addItem = function(src, item, amount, ...)
+        local before = tonumber(count(src, item)) or 0
+        local res = rawAdd(src, item, amount, ...)
+        if res ~= nil then return res end
+        return (tonumber(count(src, item)) or 0) >= before + (tonumber(amount) or 0)
+    end
+    def.removeItem = function(src, item, amount, ...)
+        local before = tonumber(count(src, item)) or 0
+        local res = rawRemove(src, item, amount, ...)
+        if res ~= nil then return res end
+        return (tonumber(count(src, item)) or 0) <= before - (tonumber(amount) or 0)
+    end
+    return def
+end
+
 local function normalize(items, amountKey)
     local list = {}
     for slot, it in pairs(items or {}) do
@@ -28,15 +56,15 @@ end
 -- codem-inventory
 local codem = function() return exports["codem-inventory"] end
 
-framezero.RegisterAdapter("inventory", "codem-inventory", {
+framezero.RegisterAdapter("inventory", "codem-inventory", guard({
     priority = 22,
     detect = function() return framezero.IsStarted("codem-inventory") end,
     init = function() return true end,
 
     getItemCount = function(src, item) return tonumber(safe(function() return codem():GetItemsTotalAmount(src, item) end, 0)) or 0 end,
     canCarry = function() return true end,
-    addItem = function(src, item, amount, metadata) return safe(function() return codem():AddItem(src, item, amount, nil, metadata) end, false) ~= false end,
-    removeItem = function(src, item, amount) return safe(function() return codem():RemoveItem(src, item, amount) end, false) ~= false end,
+    addItem = function(src, item, amount, metadata) return tri(function() return codem():AddItem(src, item, amount, nil, metadata) end) end,
+    removeItem = function(src, item, amount) return tri(function() return codem():RemoveItem(src, item, amount) end) end,
     getInventory = function(src) return normalize(safe(function() return codem():GetInventory(nil, src) end, {}), "amount") end,
     getItemLabel = function(item)
         local list = safe(function() return codem():GetItemList() end, {})
@@ -46,53 +74,53 @@ framezero.RegisterAdapter("inventory", "codem-inventory", {
         local list = safe(function() return codem():GetItemList() end, {})
         return list[item] and list[item].weight or 0
     end,
-})
+}))
 
 -- core_inventory
 local core = function() return exports.core_inventory end
 local function coreInv(src) return "content-" .. tostring(src) end
 
-framezero.RegisterAdapter("inventory", "core_inventory", {
+framezero.RegisterAdapter("inventory", "core_inventory", guard({
     priority = 21,
     detect = function() return framezero.IsStarted("core_inventory") end,
     init = function() return true end,
 
     getItemCount = function(src, item) return tonumber(safe(function() return core():getItemCount(coreInv(src), item) end, 0)) or 0 end,
     canCarry = function(src, item, amount) return safe(function() return core():canCarry(coreInv(src), item, amount) end, true) == true end,
-    addItem = function(src, item, amount, metadata) return safe(function() return core():addItem(coreInv(src), item, amount, metadata) end, false) ~= false end,
-    removeItem = function(src, item, amount) return safe(function() return core():removeItem(coreInv(src), item, amount) end, false) ~= false end,
+    addItem = function(src, item, amount, metadata) return tri(function() return core():addItem(coreInv(src), item, amount, metadata) end) end,
+    removeItem = function(src, item, amount) return tri(function() return core():removeItem(coreInv(src), item, amount) end) end,
     getInventory = function(src) return normalize(safe(function() return core():getInventory(coreInv(src)) end, {}), "count") end,
-})
+}))
 
 -- ak47_inventory
 local ak = function() return exports["ak47_inventory"] end
 
-framezero.RegisterAdapter("inventory", "ak47_inventory", {
+framezero.RegisterAdapter("inventory", "ak47_inventory", guard({
     priority = 21,
     detect = function() return framezero.IsStarted("ak47_inventory") end,
     init = function() return true end,
 
     getItemCount = function(src, item) return tonumber(safe(function() return ak():GetAmount(src, item) end, 0)) or 0 end,
     canCarry = function(src, item, amount) return safe(function() return ak():CanCarryItem(src, item, amount) end, true) == true end,
-    addItem = function(src, item, amount, metadata) return safe(function() return ak():AddItem(src, item, amount, nil, metadata) end, false) ~= false end,
-    removeItem = function(src, item, amount) return safe(function() return ak():RemoveItem(src, item, amount) end, false) ~= false end,
+    addItem = function(src, item, amount, metadata) return tri(function() return ak():AddItem(src, item, amount, nil, metadata) end) end,
+    removeItem = function(src, item, amount) return tri(function() return ak():RemoveItem(src, item, amount) end) end,
     getInventory = function(src) return normalize(safe(function() return ak():GetInventoryItems(src) end, {}), "count") end,
-})
+}))
 
 -- ak47_qb_inventory
 local akqb = function() return exports["ak47_qb_inventory"] end
 
-framezero.RegisterAdapter("inventory", "ak47_qb_inventory", {
+framezero.RegisterAdapter("inventory", "ak47_qb_inventory", guard({
     priority = 21,
     detect = function() return framezero.IsStarted("ak47_qb_inventory") end,
     init = function() return true end,
 
     getItemCount = function(src, item) return tonumber(safe(function() return akqb():GetAmount(src, item) end, 0)) or 0 end,
     canCarry = function(src, item, amount) return safe(function() return akqb():CanCarryItem(src, item, amount) end, true) == true end,
-    addItem = function(src, item, amount, metadata) return safe(function() return akqb():AddItem(src, item, amount, nil, metadata) end, false) ~= false end,
-    removeItem = function(src, item, amount) return safe(function() return akqb():RemoveItem(src, item, amount) end, false) ~= false end,
+    addItem = function(src, item, amount, metadata) return tri(function() return akqb():AddItem(src, item, amount, nil, metadata) end) end,
+    removeItem = function(src, item, amount) return tri(function() return akqb():RemoveItem(src, item, amount) end) end,
     getInventory = function(src) return normalize(safe(function() return akqb():GetInventoryItems(src) end, {}), "amount") end,
-})
+}))
 
 -- mInventory / bs-inventory
 local function registerQbInvAdapter(name)
