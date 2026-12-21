@@ -79,6 +79,31 @@ framezero.RegisterAdapter("inventory", "wasabi_inventory", guard({
     getItemWeight = function() return 0 end,
 }))
 
+-- corex-inventory (exports de servidor AddItem, RemoveItem, GetItemCount e CanCarryItem, conforme a documentação)
+-- corex-inventory (server exports AddItem, RemoveItem, GetItemCount and CanCarryItem, as in the documentation)
+framezero.RegisterAdapter("inventory", "corex-inventory", guard({
+    priority = 21,
+    detect = function() return framezero.IsStarted("corex-inventory") end,
+    init = function() return true end,
+    getItemCount = function(src, item)
+        return tonumber(safe(function() return exports["corex-inventory"]:GetItemCount(src, item) end, 0)) or 0
+    end,
+    canCarry = function(src, item, amount)
+        return safe(function() return exports["corex-inventory"]:CanCarryItem(src, item, amount) end, true) ~= false
+    end,
+    addItem = function(src, item, amount, metadata)
+        return tri(function() return exports["corex-inventory"]:AddItem(src, item, amount, metadata) end)
+    end,
+    removeItem = function(src, item, amount)
+        return tri(function() return exports["corex-inventory"]:RemoveItem(src, item, amount) end)
+    end,
+    getInventory = function(src)
+        return normalize(safe(function() return exports["corex-inventory"]:GetInventory(src) end, {}))
+    end,
+    getItemLabel = function(item) return item end,
+    getItemWeight = function() return 0 end,
+}))
+
 -- devix-inventory
 framezero.RegisterAdapter("inventory", "devix-inventory", guard({
     priority = 21,
