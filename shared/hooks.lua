@@ -1,4 +1,9 @@
--- Sistema de Hooks (before/after) e Cooldown / Hooks & Cooldown system (Shared).
+--[[
+    FRAMEZERO BRIDGE - HOOKS E COOLDOWN / HOOKS & COOLDOWN
+
+    [PT] Sistema de hooks (before/after) e cooldown por chave, compartilhado entre cliente e servidor.
+    [EN] Hooks (before/after) system and per-key cooldown, shared between client and server.
+]]
 
 framezero = framezero or {}
 framezero.Hooks = framezero.Hooks or {}
